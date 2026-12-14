@@ -1,0 +1,95 @@
+/* A box seen from the front. Sizes inside are in cqw: a share of the box's own width. */
+.box {
+  position: relative;
+  display: block;
+  flex: none;
+  width: var(--box-w, 68px);
+  container-type: inline-size;
+  filter: drop-shadow(0 2px 2px rgb(0 0 0 / 0.28));
+}
+.box[data-kind='tuck'] { width: calc(var(--box-w, 68px) * 0.84); aspect-ratio: 5 / 7.2; }
+.box[data-kind='standard'] { aspect-ratio: 1 / 1.1; }
+.box[data-kind='big'] { width: calc(var(--box-w, 68px) * 1.24); aspect-ratio: 1 / 1; }
+
+.face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow: hidden;
+  border-radius: 6cqw;
+  font-stretch: 75%;
+  text-align: center;
+  /* The cardboard's edge: a light line on the left and a dark one at the bottom. */
+  box-shadow: inset 1.500cqw 0 0 rgb(255 255 255 / 0.18), inset 0 -2cqw 0 rgb(0 0 0 / 0.16);
+}
+
+/* Without art of its own: a plain box in one colour, with the game's emoji on a die-cut token. */
+.plain { background: var(--hue); color: var(--hue-ink); }
+.lid { flex: none; width: 100%; height: 11%; background: rgb(0 0 0 / 0.16); }
+.token {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 50cqw;
+  aspect-ratio: 1;
+  margin-top: 7cqw;
+  border-radius: 50%;
+  background: var(--token, #fffaf0);
+  box-shadow: 0 1cqw 0 rgb(0 0 0 / 0.18);
+}
+/* Dark ink: where an emoji has no drawing (a flag on Windows) its letters must still read on the token. */
+.emoji { font-size: 29cqw; line-height: 1; font-stretch: 100%; color: #2b2620; }
+.title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+  margin: auto 0;
+  padding: 0 6cqw;
+  font-size: calc(14cqw * var(--fit, 1));
+  font-weight: 700;
+  line-height: 1.04;
+  overflow-wrap: break-word;
+}
+.box[data-kind='tuck'] .title { -webkit-line-clamp: 4; line-clamp: 4; font-size: calc(15.500cqw * var(--fit, 1)); }
+.box[data-kind='big'] .title { font-size: calc(12.500cqw * var(--fit, 1)); }
+
+/* Too small to read: the name goes beside the box, and the token takes the middle. */
+.box[data-titled='false'] .title { display: none; }
+.box[data-titled='false'] .token { width: 62cqw; margin: auto 0; }
+.box[data-titled='false'] .emoji { font-size: 36cqw; }
+.box[data-kind='big'] .token { width: 42cqw; margin-top: 6cqw; }
+.box[data-kind='big'] .emoji { font-size: 25cqw; }
+
+/* The five boxes of the first tournament: stand-ins drawn here, not the real covers. */
+.artTitle { margin: auto 0 9cqw; padding: 0 5cqw; font-size: 17cqw; font-weight: 800; line-height: 0.95; overflow-wrap: anywhere; }
+.artEmoji { margin-top: 14cqw; font-size: 44cqw; line-height: 1; font-stretch: 100%; }
+
+.bleff { background: linear-gradient(160deg, #6a3aa8, #3d2170); color: #ffd23f; }
+.bleff .artEmoji { margin-top: 12cqw; }
+
+.torito { background: #c62f24; color: #fff4dc; }
+.sun { display: grid; place-items: center; width: 66cqw; aspect-ratio: 1; margin-top: 9cqw; border-radius: 50%; background: #f4c62a; box-shadow: 0 0 0 3cqw rgb(255 255 255 / 0.22); }
+.torito .artEmoji { margin: 0; font-size: 40cqw; }
+.torito .artTitle { margin-bottom: 8cqw; }
+
+.wingspan { background: linear-gradient(180deg, #bfdde6 0%, #e9f2ee 62%, #d9e6c8 100%); color: #2c4a52; }
+.wingspan .artTitle { font-weight: 600; font-stretch: 100%; font-size: 15cqw; letter-spacing: 0.02em; }
+.wingspan .artEmoji { margin-top: 13cqw; font-size: 40cqw; }
+
+.flip7 { background: #ffd31a; color: #17335c; }
+.flip7 .artTitle { margin: 9cqw 0 0; font-size: 22cqw; letter-spacing: 0.04em; }
+.seven { margin: auto 0 4cqw; font-size: 78cqw; font-weight: 800; line-height: 0.800; color: #e3262e; text-shadow: 2cqw 2cqw 0 #17335c; }
+
+.towers { background: #1c2742; color: #f3efe6; }
+.bars { display: flex; align-items: flex-end; gap: 3cqw; width: 78cqw; height: 46%; margin-top: 12cqw; background: none; }
+.bars i { flex: 1; border-radius: 2cqw 2cqw 0 0; }
+.bars i:nth-child(1) { background: #e3262e; }
+.bars i:nth-child(2) { background: #f4c62a; }
+.bars i:nth-child(3) { background: #2f9e5a; }
+.bars i:nth-child(4) { background: #2f6fd6; }
+.bars i:nth-child(5) { background: #e86aa6; }
+.towers .artTitle { font-size: 15cqw; margin-bottom: 8cqw; }

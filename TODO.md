@@ -1,0 +1,126 @@
+# TODO - Volko's Ludoteca
+
+Tablero vivo de la app: qué se hizo, qué sigue y en qué orden.
+
+## Cómo usar este TODO
+
+- [x] Se lee y se ejecuta de arriba hacia abajo.
+- [x] Los sprints son por objetivo, no por fecha. Al cerrar cada uno, Ángela lo revisa antes de seguir.
+- [x] En cada sprint va solo lo que se puede hacer ya. Lo que espera una decisión va en «Cosas por cerrar», con quién decide y un default para seguir.
+- [x] Un ítem nuevo se conversa antes de construirlo. Lo que sugiere Claude está marcado como **Propuesta**: Ángela lo acepta o lo descarta.
+- [x] Lo que Ángela anota en Notion (Personal / Projects / Volko's Ludoteca) se pasa acá antes de hacerlo. Esa página se vacía solo cuando ella lo pide.
+- [x] Cada sprint cierra con lint, tests, build y commit. No se hace push ni se publica sin preguntarle a Ángela.
+- [x] Mobile-first: cada cambio de interfaz se diseña y se prueba primero en el teléfono.
+- [x] El detalle de cada tema está en `docs/`; el índice, en [docs/PROJECT_CONTEXT.md](docs/PROJECT_CONTEXT.md).
+
+## Decisiones cerradas
+
+- [x] Stack: el de volkos-food y armaduki. React, TypeScript, Vite y Zustand, con Google Sheets y Apps Script, Vercel y el repo en el GitHub de Ángela (11/12).
+- [x] Es un proyecto personal: nada sale a Claude web. Notion entra como servidor local (11/12).
+- [x] La primera base es la exportación de Notion del 11/12/2026, que no se modifica (11/12).
+- [x] La app es, antes que nada, el inventario: toda la ludoteca con sus datos, a los que se llega rápido. «¿Qué jugamos?» con filtros viene después (14/12).
+- [x] No hay botón de agregar juego: los juegos nuevos los carga Claude. Desde la app se edita todo (14/12).
+- [x] No hay editor de campos en la app: un campo nuevo lo crea Claude (14/12).
+- [x] Id y número de juego son uno solo. No se sigue el id de Notion; sí el orden de la colección (14/12).
+- [x] Edita solo Ángela; sus amigos solo miran (14/12). Cómo entra cada uno está en «Cosas por cerrar».
+- [x] Interfaz en inglés y en castellano; código solo en inglés (14/12).
+- [x] El nombre de cada juego es el de la copia de Ángela; el nombre original va en un campo aparte (14/12).
+- [x] Campos nuevos: de quién es el juego (por defecto, de Ángela) y quién lo tiene ahora (14/12).
+- [x] Cada juego lleva su caja dibujada, parecida a la real. La vista de entrada es visual y hay otra ordenada como texto. Lo visual no le saca rapidez (14/12).
+- [x] Anotador: uno básico primero; después, variantes según la forma de ganar. Las partidas se guardan a partir de 2027 (14/12).
+- [x] Complexity va de a medios (14/12).
+- [x] Correcciones de la exportación: las de [docs/IMPORTACION.md](docs/IMPORTACION.md) (14/12).
+- [x] El torneo no cambia el orden: la prioridad es la app como estaba pensada. El Torneo I, que todavía no tiene día (Ángela calcula 5 a 7 días), se anota con papel y lápiz si la app no llega (14/12).
+- [x] Los cinco juegos del Torneo I van primero en las pruebas, pero conservan su número y su lugar en la colección: BLEFF 39, TORITO 60, Wingspan 102, FLIP 7 103 y 5 TORRES 111 (14/12).
+- [x] Cartógrafos: «Habilidades 2» y «Map Pack 4» quedan como dos productos, en azul. Ángela cree que no tiene ninguno, que es lo que dice la exportación (14/12).
+
+## Sprint 0 - Base y pruebas de diseño
+
+Todo local. No necesita repo en GitHub, planilla ni Vercel.
+
+- [x] Documentación: `docs/`, este TODO y el README (14/12).
+- [x] Las respuestas de Ángela del 14/12, pasadas a los docs.
+- [x] Su página de Notion, vaciada, como pidió el 14/12. Quedó solo el título «TO DO v1».
+- [x] Datos que Ángela pidió conseguir (14/12): rat-a-tat CAT no tiene ningún premio del Spiel des Jahres; las dos versiones de FLIP 7 son de 2026; Pistas Enamoradas tiene un link estable a su ficha. Detalle en [docs/IMPORTACION.md](docs/IMPORTACION.md).
+- [ ] LetraColor: no apareció ni el reglamento ni el año. Hace falta un dato de la caja de Ángela.
+- [x] Repo local: Vite, React, TypeScript, Zustand y CSS Modules, con la estructura de volkos-food. Git en `main`, sin remoto (14/12).
+- [x] Título, descripción, ícono y vista previa al compartir, como propuesta: [docs/TITULOS.md](docs/TITULOS.md) (14/12).
+- [x] Nada queda marcado al tocar; el teclado conserva su anillo (14/12).
+- [x] Importador (`npm run import`): lee la exportación, aplica el archivo de correcciones y pasa los controles de [docs/IMPORTACION.md](docs/IMPORTACION.md) (14/12).
+- [x] Backend en memoria para probar (`npm run backend:local`), con los datos importados. Es un sustituto: el de Apps Script es del Sprint 1 (14/12).
+- [x] Pruebas de diseño navegables, con los 113 juegos reales: A · Estante, B · Mazo y la lista de texto, con ficha y filtros. Ver [docs/DESIGN_DIRECTION.md](docs/DESIGN_DIRECTION.md) (14/12).
+- [ ] Ángela las prueba en su teléfono: `npm run dev:local` y abrir la dirección que muestra.
+- [ ] Ángela elige una dirección; `docs/DESIGN_DIRECTION.md` pasa a describir esa.
+
+## Sprint 1 - La colección, solo lectura
+
+Lo que hace falta de Ángela antes de empezar: el repo vacío en GitHub, una planilla vacía, un proyecto de Apps Script con su id, y la planilla compartida con la cuenta de servicio. El proyecto de Vercel, al final.
+
+- [ ] La planilla, cargada con el importador y verificada contra la exportación.
+- [ ] Backend: la lectura de todo en un pedido y la creación de pestañas y columnas.
+- [ ] La colección en sus dos vistas, visual y texto.
+- [ ] Búsqueda por nombre.
+- [ ] Filtros combinados: cuántos somos, duración por tramos, tipo, complejidad, modo, Light e Intenso.
+- [ ] La ficha, con todos los datos, el manual y la companion app a un toque, y los relacionados con su estado.
+- [ ] «Elegí vos»: un juego al azar entre los que quedaron.
+- [ ] Copia en el dispositivo: abre al instante y se actualiza por detrás.
+- [ ] Inglés y castellano.
+- [ ] Instalable como app.
+- [ ] Publicación, cuando Ángela lo diga. En Vercel van `VITE_APPS_SCRIPT_URL` y `VITE_SITE_URL`, la dirección pública de verdad: hoy la vista previa usa una supuesta.
+
+## Sprint 2 - Editar
+
+- [ ] Acceso de administración con clave; sin ella, la app es de solo lectura.
+- [ ] Edición rápida en la ficha y formulario completo.
+- [ ] Cambiar el estado de un relacionado con un toque.
+- [ ] Cola de guardados en el dispositivo: los cambios se ven al instante y se mandan después.
+- [ ] Archivar y recuperar un juego.
+- [ ] Cómo carga Claude un juego nuevo: el paso a paso, escrito en los docs.
+
+## Sprint 3 - Anotador y partidas
+
+- [ ] Anotador básico: jugadores, rondas, total y quién ganó.
+- [ ] La partida, guardada en el historial del juego.
+- [ ] Variantes según la forma de ganar.
+
+## Sprint 4 - Torneo
+
+- [ ] Las nueve disciplinas como dato de cada juego.
+- [ ] Un torneo guardado: participantes, juegos en orden, puntos por posición y tabla general.
+
+Ver [docs/TORNEO.md](docs/TORNEO.md).
+
+## Cosas por cerrar
+
+| Qué | Quién decide | Default para seguir |
+|---|---|---|
+| Acceso: había escrito «clave!» y después, que con un link de ver y otro de admin cree que se anima a dejarlo sin clave | Ángela | Ver sin clave, editar con clave |
+| Qué ve quien entra sin clave: los puntajes personales y, más adelante, las partidas con nombres | Ángela | Ve toda la colección; las partidas, solo con clave |
+| Service worker, para abrir sin señal. Ni volkos-food ni armaduki tienen uno | Ángela | Sí, con aviso de versión nueva |
+| Las definiciones de campos y opciones, ¿en la planilla o en el código? | Ángela | En la planilla, sin editor en la app |
+| Sumar una opción a una clasificación, o cambiarle el color o el orden, ¿desde la app? Estaba en el pedido original; la respuesta del 14/12 habló solo de crear campos | Ángela | Lo hace Claude; desde la app, no por ahora |
+| Un solo catálogo de editoriales para los tres campos | Ángela | Sí |
+| Las 46 opciones de Edition Publisher que no usa ningún juego | Ángela | No se importan |
+| Los tres emojis nuevos (Va y Viene, redoblo, Mazmorra en 1 carta) | Ángela | 🪃, 🥁 y 🗝️ |
+| rat-a-tat CAT: Spiel des Jahres pasa de vacío a `-`, porque no tuvo ninguna distinción | Ángela | Sí |
+| Pistas Enamoradas: ¿alcanza con el link a la ficha de la expansión? El PDF que tenía era de otra cosa, una demo de 2023 | Ángela | Sí |
+| 🇨🇫 de HUES AND CUES, que en Windows se ve como «CF» | Ángela | Queda |
+| Cuando un juego se va: archivar, borrar y los huecos de la numeración | Ángela | Archivar; el id no cambia ni se reusa |
+| Los textos de auditoría de 46 juegos | Ángela | Se migran como notas de solo lectura, más adelante |
+| Congelar Notion como archivo | Ángela | Sí, al cerrar el Sprint 2 |
+| El repo, ¿público o privado? La colección no está en el repo, pero sí las correcciones (con nombres de juegos y algunos valores) y, en `docs/`, sus respuestas y la conversación del torneo | Ángela | Privado |
+| Cómo se hacen las 113 cajas: fotos de Ángela o tapas oficiales como referencia | Ángela | Por tandas, empezando por los cinco del torneo |
+| Título, descripción e ícono: la propuesta de [docs/TITULOS.md](docs/TITULOS.md), con un meeple amarillo provisorio | Ángela | Quedan como están |
+| El dueño por defecto de cada juego figura como «Ángela» | Ángela | Queda |
+| Qué tipo de caja tiene cada juego (chica, mediana, grande): hoy se adivina por el formato | Ángela | Pasa a ser un dato de cada juego cuando se hagan las cajas |
+
+## Backlog
+
+- [ ] Al abrir un juego, que salgan sus piezas según su formato y sus extras (Ángela, 14/12).
+- [ ] Saltar de un relacionado a su ficha cuando ese juego está en la colección. **Propuesta.**
+- [ ] Estadísticas de la colección y de las partidas.
+- [ ] Temporada anual del torneo: campeón por edición, por disciplina y del año.
+
+## Para otras apps
+
+- Ángela (14/12): un link de solo lectura también para armaduki y volkos-food. No se toca desde acá: esos repos no se modifican en este proyecto.

@@ -1,0 +1,41 @@
+{
+  "about": "Corrections applied on top of the Notion export of 2026-12-11, which is never edited. `decided` is what Ángela decided; `defaults` is what Claude proposed and she has not confirmed yet (see «Cosas por cerrar» in TODO.md). Each one names the game by its id and says the value it expects to find: if the export changes, the importer stops instead of writing over something else.",
+  "publisherSpellings": [
+    { "from": "Exploding Kittens", "to": "EXPLODING KITTENS" },
+    { "from": "Helvetiq", "to": "HELVETIQ" },
+    { "from": "MATTEL", "to": "Mattel" },
+    { "from": "RAWR! Games", "to": "RAWR! games" },
+    { "from": "Play Monster", "to": "PlaYMoNSteR" },
+    { "from": "GRRRRE Games", "to": "GRRRE GAMES" },
+    { "from": "NEXT MOVE", "to": "NEXT MOVE GAMES" },
+    { "from": "op games", "to": "the op GAMES" },
+    { "from": "Heraclio Fournier", "to": "Fournier" }
+  ],
+  "decided": [
+    { "game": 1, "field": "extras", "from": [], "to": ["-"], "date": "2026-12-14", "why": "¡EXTINCIÓN!: Extras vacío pasa a «-»" },
+    { "game": 31, "field": "extras", "from": [], "to": ["-"], "date": "2026-12-14", "why": "MONOPOLY: LIBRE ESTACIONAMIENTO: Extras vacío pasa a «-»" },
+    { "game": 13, "field": "extras", "from": [], "to": ["-"], "date": "2026-12-14", "why": "EL MONSTRUO DEBAJO DE LA CAMA: Extras vacío pasa a «-»" },
+    { "game": 41, "field": "extras", "from": [], "to": ["-"], "date": "2026-12-14", "why": "OCÉANOS DE PAPEL: Extras vacío pasa a «-»" },
+    { "game": 105, "field": "extras", "from": [], "to": ["-"], "date": "2026-12-14", "why": "RISKIT: Extras vacío pasa a «-»" },
+    { "game": 106, "field": "extras", "from": [], "to": ["-"], "date": "2026-12-14", "why": "CATAN: NAVEGANTES: Extras vacío pasa a «-»" },
+    { "game": 111, "field": "extras", "from": [], "to": ["-"], "date": "2026-12-14", "why": "5 TORRES: Extras vacío pasa a «-»" },
+    { "game": 99, "field": "complexity", "from": 1.12, "to": 1.5, "date": "2026-12-14", "why": "rat-a-tat CAT: Complexity va de a medios" },
+    { "game": 101, "field": "complexity", "from": 1.7, "to": 2, "date": "2026-12-14", "why": "RabbitZ & Robots: Complexity va de a medios" },
+    { "game": 51, "field": "name", "from": "COUNT UP (Lu’s)", "to": "COUNT UP", "date": "2026-12-14", "why": "Ya lo tiene ella" },
+    { "game": 100, "field": "name", "from": "illusion (at Maru’s)", "to": "illusion", "date": "2026-12-14", "why": "Ya lo tiene ella" },
+    { "game": 103, "related": "Flip 7: Liquid Death", "field": "year", "from": null, "to": 2026, "date": "2026-12-14", "why": "Año conseguido: The Op lo anunció a la venta el 28/7/2026" },
+    { "game": 103, "related": "Flip 7: National Parks", "field": "year", "from": null, "to": 2026, "date": "2026-12-14", "why": "Año conseguido: línea 2026 de The Op" }
+  ],
+  "defaults": [
+    { "game": 3, "field": "emoji", "from": "🎲", "to": "🪃", "date": "2026-12-14", "why": "Va y Viene: emoji nuevo decidido por Ángela; cuál, propuesto por Claude" },
+    { "game": 70, "field": "emoji", "from": "👺", "to": "🥁", "date": "2026-12-14", "why": "redoblo: emoji nuevo decidido por Ángela; cuál, propuesto por Claude" },
+    { "game": 90, "field": "emoji", "from": "⚔️", "to": "🗝️", "date": "2026-12-14", "why": "Mazmorra en 1 carta: emoji nuevo decidido por Ángela; cuál, propuesto por Claude" },
+    { "game": 99, "field": "spielDesJahres", "from": null, "to": "-", "date": "2026-12-14", "why": "rat-a-tat CAT: no tuvo ninguna distinción del Spiel des Jahres" },
+    { "game": 43, "related": "Pistas Cruzadas: Pistas Enamoradas", "field": "link", "fromPrefix": "https://s3.amazonaws.com/geekdo-files.com/", "to": "https://boardgamegeek.com/boardgameexpansion/452289/pistas-cruzadas-pistas-enamoradas", "date": "2026-12-14", "why": "El link temporal venció; este va a la ficha de la expansión" }
+  ],
+  "policies": [
+    { "id": "single-publisher-catalog", "status": "default", "why": "Un solo catálogo de editoriales para los tres campos, con una escritura y un color por editorial" },
+    { "id": "drop-unused-edition-publishers", "status": "default", "why": "Las opciones de Edition Publisher que no usa ningún juego no se importan" },
+    { "id": "companion-name-is-not-the-link", "status": "export-artifact", "why": "En UNO y ONE NIGHT ULTIMATE WEREWOLF el «nombre» de la companion app era el mismo link con barras de escape: se descarta" }
+  ]
+}

@@ -1,0 +1,92 @@
+/* A · The shelf. Every row has the same height, so the planks are one repeating background behind the boxes. */
+.shelf {
+  --box-w: clamp(62px, 17.500vw, 84px);
+  --plank: 11px;
+  --row: calc(var(--box-w) * 1.24 + var(--plank) + 12px);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  column-gap: 7px;
+  padding: 0 14px;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent calc(var(--row) - var(--plank)),
+    var(--wood) calc(var(--row) - var(--plank)),
+    var(--wood) calc(var(--row) - 4px),
+    var(--wood-dark) calc(var(--row) - 4px),
+    var(--wood-dark) var(--row)
+  );
+}
+.shelf li { display: flex; align-items: flex-end; height: var(--row); padding-bottom: var(--plank); }
+.slot { display: block; border-radius: 6px; transition: transform 140ms ease-out; }
+.slot:active { transform: translateY(-5px); }
+@media (hover: hover) { .slot:hover { transform: translateY(-5px); } }
+
+/* B · The deck. */
+.deck {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: 10px;
+  padding: 4px 12px 0;
+}
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  height: 100%;
+  padding: 12px 8px 9px;
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink);
+  text-decoration: none;
+  box-shadow: 0 1px 0 var(--line), 0 3px 8px rgb(60 40 10 / 0.12);
+  transition: transform 140ms ease-out;
+}
+.card:active { transform: scale(0.97); }
+.cardIndex { position: absolute; top: 6px; left: 9px; font-size: 11px; font-weight: 700; color: var(--muted); }
+.cardArt { --box-w: 58px; display: grid; place-items: end center; height: 74px; }
+.cardName {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+  max-width: 100%;
+  font-size: calc(13px * var(--fit, 1));
+  font-weight: 700;
+  font-stretch: 82%;
+  line-height: 1.1;
+  text-align: center;
+  overflow-wrap: break-word;
+}
+.cardFacts { display: flex; gap: 8px; margin-top: auto; font-size: 12px; font-weight: 600; font-stretch: 88%; color: var(--muted); white-space: nowrap; }
+.cardFacts span { display: inline-flex; align-items: center; gap: 3px; }
+
+/* The list. */
+.list { padding: 0 8px; }
+/* On a phone the name gets the whole line and its facts go under it; on a wide screen everything is one line. */
+.row {
+  display: grid;
+  grid-template-columns: 28px 28px minmax(0, 1fr);
+  grid-template-areas: 'number emoji name' 'number emoji facts';
+  align-items: center;
+  gap: 1px 8px;
+  min-height: 50px;
+  padding: 7px 8px;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink);
+  text-decoration: none;
+}
+.row:active { background: var(--surface); }
+.rowNumber { grid-area: number; font-size: 12px; font-weight: 700; color: var(--muted); text-align: right; }
+.rowEmoji { grid-area: emoji; font-size: 21px; line-height: 1; text-align: center; }
+.rowName { grid-area: name; font-size: 16px; font-weight: 650; font-stretch: 88%; line-height: 1.15; overflow-wrap: break-word; }
+.rowFacts { grid-area: facts; display: flex; align-items: center; gap: 12px; font-size: 12.500px; font-weight: 600; color: var(--muted); }
+.rowFacts > span:not([role]) { display: inline-flex; align-items: center; gap: 3px; min-width: 52px; }
+@media (min-width: 640px) {
+  .row { grid-template-columns: 34px 30px minmax(0, 1fr) auto; grid-template-areas: 'number emoji name facts'; min-height: 44px; }
+  .rowFacts > span:not([role]) { min-width: 64px; }
+}

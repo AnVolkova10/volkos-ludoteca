@@ -1,0 +1,109 @@
+/* Volko's Ludoteca. Two design tests share these tokens (docs/DESIGN_DIRECTION.md):
+   «shelf» is night blue with wooden shelves, «deck» is paper with cards. The piece colours are the same in both. */
+
+:root {
+  --font: 'Bricolage Grotesque Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  /* The colours of the wooden pieces, and the ink that reads on each. Notion's option colours map onto them. */
+  --c-red: #d8392b;      --k-red: #fff;
+  --c-orange: #ef8a1f;   --k-orange: #2a1500;
+  --c-yellow: #f4c62a;   --k-yellow: #2a2100;
+  --c-green: #2f9e5a;    --k-green: #fff;
+  --c-blue: #2f6fd6;     --k-blue: #fff;
+  --c-purple: #7b4bc2;   --k-purple: #fff;
+  --c-pink: #e86aa6;     --k-pink: #36081f;
+  --c-brown: #8a5a36;    --k-brown: #fff;
+  --c-gray: #7d8794;     --k-gray: #fff;
+  --c-default: #e9e2d0;  --k-default: #2b2620;
+
+  --radius: 14px;
+  --dock-height: 64px;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  color-scheme: dark;
+}
+
+[data-direction='shelf'] {
+  --bg: #121a33;
+  --bg-deep: #0c1226;
+  --surface: #1b2547;
+  --surface-2: #243058;
+  --line: #34416f;
+  --ink: #f3efe6;
+  --muted: #a3aed0;
+  --accent: #f4c62a;
+  --on-accent: #2a2100;
+  --wood: #b98852;
+  --wood-dark: #8c6239;
+  --token: #fffaf0;
+  --shadow: 0 8px 24px rgb(0 0 0 / 0.45);
+  color-scheme: dark;
+}
+
+[data-direction='deck'] {
+  --bg: #efe6d3;
+  --bg-deep: #e4d9c1;
+  --surface: #fffaf0;
+  --surface-2: #f6eedd;
+  --line: #d8ccb3;
+  --ink: #25211b;
+  --muted: #74695a;
+  --accent: #d8392b;
+  --on-accent: #fff;
+  --wood: #b98852;
+  --wood-dark: #8c6239;
+  --token: #fffaf0;
+  --shadow: 0 6px 18px rgb(60 40 10 / 0.18);
+  color-scheme: light;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  /* Nothing stays marked after a touch. */
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: #121a33;
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
+
+button, input, select { font: inherit; color: inherit; }
+button { border: 0; background: none; padding: 0; cursor: pointer; }
+a { color: inherit; }
+h1, h2, h3, p { margin: 0; }
+ul { margin: 0; padding: 0; list-style: none; }
+
+/* A click or a touch leaves no ring. Whoever moves with the keyboard keeps one, in the app's colour and never the
+   default blue. A text field gets none either way: the browser counts every focus on it as keyboard focus, so a ring
+   there would show on every touch, and it already shows the caret. */
+:focus:not(:focus-visible) { outline: none; }
+:focus-visible { outline: 3px solid var(--accent, #f4c62a); outline-offset: 2px; border-radius: 6px; }
+input[type='search']:focus-visible, input[type='text']:focus-visible, input:not([type]):focus-visible, textarea:focus-visible { outline: none; }
+
+::selection { background: var(--accent, #f4c62a); color: var(--on-accent, #2a2100); }
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes rise-in { from { opacity: 0; transform: translateY(24px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}

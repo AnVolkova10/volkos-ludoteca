@@ -1,0 +1,85 @@
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgb(6 9 20 / 0.55);
+  animation: fade-in 160ms ease-out;
+}
+.panel {
+  display: flex;
+  flex-direction: column;
+  width: min(100%, 560px);
+  max-height: min(92dvh, 760px);
+  border-radius: 22px 22px 0 0;
+  background: var(--bg);
+  color: var(--ink);
+  box-shadow: var(--shadow);
+  animation: rise-in 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.panel:focus, .panel:focus-visible { outline: none; }
+@media (min-width: 720px) {
+  .backdrop { align-items: center; }
+  .panel { border-radius: 22px; }
+}
+
+.head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 16px 6px 20px; }
+.head h2 { font-size: 24px; font-weight: 800; font-stretch: 88%; line-height: 1.05; }
+.close { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--surface); }
+
+.body { display: flex; flex-direction: column; gap: 18px; padding: 10px 20px 18px; overflow-y: auto; overscroll-behavior: contain; }
+.block h3 { display: flex; align-items: center; gap: 6px; margin-bottom: 9px; font-size: 13px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* We are N. */
+.stepper { display: flex; align-items: center; gap: 10px; }
+.stepper > button {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: var(--surface-2);
+  box-shadow: inset 0 0 0 1.500px var(--line);
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1;
+}
+.stepper > button:disabled { opacity: 0.4; cursor: default; }
+.count { flex: none; min-width: 40px; font-size: 34px; font-weight: 800; line-height: 1; text-align: center; }
+.meeples { display: flex; flex-wrap: wrap; gap: 3px; min-width: 0; color: var(--accent); }
+.anyPlayers { font-size: 14px; color: var(--muted); }
+
+/* A step of time or of weight: one of them, or none. */
+.time {
+  min-width: 52px;
+  min-height: 42px;
+  padding: 6px 13px;
+  border-radius: 12px;
+  background: var(--surface-2);
+  box-shadow: inset 0 0 0 1.500px var(--line);
+  font-size: 15px;
+  font-weight: 700;
+}
+.time[aria-pressed='true'] { background: var(--accent); color: var(--on-accent); box-shadow: none; }
+
+.switchRow { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.switchLabel { display: inline-flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 700; }
+.segments { display: inline-flex; padding: 3px; border-radius: 12px; background: var(--surface-2); box-shadow: inset 0 0 0 1.500px var(--line); }
+.segments button { min-width: 58px; min-height: 36px; padding: 4px 10px; border-radius: 9px; font-size: 14px; font-weight: 650; color: var(--muted); }
+.segments button[aria-pressed='true'] { background: var(--accent); color: var(--on-accent); }
+
+.foot {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px calc(12px + var(--safe-bottom));
+  border-top: 1px solid var(--line);
+  background: var(--bg);
+}
+.clear { min-height: 48px; padding: 0 12px; border-radius: 12px; font-size: 15px; font-weight: 650; color: var(--muted); }
+.clear:disabled { opacity: 0.4; cursor: default; }
+.dice { display: grid; place-items: center; flex: none; width: 52px; height: 52px; border-radius: 14px; background: var(--surface-2); box-shadow: inset 0 0 0 1.500px var(--line); }
+.dice:disabled { opacity: 0.4; cursor: default; }
+.show { flex: 1; min-height: 52px; border-radius: 14px; background: var(--accent); color: var(--on-accent); font-size: 17px; font-weight: 800; }

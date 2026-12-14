@@ -1,0 +1,23 @@
+# Volko's Ludoteca — Historial de tandas
+
+Registro de lo ya hecho. El plan vivo está en [TODO.md](../TODO.md), en la raíz.
+
+## Sprint 0 · Base y pruebas de diseño (11/12 al 14/12/2026)
+
+Todo en esta computadora. No hay repo en GitHub, planilla ni sitio publicado.
+
+- [x] **Documentación** (14/12): el contexto, el modelo de datos, la importación, la dirección de diseño, el torneo y las respuestas de Ángela, en `docs/`.
+- [x] **Repo local:** Vite, React, TypeScript, Zustand y CSS Modules, con la estructura de volkos-food. Git iniciado en `main`, sin remoto.
+- [x] **Importador** (`npm run import`): lee la exportación de Notion sin tocarla, aplica `scripts/import/corrections.json` y deja la colección en `.data/seed.json`, que git ignora. Se frena sin escribir si falla un control. Con la exportación del 11/12 pasan todos: 113 juegos, 320 relacionados, 13 sin Score, 7 sin Replay y 4 con Replay 0.
+- [x] **Correcciones:** 13 decididas por Ángela y 5 por default, que esperan su confirmación. Cada una nombra el juego por su id y dice qué valor espera encontrar: dos de las que escribió Claude apuntaban a un id equivocado, y el importador las frenó antes de pisar otro juego.
+- [x] **La planilla, de ida y vuelta** (`scripts/lib/tabs.mjs`): la colección pasa a pestañas y celdas como las da Sheets y vuelve igual. Vacío sigue vacío, 0 sigue 0 y «-» sigue «-».
+- [x] **Backend en memoria** (`npm run backend:local`): contesta la lectura de toda la colección en un pedido, con la forma `{ ok, data, errors, meta }`. Es un sustituto: el backend de Apps Script es del Sprint 1.
+- [x] **El modelo de «¿Qué jugamos?»** (`src/domain/filters.ts`): búsqueda sin acentos ni mayúsculas, «somos N», tiempo por tramos, peso, tipo, modo, Light e Intenso, orden y un juego al azar. Queda para el Sprint 1 tal cual.
+- [x] **Pruebas de diseño**, con los 113 juegos reales: A · Estante, B · Mazo y la lista de texto, más la ficha y el panel de filtros en las dos direcciones. Inglés y castellano. Detalle en [DESIGN_DIRECTION.md](DESIGN_DIRECTION.md).
+- [x] **Título, descripción, ícono y vista previa**, como propuesta: [TITULOS.md](TITULOS.md). Nada queda marcado al tocar y el teclado conserva su anillo.
+- [x] 35 tests, lint y build.
+- [x] Revisado en un navegador sin ventana (Edge):
+  - en capturas a 390 × 844 y a 1280 × 760: las tres vistas, cinco fichas y el panel;
+  - recorrido como un teléfono Android simulado (Pixel 7, con toques): abrir una ficha, pasar al juego siguiente con el botón, con las flechas y deslizando, volver con «atrás» sin que la lista pierda su lugar, buscar, filtrar «somos 5, hasta 30 minutos, Light» (quedan 35), el dado, cambiar de vista, de idioma y de prueba, y recargar sin backend, que abre con la copia del dispositivo. Sin errores en la consola.
+- [ ] Falta la prueba en un teléfono de verdad, que es de Ángela.
+- [ ] Ángela elige una dirección.
