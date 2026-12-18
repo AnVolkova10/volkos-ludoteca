@@ -111,9 +111,9 @@ Sus dos notas, tal cual las escribió bajo «TO DO V1». Ya tienen lugar: el íc
 - [x] Pasó al Sprint 2: «sin fondo el icono». La captura que lo acompaña es la pestaña del navegador: el meeple rojo dentro de un cuadrado crema. En la pestaña puede ir sin fondo (el `.svg` y el `.ico`). El ícono de la app instalada en el teléfono y la imagen para compartir necesitan un fondo: sin él, iOS lo pinta de negro.
 - [x] Pasó al Sprint 3: «me imagino una biblioteca 3d super smooth donde podes sacar y poner los juegos donde quieras y acopmodarlos y eso ver como hacerlo en mobile que haya dos formas de vislauzacion o  3 onda 3d, 2d (tipo ahora ponele) y lista.» Son dos cosas: una tercera vista en 3D, y acomodar cada juego donde ella quiera. Lo segundo guarda un lugar por juego, así que necesita que la app pueda guardar (Sprint 2).
 
-## Sprint 2 - Editar, y dejar Notion
+## Sprint 2 - Editar, y dejar Notion (hecho)
 
-Hecho quiere decir: Ángela edita su colección desde la app y deja de usar Notion. Directo en `main`.
+Cerrado el 18/12: Ángela edita su colección desde la app, con su clave, y Notion quedó como archivo. Directo en `main`.
 
 - [x] El ícono de la pestaña, sin fondo (18/12). El de la app instalada y la imagen para compartir conservan el fondo.
 - [x] Backend que guarda (18/12): cambiar datos de un juego (`updateGame`) y de un relacionado (`updateRelated`), y probar la clave (`checkKey`). La clave va solo en el cuerpo del pedido; sin clave configurada no se guarda nada. Una traba para que dos guardados no se pisen. Todo o nada: un valor que no entra y no se escribe ninguna celda. Con sus tests.
@@ -137,7 +137,7 @@ Lo que falta, y de quién es:
 - [x] «La copia del manual en `docs/`, ¿es la que se edita de ahora en más?» Sí (Ángela, 18/12: «si ahora puede ser esa, soltamos notion!»). [docs/MANUAL_BOARDGAMES.md](docs/MANUAL_BOARDGAMES.md) es el manual vigente.
 - [x] El teclado ya no tapa lo que está pegado abajo (18/12, lo vio Ángela en su teléfono): el buscador, el panel de la clave y el formulario suben con él. En Android la página se achica al abrirse el teclado; en iPhone, que no lo hace, la app mide cuánto tapa y corre todo esa distancia. Probado con un teclado simulado, no con uno de verdad.
 - [x] Un guardado que no recibe respuesta sale una vez más solo, antes de mostrarse como no guardado (18/12). Espera 15 segundos, no 30. Mandado dos veces deja lo mismo, porque dice qué valor tiene que quedar.
-- [ ] **Ángela:** probarla en su teléfono con la clave, y ver que el teclado ya no tape nada.
+- [x] **Ángela:** probada en su teléfono con la clave, y el teclado ya no tapa nada (18/12): «si esta bien».
 
 Pasó para atrás:
 

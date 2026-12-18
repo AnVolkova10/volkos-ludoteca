@@ -2,9 +2,9 @@
 
 Registro de lo ya hecho. El plan vivo está en [TODO.md](../TODO.md), en la raíz.
 
-## Sprint 2 · Editar, y dejar Notion (18/12/2026, sin cerrar)
+## Sprint 2 · Editar, y dejar Notion (cerrado el 18/12/2026)
 
-Falta que Ángela la pruebe en su teléfono con la clave. Lo demás está hecho, publicado y probado contra Google.
+Hecho, publicado y probado contra Google. Ángela la probó en su teléfono con la clave.
 
 - [x] **Guardando de verdad en Google:** con la clave cargada, las 24 verificaciones pasaron en la implementación temporal y en la web app en vivo. Sobre una fila descartable: el texto queda como texto (`12/3`, `0042`, `5+`), los números y las casillas con su tipo, una lista en una celda; `null` vacía; lo que no entra se rechaza sin escribir nada; ningún otro juego cambia y la planilla queda como estaba.
 - [x] **Recorrido contra el backend real,** en un teléfono simulado, sobre TORITO: una casilla, el formulario (un texto y un número) y el estado de un relacionado, cada cambio releído desde la planilla después de recargar; un toque justo después de recargar, en los dos órdenes en que pueden llegar la lectura y el guardado. Un guardado tarda entre 2 y 3,5 segundos. Al terminar, la fila de TORITO se repuso desde la copia y la planilla quedó idéntica.
