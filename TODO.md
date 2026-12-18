@@ -60,9 +60,9 @@ Todo local. No necesita repo en GitHub, planilla ni Vercel.
 
 Lo que hace falta de Ángela antes de empezar (pasos en el chat del 18/12):
 
-- [x] Un repo vacío `volkos-ludoteca` en GitHub, sin README (18/12). Está registrado como `origin`; todavía no se hizo ningún push.
+- [x] Un repo vacío `volkos-ludoteca` en GitHub, sin README (18/12). Es privado. Primer push de `main` el 18/12, con el visto bueno de Ángela.
 - [x] Una planilla de Google vacía, y su id (18/12). El id y la ruta de la llave están en `.env.sheets`, que git ignora.
-- [ ] Un proyecto de Apps Script, con su Script ID y la propiedad `SPREADSHEET_ID`. El proyecto existe y la propiedad está creada (18/12); falta el Script ID completo, que va en `apps-script/.clasp.json`, y confirmar que el valor de la propiedad es solo el id de la planilla.
+- [x] Un proyecto de Apps Script, con su Script ID y la propiedad `SPREADSHEET_ID` (18/12). El Script ID está en `apps-script/.clasp.json`, que git ignora, y clasp llega al proyecto. Que el valor de la propiedad sea el id correcto se comprueba con la primera lectura del backend.
 - [x] La planilla compartida como editora con la cuenta de servicio de volkos-food (18/12). Comprobado: la cuenta la lee y puede editarla.
 
 Después, cuando el backend exista: la primera implementación del web app (la autoriza Ángela), su dirección `/exec` y el proyecto de Vercel con sus dos variables.
