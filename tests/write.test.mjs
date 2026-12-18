@@ -94,6 +94,9 @@ test('null empties a number or a select: not loaded, never 0', () => {
   assert.equal(answer.data.game.values.replay, 0, 'zero is a value');
   const header = server.rows('Games')[0];
   assert.equal(server.rows('Games')[1][header.indexOf('score')], '');
+  // An emptied number cell is not made plain text: the next number written there must stay a number.
+  assert.equal(server.formats('Games').get(`2:${header.indexOf('score') + 1}`), undefined);
+  assert.equal(server.formats('Games').get(`2:${header.indexOf('age') + 1}`), undefined);
 });
 
 test('text goes into a plain-text cell, so Sheets cannot turn it into a date or a number', () => {

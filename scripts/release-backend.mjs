@@ -20,6 +20,7 @@ import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isDeepStrictEqual, parseEnv } from 'node:util';
+import { CHECK_ID } from './lib/new-game.mjs';
 import { backupFile, collectionTabs, differences, openSheet, readWithBackend } from './sheets.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -31,8 +32,7 @@ const TEST_FILE = join(ROOT, 'apps-script', '.test-deployment');
 const CLASP = '@google/clasp@3.4.1';
 const URL_NAME = 'VITE_APPS_SCRIPT_URL';
 const KEY_NAME = 'BACKEND_WRITE_KEY';
-// The row the save check works on. It is added before and removed after: no real game is touched.
-const CHECK_ID = 999999;
+// CHECK_ID is the row the save check works on. It is added before and removed after: no real game is touched.
 
 const fail = message => { console.error(message); process.exit(1); };
 // After a request: ending the process at once trips Node on Windows, so the code is set and the function returns.

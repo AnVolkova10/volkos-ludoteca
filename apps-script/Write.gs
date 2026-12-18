@@ -84,9 +84,10 @@ function cellFromValue(value) {
 }
 
 // Text goes into a plain-text cell, so Sheets never turns «8+», «12/3» or a date into something else.
+// An emptied cell keeps the format it had: a number that is cleared must still take a number later.
 function writeCell(sheet, rowNumber, header, column, cell) {
   const range = sheet.getRange(rowNumber, header.indexOf(column) + 1);
-  if (typeof cell === 'string') range.setNumberFormat('@');
+  if (typeof cell === 'string' && cell !== '') range.setNumberFormat('@');
   range.setValue(cell);
 }
 

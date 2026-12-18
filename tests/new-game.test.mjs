@@ -37,6 +37,7 @@ test('a new game gets the next number, today\'s date, and goes after the last ro
   assert.equal(row[header.indexOf('active')], true);
   assert.equal(row[header.indexOf('gameType')], 'Strategy | Puzzle');
   assert.equal(row[header.indexOf('score')], '', 'a number nobody gave stays empty, never 0');
+  assert.equal(row[header.indexOf('owner')], 'Ángela', 'a game is Ángela\'s unless the file says otherwise');
   assert.match(plan.summary.join('\n'), /left empty: .*score/);
 });
 
@@ -57,6 +58,15 @@ test('the number is never reused: it follows the highest one, also when that gam
   before.Games[3][header.indexOf('id')] = 40;
   before.Games[3][header.indexOf('active')] = false;
   assert.equal(planNewGame(before, GAME, NOW).id, 41);
+});
+
+test('a row left by an unfinished backend check stops the add, and never moves the numbering', () => {
+  const before = tabs();
+  const header = before.Games[0];
+  before.Games.push(header.map(column => ({ id: 999999, name: 'zz backend check', emoji: '🧪', active: false })[column] ?? ''));
+  const plan = planNewGame(before, GAME, NOW);
+  assert.equal(plan.id, 4);
+  assert.match(plan.problems.join(' | '), /Row 999999 is in Games/);
 });
 
 test('a game that does not fit is not added, and it says everything that is wrong', () => {

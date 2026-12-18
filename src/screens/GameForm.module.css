@@ -20,7 +20,6 @@
   font-weight: 600;
   box-shadow: inset 0 0 0 1.500px var(--line);
 }
-.text:focus { box-shadow: inset 0 0 0 2px var(--ink); }
 .emoji { width: 96px; font-size: 22px; text-align: center; }
 
 .danger { display: grid; justify-items: start; gap: 8px; padding-top: 14px; border-top: 1px solid var(--line); }

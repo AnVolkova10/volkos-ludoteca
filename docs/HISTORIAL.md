@@ -13,9 +13,9 @@ Falta la clave de Ángela, y con ella las verificaciones que guardan de verdad y
 - [x] **Guardados por detrás** (`src/domain/edits.ts`, `src/store/useCollection.ts`): el cambio se ve al instante y sale de a uno, en orden. Uno rechazado frena a los que vienen atrás hasta reintentar o descartar. Una lectura nueva no pisa lo que no se mandó. Si el backend rechaza la clave, el dispositivo vuelve a solo lectura.
 - [x] **Notion quedó como archivo.** Último cotejo de los 114 juegos: no cambió nada más que lo ya traído. La planilla es la colección; el cargador se niega a pisarla y las verificaciones comparan contra ella, no contra la importación.
 - [x] **Un juego nuevo:** `npm run sheets -- add-game`, que solo agrega filas, valida con las reglas del backend y relee lo que escribió. Las pautas, en `AGENTS.md`, con el manual de Boardgames de Ángela copiado entero a `docs/`.
-- [x] **Publicación con implementación temporal** (`npm run backend:release`): `test-deploy`, `checks`, `promote`, `undeploy-test`. La versión 2 está en vivo. En la temporal y en vivo: lee igual que la planilla y rechaza todo guardado sin clave. Las verificaciones que guardan sobre una fila descartable están escritas y no se corrieron: falta la clave.
+- [x] **Publicación con implementación temporal** (`npm run backend:release`): `test-deploy`, `checks`, `promote`, `undeploy-test`. La versión 3 está en vivo (la 2 fue la primera que guarda; la 3 corrige que una celda de número vaciada no pase a texto). En la temporal y en vivo: lee igual que la planilla y rechaza todo guardado sin clave. Las verificaciones que guardan sobre una fila descartable están escritas y no se corrieron: falta la clave.
 - [x] **Revisado en un teléfono Android simulado** (Pixel 7, con toques), contra el backend local demorado como el real: clave equivocada y correcta, el formulario (un número, un texto, una lista con buscador, letras en un número), edición rápida, un guardado que falla, reintentar, descartar, archivar y recuperar, y una clave que deja de servir. Contra el backend real: un pedido de guardado desde el navegador llega y su respuesta se lee. Sin errores en la consola.
-- [x] 80 tests, lint y build.
+- [x] 81 tests, lint y build.
 
 ## Sprint 1 · La colección, solo lectura (cerrado el 18/12/2026)
 

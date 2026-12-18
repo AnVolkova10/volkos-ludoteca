@@ -4,7 +4,12 @@ La primera base de la app es la exportación de «My Boardgames» de Notion, hec
 
 **Esto ya es historia.** Desde el 18/12/2026 la colección vive en la planilla y se edita desde la app; Notion quedó como archivo y el importador no se vuelve a correr sobre la planilla. Un juego nuevo entra con `npm run sheets -- add-game` ([AGENTS.md](../AGENTS.md)).
 
-El último cotejo con Notion, antes de dejarlo (18/12): se compararon los 114 juegos, columna por columna. Los números y las casillas, por su valor. Los textos, las listas y los links, por una huella de cada uno (su largo y dos de sus letras), no letra por letra. No cambió nada más que lo ya traído: los puntajes de RISKIT, TACTA, 5 TORRES y OPTIMUS, la mejor cantidad de jugadores de los dos últimos, y Jardines de Bolsillo. No se comparó el texto de las expansiones y relacionados, donde el estado era el color de cada línea: la consulta a Notion no devuelve los colores.
+El último cotejo con Notion, antes de dejarlo (18/12): se compararon los 114 juegos, columna por columna. Los números y las casillas, por su valor. Los textos, las listas y los links, por una huella de cada uno (su largo y dos de sus letras), no letra por letra. No cambió nada más que lo ya traído: los puntajes de RISKIT, TACTA, 5 TORRES y OPTIMUS, la mejor cantidad de jugadores de los dos últimos, y Jardines de Bolsillo.
+
+La consulta marcó otros dos juegos, y ninguno era un cambio: Notion muestra esos dos valores distinto de como los guardó la exportación, y la exportación cruda del 6 y el 8 de octubre ya los tenía así.
+
+- **CLUE, Companion App:** en Notion es un link con nombre, y la consulta devuelve solo el nombre («Detective Notes — Android»). La planilla tiene el link y el nombre, cada uno en su campo.
+- **MICRO MACRO CRIME CITY, Manual:** en Notion figura el nombre del PDF delante del link. La planilla tiene el link. No se comparó el texto de las expansiones y relacionados, donde el estado era el color de cada línea: la consulta a Notion no devuelve los colores.
 
 ## La fuente
 

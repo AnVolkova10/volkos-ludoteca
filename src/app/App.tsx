@@ -17,6 +17,8 @@ import styles from './App.module.css';
 import { gameIdOf, navigate, useRoute } from './router';
 import { useGames } from './useGames';
 
+/** How old the copy on screen may be before coming back to the app reads the collection again. */
+const STALE_AFTER_MS = 5 * 60 * 1000;
 const SORTS: SortKey[] = ['number', 'name', 'score', 'replay', 'minutes', 'complexity'];
 
 export function App() {
@@ -38,8 +40,17 @@ export function App() {
   const keyOpen = route.params.panel === 'key' || (route.params.panel === 'edit' && !editing);
   const filtersOn = activeFilters(filters);
 
-  // The copy on the device is already on screen; this brings it up to date behind it.
-  useEffect(() => { void load(); }, [load]);
+  // The copy on the device is already on screen; this brings it up to date behind it. An app left open (installed,
+  // or a tab from yesterday) reads again when it is looked at after a while.
+  useEffect(() => {
+    void load();
+    const refresh = () => {
+      const { updatedAt } = useCollection.getState();
+      if (document.visibilityState === 'visible' && Date.now() - Date.parse(updatedAt || '1970-01-01') > STALE_AFTER_MS) void load();
+    };
+    document.addEventListener('visibilitychange', refresh);
+    return () => document.removeEventListener('visibilitychange', refresh);
+  }, [load]);
 
   useEffect(() => { document.documentElement.lang = lang; }, [lang]);
   useEffect(() => {

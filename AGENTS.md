@@ -84,6 +84,7 @@ Reglas del archivo:
 - **`emoji`:** uno que represente el juego y que **no use ningún otro juego**. El comando lo rechaza si está repetido. Para un juego nuevo se elige directamente (manual, sección 4).
 - **Un campo que no se sabe, no se pone.** Vacío quiere decir «sin cargar», y nunca es 0.
 - **Los campos personales no se completan:** `score`, `replay`, `bestPlayers`, `complexity` y `playedComplete` son de Ángela. Se dejan afuera salvo que ella diga el valor.
+- **`owner`** se completa solo con Ángela. Se pone únicamente si el juego es de otra persona, y esa persona tiene que existir como opción.
 - **`-` quiere decir «se buscó y no hay»:** en `companionApp`, en `spielDesJahres`, en `extras` y en las editoriales. Sin investigar, el campo se deja afuera.
 - **`relatedChecked`:** `true` cuando se investigaron las tres categorías (expansiones, reimplementaciones, secuelas), aunque no haya ninguna. `false` si no se investigó.
 - **`newOptions`:** solo para una opción que todavía no existe. Una editorial verificada o un Extra nuevo se pueden crear; **una mecánica nueva no**: se propone a Ángela como duda (manual, sección 2). Colores: default, gray, brown, orange, yellow, green, blue, purple, pink, red. En Extras el color dice el tipo de pieza; mirá los que ya hay.

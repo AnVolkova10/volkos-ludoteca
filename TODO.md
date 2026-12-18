@@ -119,7 +119,7 @@ Hecho quiere decir: Ángela edita su colección desde la app y deja de usar Noti
 - [x] Backend que guarda (18/12): cambiar datos de un juego (`updateGame`) y de un relacionado (`updateRelated`), y probar la clave (`checkKey`). La clave va solo en el cuerpo del pedido; sin clave configurada no se guarda nada. Una traba para que dos guardados no se pisen. Todo o nada: un valor que no entra y no se escribe ninguna celda. Con sus tests.
 - [x] Último cotejo con Notion (18/12): los 114 juegos, columna por columna. No cambió nada más que lo ya traído, así que no hizo falta volver a cargar. El cargador ahora se niega a pisar la planilla. Qué se comparó y qué no, en [docs/IMPORTACION.md](docs/IMPORTACION.md).
 - [x] Las verificaciones dejaron de comparar contra la importación (18/12): `sheets check` dice qué lee el backend, y `backend:release check` compara la web app con la planilla. El backend local usa la última copia de la planilla.
-- [x] La versión 2 del backend, publicada (18/12): probada antes en una implementación temporal, donde lee igual que la planilla y rechaza un guardado sin clave, con otra clave o como GET. Un pedido de guardado desde un navegador de verdad llega y vuelve.
+- [x] La versión 3 del backend, publicada (18/12; la 2 era la primera que guarda, la 3 corrige que una celda vaciada conserve su formato): probada antes en una implementación temporal, donde lee igual que la planilla y rechaza un guardado sin clave, con otra clave o como GET. Un pedido de guardado desde un navegador de verdad llega y vuelve.
 - [x] La app: entrar con la clave, una vez por dispositivo, desde el lápiz de una ficha (18/12). Sin clave, nada cambia: solo lectura. Una clave rechazada no se guarda.
 - [x] Edición rápida en la ficha (18/12): puntaje y rejugabilidad con un toque en su valor, y las cuatro casillas (Light, Intenso, se juega online, lo jugué completo).
 - [x] Formulario completo (18/12): todos los campos, cada uno según su tipo, más el nombre y el emoji. Guarda solo lo que cambió.
@@ -131,6 +131,7 @@ Hecho quiere decir: Ángela edita su colección desde la app y deja de usar Noti
 
 Lo que falta, y de quién es:
 
+- [ ] **Ángela:** elegir la clave. Cargarla como propiedad `WRITE_KEY` del script y, la misma, en `.env.release` (que git ignora) como `BACKEND_WRITE_KEY`. No va en el chat ni en el repo. Desde que la propiedad existe, la web app en vivo acepta guardados: avisar a Claude y esperar sus verificaciones antes de escribirla en el teléfono.
 - [ ] **Claude,** cuando esté la clave: las verificaciones que guardan, sobre una fila descartable (`npm run backend:release -- checks test`), sacar la implementación temporal, y recorrer la edición en un teléfono simulado contra el backend real.
 - [ ] **Ángela:** probarla en su teléfono con la clave.
 

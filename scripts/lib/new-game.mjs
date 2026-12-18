@@ -13,6 +13,8 @@ import { isDeepStrictEqual } from 'node:util';
 import { loadBackend } from '../../tests/backend/harness.mjs';
 import { LIST_SEPARATOR } from './tabs.mjs';
 
+/** The throwaway row the release checks save on (scripts/release-backend.mjs). It is never a game. */
+export const CHECK_ID = 999999;
 const COLORS = ['default', 'gray', 'brown', 'orange', 'yellow', 'green', 'blue', 'purple', 'pink', 'red'];
 const cell = value => (value === null || value === undefined ? '' : Array.isArray(value) ? value.join(LIST_SEPARATOR) : value);
 
@@ -53,7 +55,11 @@ export function planNewGame(tabs, game, now = new Date()) {
 
   // The same rules a save from the app goes through.
   const problemOf = backend.run('fieldValueProblem');
-  const values = game.values && typeof game.values === 'object' ? game.values : {};
+  const values = game.values && typeof game.values === 'object' ? { ...game.values } : {};
+  // A game is Ángela's unless the file says otherwise: the first option of the owners' list.
+  const ownerField = fields.find(field => field.id === 'owner');
+  const defaultOwner = ownerField ? allOptions.filter(option => option.set === ownerField.optionSet).sort((a, b) => a.order - b.order)[0]?.label : undefined;
+  if (defaultOwner && values.owner === undefined) values.owner = defaultOwner;
   for (const key of Object.keys(values)) {
     const field = fields.find(candidate => candidate.id === key);
     if (!field) { problems.push(`«${key}» is not a field. The fields are: ${fields.map(candidate => candidate.id).join(', ')}.`); continue; }
@@ -62,8 +68,9 @@ export function planNewGame(tabs, game, now = new Date()) {
   }
   const empty = fields.filter(field => !(field.id in values)).map(field => field.id);
 
+  if (games.some(existing => existing.id === CHECK_ID)) problems.push(`Row ${CHECK_ID} is in Games: a backend check did not finish. Remove that row before adding a game.`);
   // A number is never used twice, also after a game is archived.
-  const id = Math.max(0, ...games.map(existing => existing.id)) + 1;
+  const id = Math.max(0, ...games.filter(existing => existing.id !== CHECK_ID).map(existing => existing.id)) + 1;
   const stamp = now.toISOString();
   const row = { id, name, emoji, addedAt: stamp.slice(0, 10), updatedAt: stamp, active: true, relatedChecked: game.relatedChecked ?? (game.related ?? []).length > 0 };
 
