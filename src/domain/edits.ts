@@ -79,6 +79,18 @@ export function withRelated(collection: Collection, related: Related): Collectio
   return { ...collection, related: collection.related.map(item => (item.id === related.id ? related : item)) };
 }
 
+/** The backend gave no answer at all: nothing says whether the save arrived. */
+const NO_ANSWER = ['network_error', 'request_timeout', 'http_error', 'invalid_json', 'invalid_response', 'busy'];
+
+/**
+ * Whether a save that failed is sent again by itself. Only when the backend gave no answer (it is slow now and then),
+ * and only once: a save says what each value must be, so sending it twice leaves the same thing. A save the backend
+ * answered "no" to is never repeated.
+ */
+export function retriesAlone(code: string | undefined, attempt: number): boolean {
+  return attempt < 2 && NO_ANSWER.includes(code ?? '');
+}
+
 /** A number typed by hand: empty is "not loaded" (null), a comma is a decimal point, and anything else is no number. */
 export function parseNumber(text: string): number | null | undefined {
   const clean = text.trim().replace(',', '.');

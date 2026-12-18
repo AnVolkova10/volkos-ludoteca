@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { changedOnly, enqueue, overlay, withGame, withRelated, type GameChanges, type PendingSave, type RelatedChanges } from '@/domain/edits';
+import { changedOnly, enqueue, overlay, retriesAlone, withGame, withRelated, type GameChanges, type PendingSave, type RelatedChanges } from '@/domain/edits';
 import { fetchCollection, postAction } from '@/services/api';
 import type { Collection, DataIssue, Game, Related } from '@/types';
 import { useAccess } from './useAccess';
@@ -52,6 +52,8 @@ const cached = readCache();
 
 // What the backend last answered, without the pending changes. `collection` in the store is this plus them.
 let server: Collection | null = cached?.collection ?? null;
+/** The pause before a save that got no answer is sent again. */
+const RETRY_AFTER_MS = 1500;
 let nextKey = 1;
 let pumping = false;
 // Goes up with every confirmed save: a read that was on its way meanwhile may be older than the save.
@@ -77,9 +79,16 @@ export const useCollection = create<CollectionStore>((set, get) => {
         if (!next || !server) return;
         patch(next.key, { state: 'sending', code: undefined, message: undefined });
         const key = useAccess.getState().key;
-        const response = next.kind === 'game'
-          ? await postAction<{ game?: Game; related?: Related }>('updateGame', { id: next.id, changes: next.changes }, key)
-          : await postAction<{ game?: Game; related?: Related }>('updateRelated', { id: next.id, changes: next.changes }, key);
+        const send = () => (next.kind === 'game'
+          ? postAction<{ game?: Game; related?: Related }>('updateGame', { id: next.id, changes: next.changes }, key)
+          : postAction<{ game?: Game; related?: Related }>('updateRelated', { id: next.id, changes: next.changes }, key));
+        let response = await send();
+        // Apps Script goes silent now and then. A save that got no answer goes once more by itself before it is
+        // shown as not saved: sent twice, it leaves the same values.
+        if (!response.ok && retriesAlone(response.errors[0]?.code, 1)) {
+          await new Promise(done => window.setTimeout(done, RETRY_AFTER_MS));
+          response = await send();
+        }
         if (response.ok && response.data && server) {
           if (response.data.game) server = withGame(server, response.data.game);
           if (response.data.related) server = withRelated(server, response.data.related);

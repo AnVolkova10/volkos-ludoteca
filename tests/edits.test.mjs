@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { applyGameChanges, changedOnly, enqueue, overlay, parseNumber, sameValue, stepNumber, withGame } from '../src/domain/edits.ts';
+import { applyGameChanges, changedOnly, enqueue, overlay, parseNumber, retriesAlone, sameValue, stepNumber, withGame } from '../src/domain/edits.ts';
 
 // Editing on the device: a change shows at once, is sent behind, and survives a fresh read until it is confirmed.
 
@@ -66,6 +66,14 @@ test('a failed save keeps taking the changes made after it, and stays failed unt
   assert.deepEqual(next[0].changes, { score: 9 });
 });
 
+test('a save that got no answer is sent once more by itself; one the backend refused is not', () => {
+  for (const code of ['request_timeout', 'network_error', 'http_error', 'busy']) {
+    assert.equal(retriesAlone(code, 1), true, code);
+    assert.equal(retriesAlone(code, 2), false, `${code}: only once`);
+  }
+  for (const code of ['invalid_value', 'unknown_field', 'game_not_found', 'unauthorized', 'writes_closed', undefined]) assert.equal(retriesAlone(code, 1), false, String(code));
+});
+
 test('a confirmed game replaces the one the collection had', () => {
   const next = withGame(collection(), { ...game(2, { score: 10 }), updatedAt: 'now' });
   assert.equal(next.games[1].values.score, 10);
@@ -93,4 +101,14 @@ test('stepping a number stays inside its limits and on its steps', () => {
   assert.equal(stepNumber(1.5, -1, complexity), 1);
   assert.equal(stepNumber(2020, -1, { min: null, max: null, step: 1 }), 2019);
   assert.equal(stepNumber(null, 1, { min: null, max: null, step: null }), 0);
+});
+
+test('the keyboard: how much of the bottom it covers, and when it is something else', async () => {
+  const { keyboardInset } = await import('../src/app/keyboard.ts');
+  assert.equal(keyboardInset(844, { height: 844, offsetTop: 0, scale: 1 }), 0, 'no keyboard');
+  assert.equal(keyboardInset(844, { height: 508, offsetTop: 0, scale: 1 }), 336, 'the keyboard lies over the page (iPhone)');
+  assert.equal(keyboardInset(844, { height: 508, offsetTop: 120, scale: 1 }), 216, 'the page was pushed up to show the field');
+  assert.equal(keyboardInset(508, { height: 508, offsetTop: 0, scale: 1 }), 0, 'the page itself shrank (Android): nothing to add');
+  assert.equal(keyboardInset(844, { height: 790, offsetTop: 0, scale: 1 }), 0, 'the browser bars sliding are not a keyboard');
+  assert.equal(keyboardInset(844, { height: 422, offsetTop: 0, scale: 2 }), 0, 'zoomed in with two fingers');
 });

@@ -39,7 +39,7 @@
 .dock {
   position: fixed;
   left: 50%;
-  bottom: calc(10px + var(--safe-bottom));
+  bottom: calc(10px + var(--safe-bottom) + var(--keyboard));
   z-index: 10;
   display: flex;
   align-items: center;

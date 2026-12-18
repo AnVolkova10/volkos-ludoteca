@@ -2,6 +2,8 @@ import type { ApiResponse, Collection, DataIssue } from '@/types';
 
 // One request brings the whole collection. Apps Script is slow on every call, so the app never asks per screen.
 const REQUEST_TIMEOUT_MS = 30_000;
+// A save takes 2 to 4 seconds. One that has not answered in 15 is not going to: it is given up and sent again.
+const SAVE_TIMEOUT_MS = 15_000;
 const EMPTY: Collection = { fields: [], options: [], games: [], related: [] };
 
 // `npm run dev:local` sets VITE_LOCAL_BACKEND: the local backend, whatever .env says.
@@ -70,7 +72,7 @@ const refused = <TData>(action: string, code: string, message: string): ApiRespo
  */
 export async function postAction<TData>(action: string, payload: unknown, key: string): Promise<ApiResponse<TData | null>> {
   const controller = new AbortController();
-  const timeout = window.setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+  const timeout = window.setTimeout(() => controller.abort(), SAVE_TIMEOUT_MS);
   try {
     const response = await fetch(backendUrl(), {
       method: 'POST',

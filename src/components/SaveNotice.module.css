@@ -1,7 +1,7 @@
 .notice {
   position: fixed;
   /* Above the dock and above the form's buttons, where nothing else sits. */
-  bottom: calc(var(--dock-height) + 30px + var(--safe-bottom));
+  bottom: calc(var(--dock-height) + 30px + var(--safe-bottom) + var(--keyboard));
   left: 50%;
   z-index: 60;
   display: grid;

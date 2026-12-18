@@ -135,7 +135,9 @@ Lo que falta, y de quién es:
 - [x] **Claude:** las verificaciones que guardan, pasadas en la implementación temporal y en la web app en vivo (18/12): 24 de 24, sobre una fila descartable que se borra al final. La implementación temporal, sacada. La edición, recorrida en un teléfono simulado contra el backend real, releyendo cada cambio desde la planilla; TORITO, el juego usado, quedó exactamente como estaba.
 - [x] Tocar el valor que un puntaje ya tiene no hace nada; vaciarlo es un botón aparte (18/12). Antes lo vaciaba: en la prueba se perdió así un valor de TORITO, que se restauró desde la copia.
 - [x] «La copia del manual en `docs/`, ¿es la que se edita de ahora en más?» Sí (Ángela, 18/12: «si ahora puede ser esa, soltamos notion!»). [docs/MANUAL_BOARDGAMES.md](docs/MANUAL_BOARDGAMES.md) es el manual vigente.
-- [ ] **Ángela:** probarla en su teléfono con la clave.
+- [x] El teclado ya no tapa lo que está pegado abajo (18/12, lo vio Ángela en su teléfono): el buscador, el panel de la clave y el formulario suben con él. En Android la página se achica al abrirse el teclado; en iPhone, que no lo hace, la app mide cuánto tapa y corre todo esa distancia. Probado con un teclado simulado, no con uno de verdad.
+- [x] Un guardado que no recibe respuesta sale una vez más solo, antes de mostrarse como no guardado (18/12). Espera 15 segundos, no 30. Mandado dos veces deja lo mismo, porque dice qué valor tiene que quedar.
+- [ ] **Ángela:** probarla en su teléfono con la clave, y ver que el teclado ya no tape nada.
 
 Pasó para atrás:
 
@@ -177,7 +179,7 @@ Ver [docs/TORNEO.md](docs/TORNEO.md).
 | Qué | Quién decide | Default para seguir |
 |---|---|---|
 | La pestaña vacía «Hoja 1» de la planilla | Ángela | Queda: no molesta, y no se borra nada suyo sin pedirlo |
-| Un guardado, una vez, tardó 30 segundos y la app lo dio por no guardado (18/12, el primero después de cargar la clave). No se escribió nada y no volvió a pasar en los once guardados siguientes; no se encontró la causa. Si un guardado que la app da por fallido llegara a escribirse igual, la lectura siguiente muestra lo que tiene la planilla | Claude | Se observa; si se repite, se investiga |
+| Un guardado, una vez, tardó 30 segundos y la app lo dio por no guardado (18/12, el primero después de cargar la clave). No se escribió nada y no volvió a pasar en los once guardados siguientes; no se encontró la causa: del lado de Google solo se ve en el panel «Ejecuciones» del script, que no se puede leer desde acá. Desde entonces un guardado sin respuesta sale una vez más solo | Claude | Se observa; si se repite, mirar «Ejecuciones» a esa hora |
 | El texto del manual vigente todavía habla de Notion, y se lee con las traducciones de AGENTS.md. Reescribirlo para la planilla es cambiar un texto suyo | Ángela | Queda como está |
 | La ayuda de algunos campos todavía habla de Notion («En Notion se muestra como anillo con máximo 60»). Son sus descripciones de las columnas, y aparecen en el formulario | Ángela | Quedan como están |
 | El texto de expansiones y relacionados no entró en el último cotejo con Notion: la consulta no devuelve los colores, que eran el estado. Si cambió el estado de algún relacionado en Notion después del 11/12, hay que cambiarlo en la app | Ángela | Se da por bueno lo importado |

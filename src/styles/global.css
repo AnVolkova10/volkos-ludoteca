@@ -18,6 +18,8 @@
   --radius: 14px;
   --dock-height: 64px;
   --safe-bottom: env(safe-area-inset-bottom, 0px);
+  /* How much of the bottom the on-screen keyboard covers (src/app/keyboard.ts). What is pinned there moves up by it. */
+  --keyboard: 0px;
 
   --bg: #efe6d3;
   --bg-deep: #e4d9c1;

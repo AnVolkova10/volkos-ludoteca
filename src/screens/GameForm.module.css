@@ -1,6 +1,6 @@
 /* The form to edit a game: the same sheet that rises from the bottom as the filters, over the ficha. */
 
-.form { z-index: 1; max-height: 94dvh; }
+.form { z-index: 1; max-height: calc(94dvh - var(--keyboard)); }
 .number { font-size: 15px; font-weight: 700; color: var(--muted); }
 
 .fields { display: grid; gap: 16px; }
