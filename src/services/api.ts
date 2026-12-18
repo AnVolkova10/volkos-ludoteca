@@ -4,9 +4,13 @@ import type { ApiResponse, Collection, DataIssue } from '@/types';
 const REQUEST_TIMEOUT_MS = 30_000;
 const EMPTY: Collection = { fields: [], options: [], games: [], related: [] };
 
+// `npm run dev:local` sets VITE_LOCAL_BACKEND: the local backend, whatever .env says.
+const configured = import.meta.env.VITE_LOCAL_BACKEND === '1' ? '' : (import.meta.env.VITE_APPS_SCRIPT_URL ?? '').trim();
+
+/** True when the collection comes from the backend on this computer, so a failure is fixed with a command. */
+export const usesLocalBackend = configured === '';
+
 function backendUrl(action: string): string {
-  // `npm run dev:local` sets VITE_LOCAL_BACKEND: the local backend, whatever .env says.
-  const configured = import.meta.env.VITE_LOCAL_BACKEND === '1' ? '' : (import.meta.env.VITE_APPS_SCRIPT_URL ?? '').trim();
   // Nothing configured: the dev server passes /exec on to the local backend.
   const url = new URL(configured || '/exec', window.location.href);
   url.searchParams.set('action', action);

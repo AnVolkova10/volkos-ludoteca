@@ -89,7 +89,7 @@ Hecho el 18/12:
 
 Lo que falta, y de quién es:
 
-- [ ] **Ángela:** autorizar el script, una sola vez. Hoy el web app contesta «Acceso denegado». Pasos en [apps-script/README.md](apps-script/README.md), «Si el web app no contesta».
+- [ ] **Ángela:** autorizar el script, una sola vez, con la cuenta de Gmail dueña del proyecto. El 18/12 lo intentó y el web app sigue contestando «Acceso denegado»: la implementación está abierta a cualquier usuario, pero a esa cuenta Google todavía le pide el permiso («Authorization needed»). Pasos en [apps-script/README.md](apps-script/README.md), «Si el web app no contesta».
 - [ ] **Claude,** apenas esté autorizado: `npm run backend:release -- check` tiene que dar la colección igual a la importada. Anotar el tiempo medido, y recorrer la app compilada contra el backend real.
 - [ ] **Ángela,** cuando quiera publicar: crear el proyecto de Vercel desde el repo, con `VITE_APPS_SCRIPT_URL` (la de `.env`) y `VITE_SITE_URL` (la dirección pública de verdad; hoy la vista previa usa una supuesta). Desde ese momento, cada push publica.
 - [ ] **Ángela,** ya publicada: probarla en su teléfono. Instalarla, abrirla con mala señal (la colección tiene que aparecer de la copia guardada mientras se actualiza) y recorrerla. Abrir sin nada de señal necesita el service worker, que sigue en «Cosas por cerrar».

@@ -6,6 +6,7 @@ import { useT } from '@/i18n';
 import { ShelfView, TextView } from '@/screens/Collection';
 import { FilterPanel } from '@/screens/FilterPanel';
 import { GameSheet } from '@/screens/GameSheet';
+import { usesLocalBackend } from '@/services/api';
 import { useCollection } from '@/store/useCollection';
 import { usePrefs } from '@/store/usePrefs';
 import styles from './App.module.css';
@@ -76,7 +77,7 @@ export function App() {
             {error ? (
               <>
                 <p className={styles.stateTitle}>{t.loadFailed}</p>
-                <p>{t.loadFailedHint}</p>
+                <p>{usesLocalBackend ? t.loadFailedLocalHint : t.loadFailedHint}</p>
                 <button type="button" className={styles.primary} onClick={() => void load()} disabled={loading}>{t.retry}</button>
               </>
             ) : <p className={styles.stateTitle}>{t.loading}</p>}
