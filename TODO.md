@@ -90,10 +90,19 @@ Hecho el 18/12:
 - [x] **Ángela:** autorizar el script (18/12). Hubo que correr `authorize` desde el editor: hasta entonces a su cuenta le faltaba el permiso de hojas de cálculo y el web app contestaba «Acceso denegado». Quedó explicado en [apps-script/README.md](apps-script/README.md), «Si el web app no contesta».
 - [x] **Claude:** el backend en vivo, verificado (18/12). `npm run backend:release -- check` da la colección igual a la importada, 114 juegos, en unos 3 segundos. La app compilada, recorrida contra el backend real en un teléfono simulado. Los tiempos están en [apps-script/README.md](apps-script/README.md), «Medidas».
 
+- [x] **Ángela:** el proyecto de Vercel, creado y publicado (18/12): <https://volkos-ludoteca.vercel.app>. Comprobado: la página, los íconos y el manifiesto contestan, y la app publicada lee del mismo backend que `.env`. Desde ahora, cada push a `main` publica.
+
 Lo que falta, y de quién es:
 
-- [ ] **Ángela,** cuando quiera publicar: crear el proyecto de Vercel desde el repo, con `VITE_APPS_SCRIPT_URL` (la de `.env`) y `VITE_SITE_URL` (la dirección pública de verdad; hoy la vista previa usa una supuesta). Desde ese momento, cada push publica.
+- [ ] **Ángela:** corregir `VITE_SITE_URL` en Vercel. Hoy vale `https://volkos-ludoteca-anvolkova10.vercel.app`, una dirección que no contesta (404), así que al compartir el link la vista previa sale sin imagen. Tiene que valer `https://volkos-ludoteca.vercel.app`, o borrarse (sin la variable, el build ya usa esa), y volver a publicar. Después Claude comprueba la imagen.
 - [ ] **Ángela,** ya publicada: probarla en su teléfono. Instalarla, abrirla con mala señal (la colección tiene que aparecer de la copia guardada mientras se actualiza) y recorrerla. Abrir sin nada de señal necesita el service worker, que sigue en «Cosas por cerrar».
+
+## Anotado por Ángela en Notion el 18/12, por ubicar
+
+Sus dos notas, tal cual las escribió bajo «TO DO V1». Dónde entra cada una se conversa junto con el Sprint 2.
+
+- [ ] «sin fondo el icono». La captura que lo acompaña es la pestaña del navegador: el meeple rojo dentro de un cuadrado crema. En la pestaña puede ir sin fondo (el `.svg` y el `.ico`). El ícono de la app instalada en el teléfono y la imagen para compartir necesitan un fondo: sin él, iOS lo pinta de negro.
+- [ ] «me imagino una biblioteca 3d super smooth donde podes sacar y poner los juegos donde quieras y acopmodarlos y eso ver como hacerlo en mobile que haya dos formas de vislauzacion o  3 onda 3d, 2d (tipo ahora ponele) y lista.» Son dos cosas: una tercera vista en 3D, y acomodar cada juego donde ella quiera. Lo segundo guarda un lugar por juego, así que necesita que la app pueda guardar (Sprint 2).
 
 ## Sprint 2 - Editar
 
@@ -152,7 +161,7 @@ Ver [docs/TORNEO.md](docs/TORNEO.md).
 | Las decisiones pendientes del torneo (empates, mesas desiguales, premios, quién edita resultados): las casillas sin tildar del final de [docs/TORNEO_NOTAS_2026-12-17.md](docs/TORNEO_NOTAS_2026-12-17.md) y de [docs/TORNEO_II.md](docs/TORNEO_II.md) son de Ángela y siguen abiertas | Ángela | Se retoman después del Torneo I |
 | Fotos de las cajas de los cinco juegos del torneo, de frente y de lomo, para reemplazar las dibujadas de memoria | Ángela | Siguen las dibujadas |
 | Cómo se hacen las 114 cajas: fotos de Ángela o tapas oficiales como referencia | Ángela | Por tandas, empezando por los cinco del torneo |
-| Título, descripción e ícono: la propuesta de [docs/TITULOS.md](docs/TITULOS.md), con un meeple rojo sobre papel, provisorio | Ángela | Quedan como están |
+| Título y descripción: la propuesta de [docs/TITULOS.md](docs/TITULOS.md). Del ícono, Ángela ya pidió que vaya sin fondo (18/12, arriba) | Ángela | Quedan como están |
 | El dueño por defecto de cada juego figura como «Ángela» | Ángela | Queda |
 | Qué tipo de caja tiene cada juego (chica, mediana, grande): hoy se adivina por el formato | Ángela | Pasa a ser un dato de cada juego cuando se hagan las cajas |
 
