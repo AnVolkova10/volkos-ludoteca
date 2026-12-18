@@ -2,9 +2,11 @@
 
 Registro de lo ya hecho. El plan vivo está en [TODO.md](../TODO.md), en la raíz.
 
-## Sprint 1 · La colección, solo lectura (18/12/2026, sin cerrar)
+## Sprint 1 · La colección, solo lectura (cerrado el 18/12/2026)
 
-Falta la publicación en Vercel y la prueba en el teléfono, que son de Ángela. Lo demás está hecho.
+Publicada en <https://volkos-ludoteca.vercel.app> y probada por Ángela en su teléfono.
+
+- [x] **Publicación en Vercel,** hecha por Ángela. La variable `VITE_SITE_URL` apuntaba a una dirección que no contesta y la vista previa salía sin imagen; la corrigió y se comprobó.
 
 - [x] **Backend en Apps Script** (`apps-script/`): `getBootstrap`, la colección entera en un pedido. Solo lee. Acepta el id de la planilla o su link entero, y distingue «falta la propiedad» de «no se pudo abrir».
 - [x] **Un solo lector.** Los tests, el backend local y la verificación de la planilla corren el mismo código `.gs`, en Node, sobre una planilla en memoria. El lector duplicado del Sprint 0 se quitó.

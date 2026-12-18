@@ -37,7 +37,7 @@ La descripción va en castellano porque los links se los manda Ángela a sus ami
 
 ## Ícono
 
-Provisorio y propuesto por Claude: un meeple rojo sobre papel crema, los colores de la dirección de diseño elegida el 18/12. Está dibujado en `scripts/brand.mjs`, que también arma la imagen para compartir (`npm run brand`). Ángela no tiene todavía un ícono propio para esta app.
+Provisorio y propuesto por Claude: un meeple rojo, de los colores de la dirección de diseño elegida el 18/12. En la pestaña del navegador va sin fondo, como pidió Ángela el 18/12. El ícono de la app instalada y la imagen para compartir lo llevan sobre papel crema: un ícono transparente, iOS lo pinta de negro. Está dibujado en `scripts/brand.mjs`, que también arma la imagen para compartir (`npm run brand`). Ángela no tiene todavía un ícono propio para esta app.
 
 | Archivo | Uso |
 |---|---|

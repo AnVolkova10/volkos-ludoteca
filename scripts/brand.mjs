@@ -2,7 +2,8 @@
 //
 //   npm run brand
 //
-// Provisional: a red meeple on paper, until Ángela chooses the app's own mark.
+// Provisional: a red meeple, until Ángela chooses the app's own mark. In the browser tab it has no background
+// (Ángela, 18/12). The installed app's icon and the share image keep the paper: iOS paints a see-through icon black.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -16,6 +17,11 @@ const INK = '#25211b';
 const TOKEN = '#fffaf0';
 
 const MEEPLE = 'M50 8C59 8 66 15 66 24C66 28 64.5 31.5 62 34C74 37 88 44 92 52C94 56 91 60 87 60L72 60C72 60 84 80 86 86C87.5 90 85 92 81 92L62 92C59 92 58 91 56.5 88L50 76L43.5 88C42 91 41 92 38 92L19 92C15 92 12.5 90 14 86C16 80 28 60 28 60L13 60C9 60 6 56 8 52C12 44 26 37 38 34C35.5 31.5 34 28 34 24C34 15 41 8 50 8Z';
+
+// The tab icon: the meeple alone, as big as the square allows.
+const tabIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <path d="${MEEPLE}" fill="${RED}"/>
+</svg>`;
 
 // The meeple sits inside the central 60 %, so a round or squircle mask (Android) never cuts it.
 const icon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
@@ -60,10 +66,10 @@ function icoOf(png, size) {
 }
 
 mkdirSync(join(PUBLIC, 'icons'), { recursive: true });
-writeFileSync(join(PUBLIC, 'icons', 'ludoteca.svg'), icon);
+writeFileSync(join(PUBLIC, 'icons', 'ludoteca.svg'), tabIcon);
 for (const size of [180, 192, 512]) {
   await sharp(Buffer.from(icon), { density: 600 }).resize(size, size).png().toFile(join(PUBLIC, 'icons', `ludoteca-${size}.png`));
 }
-writeFileSync(join(PUBLIC, 'icons', 'ludoteca.ico'), icoOf(await sharp(Buffer.from(icon), { density: 300 }).resize(48, 48).png().toBuffer(), 48));
+writeFileSync(join(PUBLIC, 'icons', 'ludoteca.ico'), icoOf(await sharp(Buffer.from(tabIcon), { density: 300 }).resize(48, 48).png().toBuffer(), 48));
 await sharp(Buffer.from(og)).jpeg({ quality: 88 }).toFile(join(PUBLIC, 'og.jpg'));
 console.log('Written: public/icons/ludoteca.{svg,ico}, ludoteca-180/192/512.png and public/og.jpg');

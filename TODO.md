@@ -38,6 +38,11 @@ Tablero vivo de la app: qué se hizo, qué sigue y en qué orden.
 - [x] Las notas del torneo del 17/12 pasaron de Notion a [docs/TORNEO_NOTAS_2026-12-17.md](docs/TORNEO_NOTAS_2026-12-17.md); desde ahora esa es la referencia, también para Astra (18/12).
 - [x] El repo de GitHub es privado (18/12).
 - [x] Backend del Sprint 1: Apps Script, como en las otras dos apps. La API de Sheets con una función de Vercel se revisa cuando el torneo necesite la tabla en vivo (18/12).
+- [x] Acceso: cualquiera con el link ve la colección entera, puntajes incluidos; la clave se pide solo para editar (Ángela, 18/12).
+- [x] Cuando la app edita, Notion deja de usarse: la planilla es la verdad. Un juego nuevo lo carga un agente (Claude, Astra, Gemini) siguiendo las pautas del repo, como antes con el manual de Notion (Ángela, 18/12).
+- [x] Se trabaja directo en `main`, que es el sitio publicado: «ya fue si sigue en vivo total la veo solo yo» (Ángela, 18/12).
+- [x] Guardados: el cambio se ve al instante y se manda por detrás; si falla, un aviso con «reintentar», y otro al cerrar con cambios sin mandar (Ángela, 18/12).
+- [x] El orden entre el estante 3D y el anotador le da igual: «la tenemos que terminar hoy» (Ángela, 18/12). Va primero el estante 3D, porque lo anotó en su «TO DO V1».
 - [x] Cartógrafos: «Habilidades 2» y «Map Pack 4» quedan como dos productos, en azul. Ángela cree que no tiene ninguno, que es lo que dice la exportación (14/12).
 
 ## Sprint 0 - Base y pruebas de diseño (hecho)
@@ -59,7 +64,9 @@ Todo local. Cerrado el 18/12: Ángela lo probó y eligió la dirección de dise�
 - [x] La página de Notion, vaciada otra vez a pedido de Ángela (18/12): sus notas del torneo están en `docs/`. Quedó el título y la subpágina «Torneo II · Enero 2027», que no se borró.
 - [x] Lo que cambió en Notion después de la exportación, traído por el importador (18/12): el juego 114 y cuatro juegos con valores nuevos. Detalle en [docs/IMPORTACION.md](docs/IMPORTACION.md).
 
-## Sprint 1 - La colección, solo lectura
+## Sprint 1 - La colección, solo lectura (hecho)
+
+Cerrado el 18/12: publicada en <https://volkos-ludoteca.vercel.app> y probada por Ángela en su teléfono.
 
 Lo que hace falta de Ángela antes de empezar (pasos en el chat del 18/12):
 
@@ -92,38 +99,57 @@ Hecho el 18/12:
 
 - [x] **Ángela:** el proyecto de Vercel, creado y publicado (18/12): <https://volkos-ludoteca.vercel.app>. Comprobado: la página, los íconos y el manifiesto contestan, y la app publicada lee del mismo backend que `.env`. Desde ahora, cada push a `main` publica.
 
-Lo que falta, y de quién es:
+- [x] **Ángela:** `VITE_SITE_URL` en Vercel, corregida (18/12). Valía una dirección que no contesta y la vista previa salía sin imagen. Comprobado después: la página publicada apunta a `https://volkos-ludoteca.vercel.app` y la imagen contesta.
+- [x] **Ángela:** probada en su teléfono (18/12): «ok en el tel». Abrir sin nada de señal necesita el service worker, que sigue en «Cosas por cerrar».
 
-- [ ] **Ángela:** corregir `VITE_SITE_URL` en Vercel. Hoy vale `https://volkos-ludoteca-anvolkova10.vercel.app`, una dirección que no contesta (404), así que al compartir el link la vista previa sale sin imagen. Tiene que valer `https://volkos-ludoteca.vercel.app`, o borrarse (sin la variable, el build ya usa esa), y volver a publicar. Después Claude comprueba la imagen.
-- [ ] **Ángela,** ya publicada: probarla en su teléfono. Instalarla, abrirla con mala señal (la colección tiene que aparecer de la copia guardada mientras se actualiza) y recorrerla. Abrir sin nada de señal necesita el service worker, que sigue en «Cosas por cerrar».
+## Anotado por Ángela en Notion el 18/12
 
-## Anotado por Ángela en Notion el 18/12, por ubicar
-
-Sus dos notas, tal cual las escribió bajo «TO DO V1». Dónde entra cada una se conversa junto con el Sprint 2.
+Sus dos notas, tal cual las escribió bajo «TO DO V1». Ya tienen lugar: el ícono abre el Sprint 2 y el estante 3D es el Sprint 3.
 
 - [x] La página de Notion, vaciada a pedido de Ángela (18/12), después de subir estas notas al repo. Quedaron sus dos títulos, «TO DO V1» y «TO DO v2», y la subpágina «Torneo II · Enero 2027», que no cambió desde que se copió a [docs/TORNEO_II.md](docs/TORNEO_II.md).
 
-- [ ] «sin fondo el icono». La captura que lo acompaña es la pestaña del navegador: el meeple rojo dentro de un cuadrado crema. En la pestaña puede ir sin fondo (el `.svg` y el `.ico`). El ícono de la app instalada en el teléfono y la imagen para compartir necesitan un fondo: sin él, iOS lo pinta de negro.
-- [ ] «me imagino una biblioteca 3d super smooth donde podes sacar y poner los juegos donde quieras y acopmodarlos y eso ver como hacerlo en mobile que haya dos formas de vislauzacion o  3 onda 3d, 2d (tipo ahora ponele) y lista.» Son dos cosas: una tercera vista en 3D, y acomodar cada juego donde ella quiera. Lo segundo guarda un lugar por juego, así que necesita que la app pueda guardar (Sprint 2).
+- [x] Pasó al Sprint 2: «sin fondo el icono». La captura que lo acompaña es la pestaña del navegador: el meeple rojo dentro de un cuadrado crema. En la pestaña puede ir sin fondo (el `.svg` y el `.ico`). El ícono de la app instalada en el teléfono y la imagen para compartir necesitan un fondo: sin él, iOS lo pinta de negro.
+- [x] Pasó al Sprint 3: «me imagino una biblioteca 3d super smooth donde podes sacar y poner los juegos donde quieras y acopmodarlos y eso ver como hacerlo en mobile que haya dos formas de vislauzacion o  3 onda 3d, 2d (tipo ahora ponele) y lista.» Son dos cosas: una tercera vista en 3D, y acomodar cada juego donde ella quiera. Lo segundo guarda un lugar por juego, así que necesita que la app pueda guardar (Sprint 2).
 
-## Sprint 2 - Editar
+## Sprint 2 - Editar, y dejar Notion
 
-- [ ] Acceso de administración con clave; sin ella, la app es de solo lectura.
-- [ ] `migrateSchema` en el backend, con la clave: sumar una pestaña o una columna sin pasar por el cargador. Vino del Sprint 1.
-- [ ] Publicar el backend probando antes la versión en una implementación temporal, como volkos-food. Vino del Sprint 1: mientras solo lee no hace falta.
-- [ ] Edición rápida en la ficha y formulario completo.
+Hecho quiere decir: Ángela edita su colección desde la app y deja de usar Notion. Directo en `main`.
+
+- [x] El ícono de la pestaña, sin fondo (18/12). El de la app instalada y la imagen para compartir conservan el fondo.
+- [ ] Backend que guarda: cambiar datos de un juego (`updateGame`) y de un relacionado (`updateRelated`), y probar la clave (`checkKey`). La clave va solo en el cuerpo del pedido; sin clave configurada no se guarda nada. Una traba para que dos guardados no se pisen. Con sus tests.
+- [ ] **Ángela:** elegir la clave. Cargarla como propiedad `WRITE_KEY` del script y, la misma, en `.env.release` (que git ignora), para que Claude pueda probar la publicación. No va en el chat ni en el repo.
+- [ ] Último cotejo con Notion (textos, listas y links, que no se habían comparado) y última carga de la planilla. Después el cargador se niega a pisarla.
+- [ ] Las verificaciones dejan de comparar contra la importación: desde el primer cambio, la planilla es la verdad. El backend local pasa a usar la última copia de la planilla.
+- [ ] Publicar el backend probándolo antes en una implementación temporal: sin clave y con clave equivocada se niega; cambia un dato y lo devuelve igual; un guardado desde un navegador de verdad.
+- [ ] La app: entrar con la clave, una vez por dispositivo. Sin clave, nada cambia: solo lectura.
+- [ ] Edición rápida en la ficha: puntaje, rejugabilidad y las casillas, con un toque.
+- [ ] Formulario completo: todos los campos, cada uno según su tipo.
 - [ ] Cambiar el estado de un relacionado con un toque.
-- [ ] Cola de guardados en el dispositivo: los cambios se ven al instante y se mandan después.
+- [ ] Guardados por detrás: el cambio se ve al instante; si falla, aviso con «reintentar»; aviso al cerrar con cambios sin mandar. Una lectura nueva no pisa lo que todavía no se mandó.
 - [ ] Archivar y recuperar un juego.
-- [ ] Cómo carga Claude un juego nuevo: el paso a paso, escrito en los docs.
+- [ ] Cargar un juego nuevo: un comando que lo agrega a la planilla (con vista previa y copia antes) y las pautas para el agente que lo haga, en `AGENTS.md`, sacadas del manual de Boardgames de Ángela.
+- [ ] Probado de punta a punta en un teléfono simulado contra el backend real, y por Ángela en el suyo.
 
-## Sprint 3 - Anotador y partidas
+Pasó para atrás:
+
+- `migrateSchema` en el backend: al Backlog. Con el acceso directo a la planilla (`npm run sheets`), una columna nueva la agrega Claude sin pasar por el backend.
+- Guardar en el dispositivo los cambios pendientes, para editar sin señal: al Backlog (Ángela, 18/12: alcanza con el aviso y «reintentar»).
+
+## Sprint 3 - El estante 3D
+
+De la nota de Ángela del 18/12. Empieza con un prototipo navegable en el teléfono, como se hizo con el estante.
+
+- [ ] Prototipo de la vista 3D, con los juegos reales, para probar en el teléfono.
+- [ ] Tres vistas: 3D, 2D (la de ahora) y lista.
+- [ ] Sacar y poner los juegos donde ella quiera: el lugar de cada juego se guarda.
+
+## Sprint 4 - Anotador y partidas
 
 - [ ] Anotador básico: jugadores, rondas, total y quién ganó.
 - [ ] La partida, guardada en el historial del juego.
 - [ ] Variantes según la forma de ganar.
 
-## Sprint 4 - Torneo
+## Sprint 5 - Torneo
 
 Los cinco pedidos de Ángela del 17/12, como los anotó. El detalle, en [docs/TORNEO_NOTAS_2026-12-17.md](docs/TORNEO_NOTAS_2026-12-17.md).
 
@@ -144,8 +170,7 @@ Ver [docs/TORNEO.md](docs/TORNEO.md).
 |---|---|---|
 | La pestaña vacía «Hoja 1» de la planilla | Ángela | Queda: no molesta, y no se borra nada suyo sin pedirlo |
 | LetraColor no tiene reglamento ni año, y no aparecen en la web. Hace falta el año de la caja o una foto del reglamento | Ángela | Quedan vacíos |
-| Acceso: había escrito «clave!» y después, que con un link de ver y otro de admin cree que se anima a dejarlo sin clave | Ángela | Ver sin clave, editar con clave |
-| Qué ve quien entra sin clave: los puntajes personales y, más adelante, las partidas con nombres. Desde el 18/12 el backend ya contesta la colección entera, puntajes incluidos, a quien tenga su dirección | Ángela | Ve toda la colección; las partidas, solo con clave |
+| Qué ve quien entra sin clave cuando haya partidas con nombres. La colección entera ya está decidida: se ve (18/12) | Ángela | Las partidas, solo con clave |
 | Service worker, para abrir sin señal. Ni volkos-food ni armaduki tienen uno | Ángela | Sí, con aviso de versión nueva |
 | Las definiciones de campos y opciones, ¿en la planilla o en el código? | Ángela | En la planilla, sin editor en la app |
 | Sumar una opción a una clasificación, o cambiarle el color o el orden, ¿desde la app? Estaba en el pedido original; la respuesta del 14/12 habló solo de crear campos | Ángela | Lo hace Claude; desde la app, no por ahora |
@@ -157,7 +182,6 @@ Ver [docs/TORNEO.md](docs/TORNEO.md).
 | 🇨🇫 de HUES AND CUES, que en Windows se ve como «CF» | Ángela | Queda |
 | Cuando un juego se va: archivar, borrar y los huecos de la numeración | Ángela | Archivar; el id no cambia ni se reusa |
 | Los textos de auditoría de 46 juegos | Ángela | Se migran como notas de solo lectura, más adelante |
-| Congelar Notion como archivo | Ángela | Sí, al cerrar el Sprint 2 |
 | La subpágina de Notion «Torneo II · Enero 2027» sigue en Notion; su texto está copiado en [docs/TORNEO_II.md](docs/TORNEO_II.md) | Ángela | Queda en Notion |
 | Los valores que cambiaron en Notion después de la exportación (Score de RISKIT, TACTA, 5 TORRES y OPTIMUS; Best Player Count de los dos últimos) se aplicaron. Solo se compararon números y casillas, no textos ni listas | Ángela | Quedan aplicados |
 | Las decisiones pendientes del torneo (empates, mesas desiguales, premios, quién edita resultados): las casillas sin tildar del final de [docs/TORNEO_NOTAS_2026-12-17.md](docs/TORNEO_NOTAS_2026-12-17.md) y de [docs/TORNEO_II.md](docs/TORNEO_II.md) son de Ángela y siguen abiertas | Ángela | Se retoman después del Torneo I |
@@ -169,6 +193,8 @@ Ver [docs/TORNEO.md](docs/TORNEO.md).
 
 ## Backlog
 
+- [ ] `migrateSchema` en el backend, con la clave. Vino del Sprint 2: hoy no hace falta.
+- [ ] Guardar en el dispositivo los cambios pendientes, para editar sin señal. Vino del Sprint 2.
 - [ ] Al abrir un juego, que salgan sus piezas según su formato y sus extras (Ángela, 14/12).
 - [ ] Saltar de un relacionado a su ficha cuando ese juego está en la colección. **Propuesta.**
 - [ ] Estadísticas de la colección y de las partidas.
