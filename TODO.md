@@ -79,19 +79,26 @@ Ya hecho en el Sprint 0, contra el backend de prueba:
 - [x] Inglés y castellano (14/12).
 - [x] Manifiesto e íconos para instalarla como app (14/12). Probarlo en un teléfono es el último ítem de abajo.
 
-Lo que falta:
+Hecho el 18/12:
 
-- [ ] Backend de Apps Script: la lectura de todo en un pedido y la creación de pestañas y columnas, con sus tests.
-- [ ] Publicar el backend con clasp. La primera implementación del web app la autoriza Ángela.
-- [ ] La planilla, cargada con el importador y verificada contra la exportación.
-- [ ] La app, leyendo del backend real, con su dirección `/exec` en `.env`.
-- [ ] Acceso directo a la planilla (`npm run sheets`): leer, comparar y respaldar.
-- [ ] Publicación, cuando Ángela lo diga: ella crea el proyecto de Vercel con `VITE_APPS_SCRIPT_URL` y `VITE_SITE_URL`, la dirección pública de verdad (hoy la vista previa usa una supuesta).
-- [ ] Prueba de Ángela en su teléfono, ya publicada: instalarla, abrirla sin conexión con la copia guardada y recorrerla.
+- [x] Backend de Apps Script: la lectura de todo en un pedido (`getBootstrap`), con sus tests. Los tests, el backend local y `npm run sheets -- check` corren ese mismo código. No tiene ninguna acción que escriba: las pestañas y las columnas las crea el cargador, y `migrateSchema` pasó al Sprint 2, con la clave.
+- [x] Publicar el backend con clasp (`npm run backend:release`): archivos subidos, versión 1 y web app creados. Su dirección está en `.env`, que git ignora.
+- [x] La planilla, cargada con el importador y verificada: releída con el código del backend, es igual a la colección importada (114 juegos, 320 relacionados, 31 campos y 330 opciones).
+- [x] Acceso directo a la planilla (`npm run sheets`): `check`, `backup` y `load`.
+- [x] La app lee del backend real con `npm run dev`, que usa la dirección de `.env`. `npm run dev:local` sigue usando el backend local.
+
+Lo que falta, y de quién es:
+
+- [ ] **Ángela:** autorizar el script, una sola vez. Hoy el web app contesta «Acceso denegado». Pasos en [apps-script/README.md](apps-script/README.md), «Si el web app no contesta».
+- [ ] **Claude,** apenas esté autorizado: `npm run backend:release -- check` tiene que dar la colección igual a la importada. Anotar el tiempo medido, y recorrer la app compilada contra el backend real.
+- [ ] **Ángela,** cuando quiera publicar: crear el proyecto de Vercel desde el repo, con `VITE_APPS_SCRIPT_URL` (la de `.env`) y `VITE_SITE_URL` (la dirección pública de verdad; hoy la vista previa usa una supuesta). Desde ese momento, cada push publica.
+- [ ] **Ángela,** ya publicada: probarla en su teléfono. Instalarla, abrirla con mala señal (la colección tiene que aparecer de la copia guardada mientras se actualiza) y recorrerla. Abrir sin nada de señal necesita el service worker, que sigue en «Cosas por cerrar».
 
 ## Sprint 2 - Editar
 
 - [ ] Acceso de administración con clave; sin ella, la app es de solo lectura.
+- [ ] `migrateSchema` en el backend, con la clave: sumar una pestaña o una columna sin pasar por el cargador. Vino del Sprint 1.
+- [ ] Publicar el backend probando antes la versión en una implementación temporal, como volkos-food. Vino del Sprint 1: mientras solo lee no hace falta.
 - [ ] Edición rápida en la ficha y formulario completo.
 - [ ] Cambiar el estado de un relacionado con un toque.
 - [ ] Cola de guardados en el dispositivo: los cambios se ven al instante y se mandan después.
@@ -123,9 +130,10 @@ Ver [docs/TORNEO.md](docs/TORNEO.md).
 
 | Qué | Quién decide | Default para seguir |
 |---|---|---|
+| La pestaña vacía «Hoja 1» de la planilla | Ángela | Queda: no molesta, y no se borra nada suyo sin pedirlo |
 | LetraColor no tiene reglamento ni año, y no aparecen en la web. Hace falta el año de la caja o una foto del reglamento | Ángela | Quedan vacíos |
 | Acceso: había escrito «clave!» y después, que con un link de ver y otro de admin cree que se anima a dejarlo sin clave | Ángela | Ver sin clave, editar con clave |
-| Qué ve quien entra sin clave: los puntajes personales y, más adelante, las partidas con nombres | Ángela | Ve toda la colección; las partidas, solo con clave |
+| Qué ve quien entra sin clave: los puntajes personales y, más adelante, las partidas con nombres. Desde el 18/12 el backend ya contesta la colección entera, puntajes incluidos, a quien tenga su dirección | Ángela | Ve toda la colección; las partidas, solo con clave |
 | Service worker, para abrir sin señal. Ni volkos-food ni armaduki tienen uno | Ángela | Sí, con aviso de versión nueva |
 | Las definiciones de campos y opciones, ¿en la planilla o en el código? | Ángela | En la planilla, sin editor en la app |
 | Sumar una opción a una clasificación, o cambiarle el color o el orden, ¿desde la app? Estaba en el pedido original; la respuesta del 14/12 habló solo de crear campos | Ángela | Lo hace Claude; desde la app, no por ahora |

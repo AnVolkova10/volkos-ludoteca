@@ -2,6 +2,18 @@
 
 Registro de lo ya hecho. El plan vivo está en [TODO.md](../TODO.md), en la raíz.
 
+## Sprint 1 · La colección, solo lectura (18/12/2026, sin cerrar)
+
+Falta la autorización del script, que es de Ángela, y la publicación en Vercel. Lo demás está hecho.
+
+- [x] **Backend en Apps Script** (`apps-script/`): `getBootstrap`, la colección entera en un pedido. Solo lee. Acepta el id de la planilla o su link entero, y distingue «falta la propiedad» de «no se pudo abrir».
+- [x] **Un solo lector.** Los tests, el backend local y la verificación de la planilla corren el mismo código `.gs`, en Node, sobre una planilla en memoria. El lector duplicado del Sprint 0 se quitó.
+- [x] **La planilla, cargada** con `npm run sheets -- load --yes`: cuatro pestañas, valores escritos tal cual (sin que Sheets convierta fechas ni textos) y columnas de texto con formato de texto plano. Releída con el código del backend, es igual a la colección importada: 114 juegos, 320 relacionados, 31 campos y 330 opciones.
+- [x] **Publicación con clasp** (`npm run backend:release`): archivos subidos, versión 1 y web app. La dirección quedó en `.env`.
+- [x] **El web app contesta «Acceso denegado» (HTTP 403):** le falta la autorización de Ángela, que clasp no puede dar.
+- [x] **`npm run dev:local` sigue en el backend local** aunque `.env` tenga la dirección real: comprobado, dibuja los 114 juegos y el backend local registra el pedido.
+- [x] 50 tests, lint y build.
+
 ## Sprint 0 · Base y pruebas de diseño (11/12 al 14/12/2026)
 
 Todo en esta computadora. No hay repo en GitHub, planilla ni sitio publicado.

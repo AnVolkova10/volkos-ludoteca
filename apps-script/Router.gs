@@ -19,8 +19,10 @@ function doPost() {
 }
 
 // Run this once from the Apps Script editor: Google asks for permission to open the spreadsheet, and from then on
-// the web app can read it. It answers the spreadsheet's name, or what is wrong.
+// the web app can read it. It says the spreadsheet's name in the execution log, or what is wrong.
 function authorize() {
   const opened = openSpreadsheet();
-  return opened.issue ? opened.issue.message : opened.spreadsheet.getName();
+  const message = opened.issue ? opened.issue.message : opened.spreadsheet.getName();
+  console.log(opened.issue ? 'No se pudo abrir la planilla: ' + message : 'Listo. La planilla es «' + message + '».');
+  return message;
 }

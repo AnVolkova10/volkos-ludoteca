@@ -5,7 +5,8 @@ const REQUEST_TIMEOUT_MS = 30_000;
 const EMPTY: Collection = { fields: [], options: [], games: [], related: [] };
 
 function backendUrl(action: string): string {
-  const configured = (import.meta.env.VITE_APPS_SCRIPT_URL ?? '').trim();
+  // `npm run dev:local` sets VITE_LOCAL_BACKEND: the local backend, whatever .env says.
+  const configured = import.meta.env.VITE_LOCAL_BACKEND === '1' ? '' : (import.meta.env.VITE_APPS_SCRIPT_URL ?? '').trim();
   // Nothing configured: the dev server passes /exec on to the local backend.
   const url = new URL(configured || '/exec', window.location.href);
   url.searchParams.set('action', action);

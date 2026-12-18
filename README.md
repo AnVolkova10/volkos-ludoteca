@@ -4,7 +4,7 @@ Una app personal con la colección de juegos de mesa de Ángela: toda la ludotec
 
 ## Estado
 
-Al 18/12/2026 está cerrado el Sprint 0: el importador, un backend de prueba en memoria y la app con los 114 juegos reales, todo en esta computadora. Ángela eligió la dirección de diseño: el estante, con colores claros. Todavía no hay planilla ni sitio publicado, y no se edita nada. El plan y lo que sigue están en [TODO.md](TODO.md).
+Al 18/12/2026 el Sprint 1 está casi cerrado: la planilla de Google tiene los 114 juegos, el backend de Apps Script está publicado y la app lo lee. Falta que Ángela autorice el script (un paso, una vez) y, cuando quiera, que publique el sitio en Vercel. Todavía no se edita nada desde la app. El plan y lo que sigue están en [TODO.md](TODO.md).
 
 ## Desarrollo local
 
@@ -16,15 +16,27 @@ npm run dev:local   # el backend de prueba y la app; muestra la dirección para 
 
 - **`npm run import`** lee la exportación de Notion, que vive fuera del repo (`../Notion/export-boardgames`, o la carpeta de `NOTION_EXPORT_DIR`, o `-- --from <carpeta>`), y no la modifica. Aplica encima lo que cambió en Notion después (`scripts/import/notion-updates.json`) y las correcciones de Ángela (`scripts/import/corrections.json`), y se frena si falla un control. Con `-- --check` no escribe nada.
 - **La colección no entra a git:** `.data/` está ignorada. Lo que el repo sí guarda de la colección son las correcciones y lo que cambió en Notion (`scripts/import/corrections.json` y `notion-updates.json`, con nombres de juegos y algunos valores, entre ellos algún puntaje) y, en `docs/`, las respuestas de Ángela y la conversación del torneo.
-- **`npm run dev:local`** levanta `npm run backend:local` (la colección en memoria, en `127.0.0.1:8787`) y `npm run dev`, en el puerto 5183. Sin `VITE_APPS_SCRIPT_URL`, la app pide `/exec` en su propia dirección y Vite lo pasa al backend local, así un teléfono en la misma red solo necesita la dirección de la app.
+- **`npm run dev:local`** levanta `npm run backend:local` (el backend real, en memoria, sobre la colección importada, en `127.0.0.1:8787`) y la app, en el puerto 5183. Siempre usa el backend local, diga lo que diga `.env`.
+- **`npm run dev`** solo levanta la app, contra el backend de `VITE_APPS_SCRIPT_URL` (`.env`, ignorado por git; el modelo está en `.env.example`): el web app de verdad. Sin `VITE_APPS_SCRIPT_URL`, la app pide `/exec` en su propia dirección y Vite lo pasa al backend local, así un teléfono en la misma red solo necesita la dirección de la app.
 - **Una dirección puede decir cómo abrir:** `?view=text` para la lista, y `?lang=es` o `?lang=en`.
 
 ```sh
-npm test        # el importador, la ida y vuelta por la planilla, los filtros y el backend de prueba
+npm test        # el importador, el backend, la ida y vuelta por la planilla y los filtros
 npm run lint
 npm run build
 npm run brand   # redibuja el ícono y la imagen para compartir
 ```
+
+## Backend y planilla
+
+```sh
+npm run sheets -- check            # la planilla, leída con el código del backend, contra la colección importada
+npm run sheets -- backup           # copia todas las pestañas a .sheets-backups/
+npm run sheets -- load             # muestra qué escribiría; con --yes lo escribe
+npm run backend:release -- check   # le pide la colección al web app en vivo y la compara
+```
+
+Cómo se publica el backend, qué acciones tiene y qué hacer si no contesta: [apps-script/README.md](apps-script/README.md).
 
 ## Cómo está armada hoy
 
@@ -34,7 +46,9 @@ npm run brand   # redibuja el ícono y la imagen para compartir
 - `src/store/` — la colección, con su copia en el dispositivo, y lo que cada dispositivo recuerda (idioma, vista).
 - `src/i18n/` — inglés y castellano.
 - `scripts/import/` — el importador, su esquema de campos y las correcciones.
-- `scripts/lib/tabs.mjs` — la colección como la guarda la planilla, de ida y de vuelta.
+- `scripts/lib/tabs.mjs` — la colección como la guarda la planilla. Es el que escribe; el que lee es el backend.
+- `apps-script/` — el backend, un archivo por responsabilidad. `tests/backend/harness.mjs` lo corre en Node.
+- `scripts/sheets.mjs` y `scripts/release-backend.mjs` — la planilla por acceso directo, y la publicación del backend.
 
 La fuente es Bricolage Grotesque (licencia OFL), servida desde el propio sitio.
 

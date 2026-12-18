@@ -8,7 +8,8 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const run = (script, args = []) => spawn(process.execPath, [join(ROOT, script), ...args], { cwd: ROOT, stdio: 'inherit' });
+// VITE_LOCAL_BACKEND: the app asks the local backend even when .env has the address of the real one.
+const run = (script, args = []) => spawn(process.execPath, [join(ROOT, script), ...args], { cwd: ROOT, stdio: 'inherit', env: { ...process.env, VITE_LOCAL_BACKEND: '1' } });
 
 const children = [run('scripts/local-backend.mjs'), run('node_modules/vite/bin/vite.js')];
 const stop = () => children.forEach(child => child.kill());

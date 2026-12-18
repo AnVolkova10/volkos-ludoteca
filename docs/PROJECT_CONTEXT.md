@@ -1,6 +1,6 @@
 # Project Context - Volko's Ludoteca
 
-Estado al 18/12/2026: Sprint 0 cerrado. Hay un repo local de git, el importador, un backend de prueba en memoria y la app con los 114 juegos reales en la dirección de diseño que eligió Ángela (el estante, con colores claros). No hay repo en GitHub, planilla ni sitio publicado.
+Estado al 18/12/2026: Sprint 0 cerrado y Sprint 1 casi cerrado. La planilla de Google tiene los 114 juegos, el backend de Apps Script está publicado como web app y la app lo lee. El repo está en GitHub, privado. Falta que Ángela autorice el script y que publique el sitio en Vercel.
 
 ## Qué es
 
