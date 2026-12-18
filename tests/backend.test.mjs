@@ -34,10 +34,12 @@ test('without an action, or with one it does not know, it refuses with no data',
   assert.equal(unknown.errors[0].code, 'unsupported_action');
 });
 
-test('nothing can be saved yet: every POST is refused', () => {
-  const answer = loadBackend({ tabs: tabs() }).post('saveGame', { id: 1 });
-  assert.equal(answer.ok, false);
-  assert.equal(answer.errors[0].code, 'unsupported_action');
+test('a save is never taken as a GET, and an action nobody knows is refused as a POST', () => {
+  const backend = loadBackend({ tabs: tabs(), properties: { SPREADSHEET_ID: 'x', WRITE_KEY: 'k' } });
+  assert.equal(backend.get('updateGame', { id: '1', key: 'k' }).errors[0].code, 'unsupported_action');
+  assert.equal(backend.post('saveEverything', {}, 'k').errors[0].code, 'unsupported_action');
+  assert.equal(backend.post('getBootstrap', {}, 'k').errors[0].code, 'unsupported_action');
+  assert.deepEqual(backend.writes('Games'), []);
 });
 
 test('SPREADSHEET_ID may be the id or the whole address of the spreadsheet', () => {

@@ -21,23 +21,7 @@ function readCollection(spreadsheet) {
     }
     seen[id] = true;
 
-    const values = {};
-    fields.forEach(function (field) {
-      values[field.id] = readFieldValue(field, row[field.id]);
-      if (field.type === 'number' && !isEmptyCell(row[field.id]) && values[field.id] === null) {
-        issues.push(createIssue('warning', 'invalid_number', cellToText(row.name) + ': «' + row[field.id] + '» no es un número en ' + field.label + '.'));
-      }
-    });
-    games.push({
-      id: id,
-      name: cellToText(row.name),
-      emoji: cellToText(row.emoji),
-      addedAt: cellToText(row.addedAt),
-      updatedAt: cellToText(row.updatedAt),
-      active: cellToFlag(row.active),
-      relatedChecked: cellToFlag(row.relatedChecked),
-      values: values,
-    });
+    games.push(gameFromRow(id, row, fields, issues));
   });
 
   related.forEach(function (item) {
@@ -47,6 +31,27 @@ function readCollection(spreadsheet) {
   });
 
   return { collection: { fields: fields, options: options, games: games, related: related }, issues: issues };
+}
+
+// A game as the app reads it, from its row keyed by header.
+function gameFromRow(id, row, fields, issues) {
+  const values = {};
+  fields.forEach(function (field) {
+    values[field.id] = readFieldValue(field, row[field.id]);
+    if (field.type === 'number' && !isEmptyCell(row[field.id]) && values[field.id] === null) {
+      issues.push(createIssue('warning', 'invalid_number', cellToText(row.name) + ': «' + row[field.id] + '» no es un número en ' + field.label + '.'));
+    }
+  });
+  return {
+    id: id,
+    name: cellToText(row.name),
+    emoji: cellToText(row.emoji),
+    addedAt: cellToText(row.addedAt),
+    updatedAt: cellToText(row.updatedAt),
+    active: cellToFlag(row.active),
+    relatedChecked: cellToFlag(row.relatedChecked),
+    values: values,
+  };
 }
 
 // Everything the app reads, in one request.

@@ -1,25 +1,72 @@
-// Entry points. Sprint 1 only reads: the one action is getBootstrap. Saving arrives with the admin key (Sprint 2).
+// The web app's two doors. Reading is open; saving asks for the key.
+
+// What each door takes. A save is never accepted as a GET: its key would travel in the address.
+const READ_ACTIONS = ['getBootstrap'];
+const WRITE_ACTIONS = ['checkKey', 'updateGame', 'updateRelated'];
 
 function doGet(e) {
   const action = String((e && e.parameter && e.parameter.action) || '');
   try {
     if (!action) return refusal(action, 'missing_action', 'Falta el parámetro action.');
-    if (action === 'getBootstrap') return getBootstrap();
-    return refusal(action, 'unsupported_action', 'Acción no soportada: ' + action + '.');
+    if (READ_ACTIONS.indexOf(action) === -1) return refusal(action, 'unsupported_action', 'Acción no soportada: ' + action + '.');
+    return getBootstrap();
   } catch (error) {
-    return jsonResponse(false, null, [createIssue('error', 'internal_error', 'Ocurrió un error inesperado en Apps Script.')], {
-      action: action,
-      debug: DEBUG_MODE ? String(error && error.stack ? error.stack : error) : undefined,
-    });
+    return refusal(action, 'internal_error', DEBUG_MODE ? String(error && error.stack || error) : 'El backend falló al leer.');
   }
 }
 
-function doPost() {
-  return refusal('', 'unsupported_action', 'Todavía no se puede guardar desde la app.');
+// The body is JSON sent as text: { action, payload, key }.
+function doPost(e) {
+  let action = '';
+  try {
+    let body;
+    try {
+      body = JSON.parse((e && e.postData && e.postData.contents) || '');
+    } catch (error) {
+      return refusal(action, 'invalid_json', 'El pedido no es JSON.');
+    }
+    if (!body || typeof body !== 'object') return refusal(action, 'invalid_json', 'El pedido no es JSON.');
+    action = String(body.action || '');
+    if (!action) return refusal(action, 'missing_action', 'Falta la acción.');
+    if (WRITE_ACTIONS.indexOf(action) === -1) return refusal(action, 'unsupported_action', 'Acción no soportada: ' + action + '.');
+
+    const denied = keyProblem(body.key);
+    if (denied) return jsonResponse(false, null, [denied], { action: action });
+    if (action === 'checkKey') return jsonResponse(true, { accepted: true }, [], { action: action });
+
+    const opened = openSpreadsheet();
+    if (opened.issue) return jsonResponse(false, null, [opened.issue], { action: action });
+    const payload = body.payload && typeof body.payload === 'object' ? body.payload : {};
+    return withScriptLock(action, function () {
+      const result = action === 'updateGame' ? updateGame(opened.spreadsheet, payload) : updateRelated(opened.spreadsheet, payload);
+      return jsonResponse(result.issues.length === 0, result.issues.length === 0 ? result.data : null, result.issues, { action: action });
+    });
+  } catch (error) {
+    return refusal(action, 'internal_error', DEBUG_MODE ? String(error && error.stack || error) : 'El backend falló al guardar.');
+  }
 }
 
-// Run this once from the Apps Script editor: Google asks for permission to open the spreadsheet, and from then on
-// the web app can read it. It says the spreadsheet's name in the execution log, or what is wrong.
+// null when the key lets the request save. Without a key in the script nothing is saved: it never means "open".
+function keyProblem(key) {
+  const expected = String(PropertiesService.getScriptProperties().getProperty(WRITE_KEY_PROPERTY) || '');
+  if (expected === '') return createIssue('error', 'writes_closed', 'El script no tiene clave (WRITE_KEY): no se puede guardar.');
+  if (typeof key !== 'string' || key !== expected) return createIssue('error', 'unauthorized', 'La clave no es correcta.');
+  return null;
+}
+
+// One save at a time: a second one waits its turn, and gives up as "busy" if the first takes too long.
+function withScriptLock(action, work) {
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(LOCK_WAIT_MS)) return refusal(action, 'busy', 'Hay otro guardado en curso. Probá de nuevo.');
+  try {
+    return work();
+  } finally {
+    SpreadsheetApp.flush();
+    lock.releaseLock();
+  }
+}
+
+// Run once from the editor: Google asks permission to open the spreadsheet.
 function authorize() {
   const opened = openSpreadsheet();
   const message = opened.issue ? opened.issue.message : opened.spreadsheet.getName();

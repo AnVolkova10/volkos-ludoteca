@@ -13,9 +13,33 @@ class FakeSheet {
   constructor(name, rows) {
     this.name = name;
     this.rows = rows.map(row => [...row]);
+    this.formats = new Map();
+    this.writes = [];
   }
 
   getName() { return this.name; }
+
+  // One cell or a block, counted from 1 as in Sheets. A text written into a cell is kept as given only when the cell
+  // was made plain text first: `formats` records it, so a test can tell.
+  getRange(row, column, height = 1, width = 1) {
+    const sheet = this;
+    const range = {
+      getValues: () => Array.from({ length: height }, (_, r) => Array.from({ length: width }, (_, c) => {
+        const cell = sheet.rows[row - 1 + r]?.[column - 1 + c];
+        return isEmpty(cell) ? '' : cell;
+      })),
+      setNumberFormat(format) { sheet.formats.set(`${row}:${column}`, format); return range; },
+      setValue(value) {
+        while (sheet.rows.length < row) sheet.rows.push([]);
+        const cells = sheet.rows[row - 1];
+        while (cells.length < column) cells.push('');
+        cells[column - 1] = value;
+        sheet.writes.push({ row, column, value });
+        return range;
+      },
+    };
+    return range;
+  }
 
   getDataRange() {
     const lastRow = this.rows.reduce((last, row, index) => (row.some(cell => !isEmpty(cell)) ? index + 1 : last), 0);
@@ -33,16 +57,20 @@ class FakeSheet {
 
 /**
  * The backend, loaded over `tabs` ({ TabName: rows, the first being the header }).
- * `properties` are the script's; `unreadable` makes opening the spreadsheet fail, as without authorisation.
+ * `properties` are the script's; `unreadable` makes opening the spreadsheet fail, as without authorisation;
+ * `busy` makes the lock never come free, as while another save is running.
  */
-export function loadBackend({ tabs = {}, properties = { SPREADSHEET_ID: 'sheet-under-test' }, unreadable = false } = {}) {
+export function loadBackend({ tabs = {}, properties = { SPREADSHEET_ID: 'sheet-under-test' }, unreadable = false, busy = false } = {}) {
   const sheets = new Map(Object.entries(tabs).map(([name, rows]) => [name, new FakeSheet(name, rows)]));
   const spreadsheet = { getName: () => 'In memory', getSheetByName: name => sheets.get(name) ?? null };
   const opened = [];
+  const locks = { taken: 0, released: 0 };
   const sandbox = {
     Date,
     console,
+    LockService: { getScriptLock: () => ({ tryLock: () => { if (busy) return false; locks.taken += 1; return true; }, releaseLock: () => { locks.released += 1; } }) },
     SpreadsheetApp: {
+      flush() {},
       openById(id) {
         opened.push(id);
         if (unreadable) throw new Error('You do not have permission to access the requested document.');
@@ -64,10 +92,17 @@ export function loadBackend({ tabs = {}, properties = { SPREADSHEET_ID: 'sheet-u
   const parse = output => JSON.parse(output.getContent());
   return {
     opened,
+    locks,
+    /** The rows of a tab as they are now, and what was written to it: [{ row, column, value }]. */
+    rows: name => sheets.get(name).rows.map(row => [...row]),
+    writes: name => [...sheets.get(name).writes],
+    formats: name => new Map(sheets.get(name).formats),
     /** A value of the script, by name: `config('GAME_COLUMNS')`. */
     config: name => JSON.parse(JSON.stringify(vm.runInContext(name, sandbox))),
     run: source => vm.runInContext(source, sandbox),
     get: (action, parameters = {}) => parse(vm.runInContext('doGet', sandbox)({ parameter: { ...(action === undefined ? {} : { action }), ...parameters } })),
-    post: (action, payload = {}) => parse(vm.runInContext('doPost', sandbox)({ postData: { contents: JSON.stringify({ action, payload }) } })),
+    post: (action, payload = {}, key) => parse(vm.runInContext('doPost', sandbox)({ postData: { contents: JSON.stringify({ action, payload, key }) } })),
+    /** A POST with this exact body, as text. */
+    postRaw: contents => parse(vm.runInContext('doPost', sandbox)({ postData: { contents } })),
   };
 }

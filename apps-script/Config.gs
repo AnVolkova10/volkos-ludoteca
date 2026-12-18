@@ -22,4 +22,21 @@ const LIST_SEPARATOR = '|';
 // The script property with the spreadsheet: its id, or its whole address.
 const SPREADSHEET_PROPERTY = 'SPREADSHEET_ID';
 
+// The script property with the key that lets a request save. Reading never asks for it.
+// Without the property nothing can be saved: an empty key is never "open".
+const WRITE_KEY_PROPERTY = 'WRITE_KEY';
+
+// What a save may change besides the fields. A game's id, addedAt and updatedAt are never taken from a request.
+const GAME_EDITABLE = ['name', 'emoji', 'active', 'relatedChecked'];
+const RELATED_EDITABLE = ['category', 'name', 'year', 'status', 'note', 'link', 'order'];
+
+// The option sets of a related product's two classifications.
+const RELATED_OPTION_SETS = { category: 'relatedCategory', status: 'relatedStatus' };
+
+// The option that means "looked for, and there is none". A link field takes it too.
+const NONE_VALUE = '-';
+
+// How long a save waits for another one to finish before it answers "busy".
+const LOCK_WAIT_MS = 20000;
+
 const DEBUG_MODE = false;
