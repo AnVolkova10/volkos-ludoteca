@@ -1,6 +1,8 @@
 import { create } from 'zustand';
-import { fetchCollection } from '@/services/api';
-import type { Collection, DataIssue } from '@/types';
+import { changedOnly, enqueue, overlay, withGame, withRelated, type GameChanges, type PendingSave, type RelatedChanges } from '@/domain/edits';
+import { fetchCollection, postAction } from '@/services/api';
+import type { Collection, DataIssue, Game, Related } from '@/types';
+import { useAccess } from './useAccess';
 
 // The collection opens from the copy kept on the device and is brought up to date behind it.
 // v1: the first shape. A change of shape gets a new key, and the old copy is dropped.
@@ -25,6 +27,7 @@ function writeCache(cache: Cache) {
 }
 
 interface CollectionStore {
+  /** What is on screen: the backend's last answer with the changes not confirmed yet laid over it. */
   collection: Collection | null;
   /** When the copy on screen was read from the backend. */
   updatedAt: string;
@@ -33,27 +36,123 @@ interface CollectionStore {
   error: DataIssue | null;
   /** Rows the backend could not read. */
   issues: DataIssue[];
+  /** Changes made on this device that the backend has not confirmed: waiting, on their way, or refused. */
+  saves: PendingSave[];
   load: () => Promise<void>;
+  /** The change shows at once and is sent behind. Values that did not change are not sent. */
+  saveGame: (id: number, changes: GameChanges) => void;
+  saveRelated: (id: number, changes: RelatedChanges) => void;
+  /** Sends again what was refused, and what waited behind it. */
+  retrySaves: () => void;
+  /** Drops what was not sent: the screen goes back to what the backend has. */
+  discardSaves: () => void;
 }
 
 const cached = readCache();
 
-export const useCollection = create<CollectionStore>((set, get) => ({
-  collection: cached?.collection ?? null,
-  updatedAt: cached?.updatedAt ?? '',
-  loading: false,
-  error: null,
-  issues: [],
-  load: async () => {
-    if (get().loading) return;
-    set({ loading: true });
-    const response = await fetchCollection();
-    if (!response.ok) {
-      set({ loading: false, error: response.errors[0] ?? null });
-      return;
+// What the backend last answered, without the pending changes. `collection` in the store is this plus them.
+let server: Collection | null = cached?.collection ?? null;
+let nextKey = 1;
+let pumping = false;
+// Goes up with every confirmed save: a read that was on its way meanwhile may be older than the save.
+let confirmed = 0;
+
+export const useCollection = create<CollectionStore>((set, get) => {
+  const show = () => {
+    const collection = server ? overlay(server, get().saves) : null;
+    set({ collection });
+    if (collection) writeCache({ collection, updatedAt: get().updatedAt });
+  };
+  const patch = (key: number, change: Partial<PendingSave>) => set({ saves: get().saves.map(save => (save.key === key ? { ...save, ...change } as PendingSave : save)) });
+
+  // One save at a time, in the order they were made. A refused one stops the line until it is retried or dropped.
+  const pump = async () => {
+    if (pumping) return;
+    pumping = true;
+    try {
+      for (;;) {
+        const { saves } = get();
+        if (saves.some(save => save.state === 'failed')) return;
+        const next = saves.find(save => save.state === 'waiting');
+        if (!next || !server) return;
+        patch(next.key, { state: 'sending', code: undefined, message: undefined });
+        const key = useAccess.getState().key;
+        const response = next.kind === 'game'
+          ? await postAction<{ game?: Game; related?: Related }>('updateGame', { id: next.id, changes: next.changes }, key)
+          : await postAction<{ game?: Game; related?: Related }>('updateRelated', { id: next.id, changes: next.changes }, key);
+        if (response.ok && response.data && server) {
+          if (response.data.game) server = withGame(server, response.data.game);
+          if (response.data.related) server = withRelated(server, response.data.related);
+          confirmed += 1;
+          set({ saves: get().saves.filter(save => save.key !== next.key) });
+          show();
+          continue;
+        }
+        const issue = response.errors[0];
+        if (issue?.code === 'unauthorized' || issue?.code === 'writes_closed') {
+          // The key is not the key any more: this device stops editing, and what it had not sent is dropped.
+          useAccess.getState().lock(true);
+          set({ saves: [] });
+          show();
+          return;
+        }
+        patch(next.key, { state: 'failed', code: issue?.code ?? 'write_failed', message: issue?.message ?? '' });
+      }
+    } finally {
+      pumping = false;
     }
-    const updatedAt = response.meta.timestamp ?? new Date().toISOString();
-    set({ collection: response.data, updatedAt, loading: false, error: null, issues: response.errors });
-    writeCache({ collection: response.data, updatedAt });
-  },
-}));
+  };
+
+  return {
+    collection: server,
+    updatedAt: cached?.updatedAt ?? '',
+    loading: false,
+    error: null,
+    issues: [],
+    saves: [],
+    load: async () => {
+      if (get().loading) return;
+      set({ loading: true });
+      for (let attempt = 0; attempt < 3; attempt += 1) {
+        const before = confirmed;
+        const response = await fetchCollection();
+        if (!response.ok) {
+          set({ loading: false, error: response.errors[0] ?? null });
+          return;
+        }
+        // A save was confirmed while this read was on its way: the read may be older than it. Read again.
+        if (confirmed !== before && attempt < 2) continue;
+        server = response.data;
+        set({ updatedAt: response.meta.timestamp ?? new Date().toISOString(), loading: false, error: null, issues: response.errors });
+        show();
+        return;
+      }
+    },
+    saveGame: (id, changes) => {
+      const game = get().collection?.games.find(candidate => candidate.id === id);
+      if (!game) return;
+      const real = changedOnly(game, changes);
+      if (Object.keys(real).length === 0) return;
+      set({ saves: enqueue(get().saves, 'game', id, real, nextKey++) });
+      show();
+      void pump();
+    },
+    saveRelated: (id, changes) => {
+      const item = get().collection?.related.find(candidate => candidate.id === id);
+      if (!item) return;
+      const real = Object.fromEntries(Object.entries(changes).filter(([key, value]) => item[key as keyof Related] !== value)) as RelatedChanges;
+      if (Object.keys(real).length === 0) return;
+      set({ saves: enqueue(get().saves, 'related', id, real, nextKey++) });
+      show();
+      void pump();
+    },
+    retrySaves: () => {
+      set({ saves: get().saves.map(save => (save.state === 'failed' ? { ...save, state: 'waiting' } as PendingSave : save)) });
+      void pump();
+    },
+    discardSaves: () => {
+      set({ saves: get().saves.filter(save => save.state === 'sending') });
+      show();
+    },
+  };
+});

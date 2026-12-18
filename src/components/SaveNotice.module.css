@@ -1,0 +1,29 @@
+.notice {
+  position: fixed;
+  /* Above the dock and above the form's buttons, where nothing else sits. */
+  bottom: calc(var(--dock-height) + 30px + var(--safe-bottom));
+  left: 50%;
+  z-index: 60;
+  display: grid;
+  gap: 6px;
+  width: max-content;
+  max-width: min(calc(100% - 24px), 480px);
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: 14px;
+  box-shadow: var(--shadow);
+  transform: translateX(-50%);
+  animation: fade-in 160ms ease-out;
+}
+.notice[data-kind='saving'] { display: flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 999px; font-weight: 650; }
+.notice[data-kind='failed'] { width: min(calc(100% - 24px), 480px); }
+.reason { opacity: 0.8; overflow-wrap: anywhere; }
+.dot { width: 9px; height: 9px; border-radius: 50%; background: var(--c-yellow); animation: pulse 900ms ease-in-out infinite alternate; }
+@keyframes pulse { from { opacity: 0.35; } }
+
+.actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
+.actions button { min-height: 40px; padding: 0 14px; border-radius: 10px; font-weight: 700; color: var(--bg); box-shadow: inset 0 0 0 1.500px rgb(255 255 255 / 0.35); }
+.actions .strong { background: var(--bg); color: var(--ink); box-shadow: none; }
+.actions button:focus-visible { outline-color: var(--c-yellow); }

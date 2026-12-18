@@ -82,6 +82,11 @@ export function filterGames(games: Game[], filters: Filters): Game[] {
   return games.filter(game => game.active && matches(game, filters));
 }
 
+/** What was archived, for whoever edits: the search still narrows it, the other filters do not apply. */
+export function archivedGames(games: Game[], query: string): Game[] {
+  return games.filter(game => !game.active && matches(game, { ...NO_FILTERS, query }));
+}
+
 /** How many filters are on, without counting the search. */
 export function activeFilters(filters: Filters): number {
   return [filters.players !== null, filters.duration !== null, filters.weight !== null, filters.types.length > 0, filters.modes.length > 0, filters.light !== null, filters.intense !== null]

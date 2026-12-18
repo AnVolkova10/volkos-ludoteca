@@ -1,0 +1,41 @@
+/* The form to edit a game: the same sheet that rises from the bottom as the filters, over the ficha. */
+
+.form { z-index: 1; max-height: 94dvh; }
+.number { font-size: 15px; font-weight: 700; color: var(--muted); }
+
+.fields { display: grid; gap: 16px; }
+.field { display: grid; gap: 6px; min-width: 0; }
+.field > label { font-size: 14px; font-weight: 650; color: var(--ink); }
+.help { font-size: 12.500px; color: var(--muted); }
+
+.text {
+  width: 100%;
+  min-height: 46px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 600;
+  box-shadow: inset 0 0 0 1.500px var(--line);
+}
+.text:focus { box-shadow: inset 0 0 0 2px var(--ink); }
+.emoji { width: 96px; font-size: 22px; text-align: center; }
+
+.danger { display: grid; justify-items: start; gap: 8px; padding-top: 14px; border-top: 1px solid var(--line); }
+.quiet {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1.500px var(--line);
+  font-size: 14.500px;
+  font-weight: 650;
+  color: var(--ink);
+}
+
+button:disabled { opacity: 0.45; cursor: default; }

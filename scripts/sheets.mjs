@@ -1,14 +1,22 @@
 // Direct access to the spreadsheet through a Google service account, without Apps Script.
 //
-//   npm run sheets -- check              reads the sheet with the backend's own code and compares it with the
-//                                        collection the importer left in .data/seed.json (read only)
-//   npm run sheets -- backup             every tab into .sheets-backups/ (read only)
-//   npm run sheets -- load               shows what loading the collection would write, and writes nothing
-//   npm run sheets -- load --yes         writes the four tabs. It refuses when one already has rows
-//   npm run sheets -- load --yes --replace   backs the sheet up and writes over what is there
+// Since 18/12/2026 the spreadsheet is where the collection lives: the app edits it, and Notion is no longer used.
 //
-// While Notion is still where the collection is edited, the sheet is a copy: `load --replace` rewrites it whole,
-// and whatever was typed into it by hand is lost (it stays in the backup).
+//   npm run sheets -- check              reads the sheet with the backend's own code and says what it holds and
+//                                        what it could not read (read only)
+//   npm run sheets -- backup             every tab into .sheets-backups/ (read only)
+//   npm run sheets -- add-game <file>    shows the game a JSON file describes as it would be added, and writes nothing
+//   npm run sheets -- add-game <file> --yes   backs the sheet up and adds it: one row in Games, its related products
+//                                        and the options it brings. See AGENTS.md for the file and the rules
+//
+// From the days when the sheet was a copy of the Notion export:
+//
+//   npm run sheets -- check --seed       also compares the sheet with .data/seed.json
+//   npm run sheets -- load               shows what loading the importer's collection would write
+//   npm run sheets -- load --yes         writes the four tabs. It refuses when one already has rows
+//   npm run sheets -- load --yes --replace --discard-edits
+//                                        writes over the sheet, and EVERYTHING edited from the app is lost (it stays
+//                                        in the backup made first). Only to start over from the Notion export
 //
 // Config lives in .env.sheets (gitignored): SHEETS_SPREADSHEET_ID and SHEETS_KEY_FILE, the service account key,
 // kept outside the repo. Only that file is read.
@@ -18,6 +26,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isDeepStrictEqual, parseEnv } from 'node:util';
 import { loadBackend } from '../tests/backend/harness.mjs';
+import { planNewGame } from './lib/new-game.mjs';
 import { FIELD_COLUMNS, GAME_COLUMNS, OPTION_COLUMNS, RELATED_COLUMNS, TAB_NAMES, collectionOf, seedToTabs } from './lib/tabs.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -111,8 +120,22 @@ function client(id, token) {
     clear: titles => call('/values:batchClear', { method: 'POST', body: JSON.stringify({ ranges: titles.map(title => `'${title}'`) }) }),
     // RAW: every value is stored as it is given. With USER_ENTERED Sheets would turn «2024-12-19» into a date cell.
     write: tabs => call('/values:batchUpdate', { method: 'POST', body: JSON.stringify({ valueInputOption: 'RAW', data: Object.entries(tabs).map(([title, values]) => ({ range: `'${title}'!A1`, values })) }) }),
+    /** Removes whole rows of a tab: `from` counts from 1. */
+    deleteRows: (sheetId, from, count = 1) => call(':batchUpdate', { method: 'POST', body: JSON.stringify({ requests: [{ deleteDimension: { range: { sheetId, dimension: 'ROWS', startIndex: from - 1, endIndex: from - 1 + count } } }] }) }),
+    /** Rows written from a given row of a tab on (rows count from 1). RAW, like everything else. */
+    writeAt: blocks => call('/values:batchUpdate', { method: 'POST', body: JSON.stringify({ valueInputOption: 'RAW', data: blocks.map(({ title, row, values }) => ({ range: `'${title}'!A${row}`, values })) }) }),
   };
 }
+
+/** The spreadsheet, ready to read or to write, with its tabs as they are now. For the other scripts. */
+export async function openSheet({ write = false } = {}) {
+  const { id, key } = config();
+  const api = client(id, await accessToken(key, write ? WRITE_SCOPE : READ_SCOPE));
+  return { api, ...(await readSheet(api)) };
+}
+
+/** Only the four tabs of the collection, for the backend's code: the sheet may hold others of Ángela's. */
+export const collectionTabs = tabs => Object.fromEntries(TAB_NAMES.filter(title => tabs[title]).map(title => [title, tabs[title]]));
 
 const readSeed = () => {
   const file = join(ROOT, '.data', 'seed.json');
@@ -126,7 +149,7 @@ async function readSheet(api) {
   return { sheets, tabs };
 }
 
-function backupFile(tabs) {
+export function backupFile(tabs) {
   const dir = join(ROOT, '.sheets-backups');
   mkdirSync(dir, { recursive: true });
   const file = join(dir, `${new Date().toISOString().replaceAll(':', '-').slice(0, 19)}-all.json`);
@@ -142,6 +165,11 @@ function report(seed, tabs) {
     return false;
   }
   for (const issue of answer.errors) console.log(`  warning, ${issue.code}: ${issue.message}`);
+  if (!seed) {
+    const archived = answer.data.games.filter(game => !game.active).length;
+    console.log(`The backend reads the sheet: ${answer.data.games.length} games${archived ? ` (${archived} archived)` : ''}, ${answer.data.related.length} related products, ${answer.data.fields.length} fields and ${answer.data.options.length} options${answer.errors.length ? `, with ${answer.errors.length} warnings` : ', with nothing it could not read'}.`);
+    return answer.errors.length === 0;
+  }
   const found = differences(seed, answer.data);
   if (found.length === 0) {
     console.log(`The sheet holds the collection: ${answer.data.games.length} games, ${answer.data.related.length} related products, ${answer.data.fields.length} fields and ${answer.data.options.length} options, the same as .data/seed.json.`);
@@ -154,9 +182,9 @@ function report(seed, tabs) {
 
 async function main() {
   const [command, ...flags] = process.argv.slice(2);
-  if (!['check', 'backup', 'load'].includes(command)) fail('Usage: npm run sheets -- check | backup | load [--yes] [--replace]');
+  if (!['check', 'backup', 'load', 'add-game'].includes(command)) fail('Usage: npm run sheets -- check [--seed] | backup | add-game <file.json> [--yes] | load [--yes] [--replace --discard-edits]');
   const { id, key } = config();
-  const writing = command === 'load' && flags.includes('--yes');
+  const writing = ['load', 'add-game'].includes(command) && flags.includes('--yes');
   const api = client(id, await accessToken(key, writing ? WRITE_SCOPE : READ_SCOPE));
   const { sheets, tabs } = await readSheet(api);
 
@@ -164,11 +192,38 @@ async function main() {
     console.log(`Backup: ${backupFile(tabs)} (${Object.entries(tabs).map(([title, rows]) => `${title} ${rows.length}`).join(', ')})`);
     return;
   }
-  const seed = readSeed();
   if (command === 'check') {
-    process.exitCode = report(seed, tabs) ? 0 : 1;
+    process.exitCode = report(flags.includes('--seed') ? readSeed() : null, tabs) ? 0 : 1;
     return;
   }
+
+  if (command === 'add-game') {
+    const file = flags.find(flag => !flag.startsWith('--'));
+    if (!file || !existsSync(file)) fail('Say which file describes the game: npm run sheets -- add-game <file.json> [--yes]');
+    const plan = planNewGame(collectionTabs(tabs), JSON.parse(readFileSync(file, 'utf8')));
+    for (const line of plan.summary) console.log(line);
+    if (plan.problems.length > 0) {
+      console.log('It cannot be added:');
+      for (const problem of plan.problems) console.log(`  - ${problem}`);
+      process.exitCode = 1;
+      return;
+    }
+    if (!writing) { console.log('Nothing was written. Add --yes to add it.'); return; }
+    console.log(`Backup first: ${backupFile(tabs)}`);
+    await api.writeAt(plan.blocks);
+    const after = (await readSheet(api)).tabs;
+    const problems = plan.verify(collectionTabs(after));
+    if (problems.length > 0) {
+      console.log('Written, but it does not read back as given:');
+      for (const problem of problems) console.log(`  - ${problem}`);
+      process.exitCode = 1;
+      return;
+    }
+    console.log(`Added, and it reads back the same: game ${plan.id}, «${plan.name}».`);
+    return;
+  }
+
+  const seed = readSeed();
 
   // load
   const target = seedToTabs(seed);
@@ -181,7 +236,10 @@ async function main() {
   if (!writing) { console.log('Nothing was written. Add --yes to load.'); return; }
 
   const occupied = TAB_NAMES.filter(title => rowsNow[title] > 0);
-  if (occupied.length > 0 && !flags.includes('--replace')) fail(`These tabs already have rows: ${occupied.join(', ')}. Add --replace to write over them (a backup is made first).`);
+  // The sheet is where the collection lives now. Loading over it throws away everything edited from the app.
+  if (occupied.length > 0 && !(flags.includes('--replace') && flags.includes('--discard-edits'))) {
+    fail(`These tabs already have rows: ${occupied.join(', ')}. Since 18/12/2026 the sheet is the collection itself, edited from the app: loading the Notion export over it loses every edit. To add a game use add-game. To start over anyway: --replace --discard-edits (a backup is made first).`);
+  }
   if (occupied.length > 0) console.log(`Backup first: ${backupFile(tabs)}`);
 
   // Tabs big enough for what goes in them: a new tab has 26 columns, and Games needs more.

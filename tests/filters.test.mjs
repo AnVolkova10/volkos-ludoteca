@@ -97,3 +97,10 @@ test('a long word shrinks the name a little, never below its floor; a short name
   assert.equal(nameFit('MONOPOLY: LIBRE ESTACIONAMIENTO', 11.5), 0.77);
   assert.equal(nameFit('MONOPOLY: LIBRE ESTACIONAMIENTO', 8), 0.74);
 });
+
+test('what was archived is a list of its own: the search narrows it, the other filters do not', async () => {
+  const { archivedGames } = await import('../src/domain/filters.ts');
+  assert.deepEqual(archivedGames(ALL, '').map(item => item.name), ['Gone']);
+  assert.deepEqual(archivedGames(ALL, 'go').map(item => item.name), ['Gone']);
+  assert.deepEqual(archivedGames(ALL, 'cat'), []);
+});

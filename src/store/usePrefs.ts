@@ -48,6 +48,9 @@ function readSaved(): Saved {
 
 interface PrefsStore extends Saved {
   filters: Filters;
+  /** The archived games instead of the shelf. Only while editing, and never remembered. */
+  archived: boolean;
+  setArchived: (archived: boolean) => void;
   setLang: (lang: Lang) => void;
   setView: (view: View) => void;
   setSort: (sort: SortKey) => void;
@@ -58,6 +61,8 @@ interface PrefsStore extends Saved {
 export const usePrefs = create<PrefsStore>(set => ({
   ...readPrefs(),
   filters: NO_FILTERS,
+  archived: false,
+  setArchived: archived => set({ archived }),
   setLang: lang => set({ lang }),
   setView: view => set({ view }),
   setSort: sort => set({ sort }),

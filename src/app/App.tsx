@@ -1,12 +1,16 @@
 import { useEffect } from 'react';
 import { Icon } from '@/components/Icon';
+import { SaveNotice } from '@/components/SaveNotice';
 import { activeFilters, pickRandom, type SortKey } from '@/domain/filters';
 import { pageTitle } from '@/domain/format';
 import { useT } from '@/i18n';
 import { ShelfView, TextView } from '@/screens/Collection';
 import { FilterPanel } from '@/screens/FilterPanel';
+import { GameForm } from '@/screens/GameForm';
 import { GameSheet } from '@/screens/GameSheet';
+import { KeyPanel } from '@/screens/KeyPanel';
 import { usesLocalBackend } from '@/services/api';
+import { useEditing } from '@/store/useAccess';
 import { useCollection } from '@/store/useCollection';
 import { usePrefs } from '@/store/usePrefs';
 import styles from './App.module.css';
@@ -18,16 +22,20 @@ const SORTS: SortKey[] = ['number', 'name', 'score', 'replay', 'minutes', 'compl
 export function App() {
   const t = useT();
   const route = useRoute();
-  const { total, shown } = useGames();
+  const { total, shown, archivedCount, showingArchived } = useGames();
   const collection = useCollection(state => state.collection);
   const loading = useCollection(state => state.loading);
   const error = useCollection(state => state.error);
   const load = useCollection(state => state.load);
-  const { lang, view, sort, filters, setLang, setView, setSort, setFilters, clearFilters } = usePrefs();
+  const { lang, view, sort, filters, setLang, setView, setSort, setFilters, clearFilters, setArchived } = usePrefs();
+  const editing = useEditing();
 
   const gameId = gameIdOf(route);
   const openGame = gameId === null ? undefined : collection?.games.find(game => game.id === gameId);
   const panelOpen = route.params.panel === 'filters' && gameId === null;
+  // Over a ficha: the form, for whoever holds the key, and the key itself for whoever does not.
+  const formOpen = route.params.panel === 'edit' && openGame !== undefined && editing;
+  const keyOpen = route.params.panel === 'key' || (route.params.panel === 'edit' && !editing);
   const filtersOn = activeFilters(filters);
 
   // The copy on the device is already on screen; this brings it up to date behind it.
@@ -35,8 +43,8 @@ export function App() {
 
   useEffect(() => { document.documentElement.lang = lang; }, [lang]);
   useEffect(() => {
-    document.title = pageTitle(openGame?.name ?? (panelOpen ? t.whatToPlay : undefined));
-  }, [openGame, panelOpen, t]);
+    document.title = pageTitle(keyOpen ? t.edit.keyTitle : formOpen && openGame ? t.edit.editGame(openGame.name) : openGame?.name ?? (panelOpen ? t.whatToPlay : undefined));
+  }, [openGame, panelOpen, formOpen, keyOpen, t]);
 
   const pick = () => {
     const game = pickRandom(shown);
@@ -48,7 +56,7 @@ export function App() {
       <header className={styles.top}>
         <div className={styles.brand}>
           <h1>Volko’s Ludoteca</h1>
-          <p aria-live="polite">{collection ? (shown.length === total ? t.games(total) : t.ofGames(shown.length, total)) : ' '}</p>
+          <p aria-live="polite">{!collection ? ' ' : showingArchived ? t.edit.archivedCount(shown.length) : shown.length === total ? t.games(total) : t.ofGames(shown.length, total)}</p>
         </div>
         <div className={styles.tools}>
           <div className={styles.switch} role="group" aria-label={t.viewLabel}>
@@ -64,12 +72,20 @@ export function App() {
 
       <main className={styles.main}>
         {collection && (
-          <label className={styles.sort}>
-            <span>{t.sortBy}</span>
-            <select value={sort} onChange={event => setSort(event.target.value as SortKey)}>
-              {SORTS.map(key => <option key={key} value={key}>{t.sort[key]}</option>)}
-            </select>
-          </label>
+          <div className={styles.sortRow}>
+            {/* What was archived, for whoever edits: the way to bring a game back. */}
+            {editing && archivedCount > 0 && (
+              <button type="button" className={styles.archived} aria-pressed={showingArchived} onClick={() => setArchived(!showingArchived)}>
+                <Icon name="archive" size={16} />{showingArchived ? t.edit.backToShelf : t.edit.archivedCount(archivedCount)}
+              </button>
+            )}
+            <label className={styles.sort}>
+              <span>{t.sortBy}</span>
+              <select value={sort} onChange={event => setSort(event.target.value as SortKey)}>
+                {SORTS.map(key => <option key={key} value={key}>{t.sort[key]}</option>)}
+              </select>
+            </label>
+          </div>
         )}
 
         {!collection && (
@@ -114,7 +130,10 @@ export function App() {
       </nav>
 
       {panelOpen && <FilterPanel />}
-      {gameId !== null && collection && <GameSheet id={gameId} />}
+      {gameId !== null && collection && <GameSheet id={gameId} covered={formOpen || keyOpen} />}
+      {formOpen && gameId !== null && <GameForm key={gameId} id={gameId} />}
+      {keyOpen && <KeyPanel gameId={gameId} />}
+      <SaveNotice />
     </div>
   );
 }

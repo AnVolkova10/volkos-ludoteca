@@ -25,7 +25,10 @@
 
 .main { max-width: 1100px; margin: 0 auto; }
 
-.sort { display: flex; align-items: center; justify-content: flex-end; gap: 8px; padding: 0 16px 8px; font-size: 13px; font-weight: 600; color: var(--muted); }
+.sortRow { display: flex; align-items: center; justify-content: flex-end; gap: 10px; padding: 0 16px 8px; }
+.sort { display: flex; align-items: center; gap: 8px; margin-left: auto; font-size: 13px; font-weight: 600; color: var(--muted); }
+.archived { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 4px 12px; border-radius: 10px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); font-size: 13px; font-weight: 700; }
+.archived[aria-pressed='true'] { background: var(--ink); color: var(--bg); box-shadow: none; }
 .sort select { min-height: 36px; padding: 4px 10px; border: 0; border-radius: 10px; background: var(--surface); color: var(--ink); font-weight: 700; box-shadow: inset 0 0 0 1px var(--line); }
 
 .state { display: grid; justify-items: center; gap: 12px; padding: 64px 24px; text-align: center; color: var(--muted); }

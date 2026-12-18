@@ -22,19 +22,18 @@ class FakeSheet {
   // One cell or a block, counted from 1 as in Sheets. A text written into a cell is kept as given only when the cell
   // was made plain text first: `formats` records it, so a test can tell.
   getRange(row, column, height = 1, width = 1) {
-    const sheet = this;
     const range = {
       getValues: () => Array.from({ length: height }, (_, r) => Array.from({ length: width }, (_, c) => {
-        const cell = sheet.rows[row - 1 + r]?.[column - 1 + c];
+        const cell = this.rows[row - 1 + r]?.[column - 1 + c];
         return isEmpty(cell) ? '' : cell;
       })),
-      setNumberFormat(format) { sheet.formats.set(`${row}:${column}`, format); return range; },
-      setValue(value) {
-        while (sheet.rows.length < row) sheet.rows.push([]);
-        const cells = sheet.rows[row - 1];
+      setNumberFormat: format => { this.formats.set(`${row}:${column}`, format); return range; },
+      setValue: value => {
+        while (this.rows.length < row) this.rows.push([]);
+        const cells = this.rows[row - 1];
         while (cells.length < column) cells.push('');
         cells[column - 1] = value;
-        sheet.writes.push({ row, column, value });
+        this.writes.push({ row, column, value });
         return range;
       },
     };

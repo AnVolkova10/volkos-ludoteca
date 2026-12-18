@@ -9,6 +9,7 @@ import { flagOf, listOf, numberOf, textOf } from '@/domain/filters';
 import { formatNumber, minutesLabel, nameFit, playersRange, safeLink } from '@/domain/format';
 import { fieldLabel, optionLabel, useLang, useT } from '@/i18n';
 import type { Dictionary } from '@/i18n/en';
+import { useEditing } from '@/store/useAccess';
 import { useCollection } from '@/store/useCollection';
 import type { Field, Game, Lang, Related } from '@/types';
 import styles from './GameSheet.module.css';
@@ -19,14 +20,21 @@ const PLACED = new Set(['minPlayers', 'maxPlayers', 'minutes', 'age', 'complexit
   'bestPlayers', 'playedComplete', 'manual', 'companionApp', 'companionAppName', 'eGame', 'originalName']);
 const GROUP_ORDER = ['personal', 'how', 'edition', 'parts'] as const;
 
-/** A game's ficha, over the collection. Left and right go to the neighbours in the list on screen, without the network. */
-export function GameSheet({ id }: { id: number }) {
+/**
+ * A game's ficha, over the collection. Left and right go to the neighbours in the list on screen, without the network.
+ * `covered`: a panel is open over it, and keys and swipes are that panel's.
+ * With the key on this device, the notes, the badges and the state of each related product change with a touch.
+ */
+export function GameSheet({ id, covered = false }: { id: number; covered?: boolean }) {
   const t = useT();
   const lang = useLang();
   const catalog = useCatalog();
   const { shown } = useGames();
   const game = useCollection(state => state.collection?.games.find(candidate => candidate.id === id));
   const allRelated = useCollection(state => state.collection?.related);
+  const saveGame = useCollection(state => state.saveGame);
+  const saveRelated = useCollection(state => state.saveRelated);
+  const editing = useEditing();
   const sheet = useRef<HTMLElement>(null);
   const touch = useRef<{ x: number; y: number } | null>(null);
 
@@ -37,6 +45,9 @@ export function GameSheet({ id }: { id: number }) {
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
+      if (covered) return;
+      // Arrows inside a control are that control's: they move through a list of options.
+      if (event.key !== 'Escape' && event.target instanceof HTMLElement && event.target.closest('select, input, textarea')) return;
       if (event.key === 'Escape') goBack();
       if (event.key === 'ArrowLeft') go(previous);
       if (event.key === 'ArrowRight') go(next);
@@ -58,7 +69,7 @@ export function GameSheet({ id }: { id: number }) {
 
   const onTouchStart = (event: TouchEvent) => { touch.current = { x: event.touches[0].clientX, y: event.touches[0].clientY }; };
   const onTouchEnd = (event: TouchEvent) => {
-    if (!touch.current) return;
+    if (!touch.current || covered) return;
     const dx = event.changedTouches[0].clientX - touch.current.x;
     const dy = event.changedTouches[0].clientY - touch.current.y;
     touch.current = null;
@@ -102,7 +113,10 @@ export function GameSheet({ id }: { id: number }) {
         <div className={styles.bar}>
           <button type="button" className={styles.round} onClick={() => goBack()} aria-label={t.ficha.back}><Icon name="back" /></button>
           <span className={styles.number}>#{game.id}</span>
+          {!game.active && <span className={styles.archived}>{t.edit.archived}</span>}
           <span className={styles.neighbours}>
+            {/* Without the key the pencil asks for it; with it, it opens the form. */}
+            <button type="button" className={styles.round} onClick={() => navigate(`/game/${game.id}`, { panel: editing ? 'edit' : 'key' })} aria-label={t.edit.edit} title={t.edit.edit}><Icon name="pencil" size={20} /></button>
             <button type="button" className={styles.round} onClick={() => go(previous)} disabled={!previous} aria-label={t.ficha.previous}><Icon name="back" size={18} /></button>
             <button type="button" className={styles.round} onClick={() => go(next)} disabled={!next} aria-label={t.ficha.next}><Icon name="next" size={18} /></button>
           </span>
@@ -154,16 +168,26 @@ export function GameSheet({ id }: { id: number }) {
         </div>
 
         <div className={styles.badges}>
-          <span className={styles.badge} data-on={flagOf(game, 'light')}><Icon name="feather" size={16} />{t.ficha.light}</span>
-          <span className={styles.badge} data-on={flagOf(game, 'intense')}><Icon name="flame" size={16} />{t.ficha.intense}</span>
-          <span className={styles.badge} data-on={flagOf(game, 'eGame')}><Icon name="globe" size={16} />{t.ficha.eGame}</span>
-          <span className={styles.badge} data-on={flagOf(game, 'playedComplete')}><Icon name="check" size={16} />{flagOf(game, 'playedComplete') ? t.ficha.playedComplete : t.ficha.notPlayedComplete}</span>
+          {([
+            ['light', 'feather', t.ficha.light],
+            ['intense', 'flame', t.ficha.intense],
+            ['eGame', 'globe', t.ficha.eGame],
+            ['playedComplete', 'check', flagOf(game, 'playedComplete') ? t.ficha.playedComplete : t.ficha.notPlayedComplete],
+          ] as const).map(([field, icon, label]) => (editing
+            ? <button key={field} type="button" className={styles.badge} data-on={flagOf(game, field)} aria-pressed={flagOf(game, field)} onClick={() => saveGame(game.id, { [field]: !flagOf(game, field) })}><Icon name={icon} size={16} />{label}</button>
+            : <span key={field} className={styles.badge} data-on={flagOf(game, field)}><Icon name={icon} size={16} />{label}</span>))}
         </div>
 
         <section className={styles.section}>
           <h2>{t.ficha.groups.personal}</h2>
-          <Meter label={fieldLabel(catalog.field('score') ?? fallbackField('Score'), lang)} value={numberOf(game, 'score')} max={catalog.field('score')?.max ?? 10} empty={t.ficha.notRated} lang={lang} hue="red" />
-          <Meter label={fieldLabel(catalog.field('replay') ?? fallbackField('Replay'), lang)} value={numberOf(game, 'replay')} max={catalog.field('replay')?.max ?? 10} empty={t.ficha.notRated} lang={lang} hue="blue" />
+          {(['score', 'replay'] as const).map(field => {
+            const label = fieldLabel(catalog.field(field) ?? fallbackField(field === 'score' ? 'Score' : 'Replay'), lang);
+            const max = catalog.field(field)?.max ?? 10;
+            const hue = field === 'score' ? 'red' : 'blue';
+            return editing
+              ? <Rating key={field} label={label} value={numberOf(game, field)} max={max} empty={t.ficha.notRated} hue={hue} say={t.edit.rate} onChange={value => saveGame(game.id, { [field]: value })} />
+              : <Meter key={field} label={label} value={numberOf(game, field)} max={max} empty={t.ficha.notRated} lang={lang} hue={hue} />;
+          })}
           <FieldRows game={game} group="personal" catalog={catalog} lang={lang} t={t} />
         </section>
 
@@ -178,7 +202,7 @@ export function GameSheet({ id }: { id: number }) {
           <h2>{t.ficha.related}</h2>
           {related.length === 0
             ? <p className={styles.empty}>{game.relatedChecked ? t.ficha.relatedNone : t.ficha.relatedUnknown}</p>
-            : <RelatedList related={related} catalog={catalog} lang={lang} />}
+            : <RelatedList related={related} catalog={catalog} lang={lang} onState={editing ? (item, status) => saveRelated(item.id, { status }) : undefined} stateLabel={t.edit.relatedState} />}
         </section>
       </article>
     </div>
@@ -196,6 +220,21 @@ function Meter({ label, value, max, empty, lang, hue }: { label: string; value: 
         {value !== null && <span className={styles.fill} style={{ width: `${Math.max(0, Math.min(1, value / max)) * 100}%` }} />}
       </span>
       <span className={styles.meterValue}>{value === null ? empty : `${formatNumber(value, lang)} / ${max}`}</span>
+    </div>
+  );
+}
+
+/** The same note, to change with a touch: one cell per value. Touching the value it has empties it: "not rated yet". */
+function Rating({ label, value, max, empty, hue, say, onChange }: { label: string; value: number | null; max: number; empty: string; hue: string; say: (label: string, value: number) => string; onChange: (value: number | null) => void }) {
+  return (
+    <div className={styles.rating} style={hueStyle(hue)}>
+      <span className={styles.meterLabel}>{label}</span>
+      <span className={styles.meterValue}>{value === null ? empty : `${value} / ${max}`}</span>
+      <div className={styles.cells} role="group" aria-label={label}>
+        {Array.from({ length: max + 1 }, (_, step) => (
+          <button key={step} type="button" className={styles.cell} data-fill={value !== null && step <= value} aria-pressed={value === step} aria-label={say(label, step)} onClick={() => onChange(value === step ? null : step)}>{step}</button>
+        ))}
+      </div>
     </div>
   );
 }
@@ -243,7 +282,8 @@ function fieldContent(game: Game, field: Field, catalog: Catalog, lang: Lang, t:
   }
 }
 
-function RelatedList({ related, catalog, lang }: { related: Related[]; catalog: Catalog; lang: Lang }) {
+function RelatedList({ related, catalog, lang, onState, stateLabel }: { related: Related[]; catalog: Catalog; lang: Lang; onState?: (item: Related, status: string) => void; stateLabel: (name: string) => string }) {
+  const states = catalog.options('relatedStatus');
   const categories = [...new Set([...catalog.options('relatedCategory').map(option => option.label), ...related.map(item => item.category)])];
   return (
     <>
@@ -263,7 +303,13 @@ function RelatedList({ related, catalog, lang }: { related: Related[]; catalog: 
                       {link ? <a href={link} target="_blank" rel="noopener noreferrer">{item.name}</a> : item.name}
                       {item.year !== null && <span className={styles.relatedYear}> ({item.year})</span>}
                     </span>
-                    <span className={styles.stamp}>{optionLabel(status, item.status, lang)}</span>
+                    {onState ? (
+                      // The stamp itself is the control: one touch opens the states.
+                      <select className={`${styles.stamp} ${styles.stampSelect}`} value={item.status} aria-label={stateLabel(item.name)} onChange={event => onState(item, event.target.value)}>
+                        {!states.some(option => option.label === item.status) && <option value={item.status}>{item.status}</option>}
+                        {states.map(option => <option key={option.label} value={option.label}>{optionLabel(option, option.label, lang)}</option>)}
+                      </select>
+                    ) : <span className={styles.stamp}>{optionLabel(status, item.status, lang)}</span>}
                     {item.note && <span className={styles.relatedNote}>{item.note}</span>}
                   </li>
                 );

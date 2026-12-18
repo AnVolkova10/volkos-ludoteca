@@ -10,10 +10,10 @@ const configured = import.meta.env.VITE_LOCAL_BACKEND === '1' ? '' : (import.met
 /** True when the collection comes from the backend on this computer, so a failure is fixed with a command. */
 export const usesLocalBackend = configured === '';
 
-function backendUrl(action: string): string {
+function backendUrl(action?: string): string {
   // Nothing configured: the dev server passes /exec on to the local backend.
   const url = new URL(configured || '/exec', window.location.href);
-  url.searchParams.set('action', action);
+  if (action) url.searchParams.set('action', action);
   return url.toString();
 }
 
@@ -52,6 +52,42 @@ export async function fetchCollection(): Promise<ApiResponse<Collection>> {
   } catch (error) {
     const timedOut = error instanceof DOMException && error.name === 'AbortError';
     return failure(timedOut ? 'request_timeout' : 'network_error', timedOut ? 'The backend took too long.' : 'Could not reach the backend.');
+  } finally {
+    window.clearTimeout(timeout);
+  }
+}
+
+const refused = <TData>(action: string, code: string, message: string): ApiResponse<TData | null> => ({
+  ok: false,
+  data: null,
+  errors: [{ severity: 'error', code, message }],
+  meta: { action, timestamp: new Date().toISOString() },
+});
+
+/**
+ * A save. The body goes as plain text, so the browser sends it without asking the backend first (Apps Script cannot
+ * answer that question), and the key travels in the body, never in the address.
+ */
+export async function postAction<TData>(action: string, payload: unknown, key: string): Promise<ApiResponse<TData | null>> {
+  const controller = new AbortController();
+  const timeout = window.setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+  try {
+    const response = await fetch(backendUrl(), {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action, payload, key }),
+      signal: controller.signal,
+    });
+    if (!response.ok) return refused(action, 'http_error', `The backend answered ${response.status}.`);
+    let parsed: unknown;
+    try { parsed = JSON.parse(await response.text()); } catch { return refused(action, 'invalid_json', 'The backend did not answer JSON.'); }
+    if (!isRecord(parsed) || typeof parsed.ok !== 'boolean') return refused(action, 'invalid_response', 'The backend answered something else.');
+    const errors = Array.isArray(parsed.errors) ? parsed.errors.filter(isIssue) : [];
+    if (!parsed.ok || !isRecord(parsed.data)) return { ...refused<TData>(action, 'refused', 'The backend refused the save.'), ...(errors.length > 0 ? { errors } : {}) };
+    return { ok: true, data: parsed.data as TData, errors, meta: { action } };
+  } catch (error) {
+    const timedOut = error instanceof DOMException && error.name === 'AbortError';
+    return refused(action, timedOut ? 'request_timeout' : 'network_error', timedOut ? 'The backend took too long.' : 'Could not reach the backend.');
   } finally {
     window.clearTimeout(timeout);
   }

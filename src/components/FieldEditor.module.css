@@ -1,0 +1,57 @@
+/* The editors of the form: one per type of field. Every control is at least 44px tall, for the thumb. */
+
+.text, .select {
+  width: 100%;
+  min-height: 46px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 600;
+  box-shadow: inset 0 0 0 1.500px var(--line);
+}
+.text::placeholder { color: var(--muted); font-weight: 500; }
+.text:focus, .number input:focus { box-shadow: inset 0 0 0 2px var(--ink); }
+.text::-webkit-search-cancel-button { display: none; }
+
+.number { display: flex; gap: 8px; }
+.number input {
+  flex: 1;
+  min-width: 0;
+  min-height: 46px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 18px;
+  font-weight: 800;
+  text-align: center;
+  box-shadow: inset 0 0 0 1.500px var(--line);
+}
+.number input::placeholder { color: var(--muted); font-size: 15px; font-weight: 500; }
+.number input[aria-invalid='true'] { box-shadow: inset 0 0 0 2px var(--accent); }
+.number button {
+  flex: none;
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  background: var(--surface-2);
+  box-shadow: inset 0 0 0 1.500px var(--line);
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1;
+}
+.problem { margin-top: 6px; font-size: 13px; font-weight: 600; color: var(--accent); }
+
+.segments { display: inline-flex; padding: 3px; border-radius: 12px; background: var(--surface-2); box-shadow: inset 0 0 0 1.500px var(--line); }
+.segments button { min-width: 64px; min-height: 40px; padding: 4px 12px; border-radius: 9px; font-size: 15px; font-weight: 650; color: var(--muted); }
+.segments button[aria-pressed='true'] { background: var(--accent); color: var(--on-accent); }
+
+.multi { display: grid; gap: 10px; }
+.multiHead { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 14px; color: var(--muted); }
+.link { min-height: 40px; padding: 0 12px; border-radius: 10px; background: var(--surface); box-shadow: inset 0 0 0 1.500px var(--line); font-size: 14px; font-weight: 700; color: var(--ink); }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.nothing { font-size: 14px; font-style: italic; color: var(--muted); }

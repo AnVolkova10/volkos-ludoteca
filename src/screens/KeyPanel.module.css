@@ -1,0 +1,20 @@
+.body { display: grid; gap: 8px; padding: 6px 20px calc(20px + var(--safe-bottom)); }
+.help { margin-bottom: 8px; font-size: 15px; color: var(--muted); }
+.label { font-size: 14px; font-weight: 650; }
+.key {
+  width: 100%;
+  min-height: 50px;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 18px;
+  font-weight: 700;
+  box-shadow: inset 0 0 0 1.500px var(--line);
+}
+.key:focus { box-shadow: inset 0 0 0 2px var(--ink); }
+.key[aria-invalid='true'] { box-shadow: inset 0 0 0 2px var(--accent); }
+.problem { min-height: 20px; font-size: 14px; font-weight: 600; color: var(--accent); }
+.enter { min-height: 52px; border-radius: 14px; background: var(--accent); color: var(--on-accent); font-size: 17px; font-weight: 800; }
+.enter:disabled { opacity: 0.45; cursor: default; }

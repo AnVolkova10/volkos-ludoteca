@@ -20,6 +20,8 @@ const PATHS = {
   boxes: <g fill="none" stroke="currentColor" strokeWidth="1.800" strokeLinejoin="round"><rect x="3.500" y="9" width="6" height="11" rx="1" /><rect x="10.500" y="4" width="5" height="16" rx="1" /><rect x="16.500" y="11" width="4.500" height="9" rx="1" /><path d="M2.500 20.500h19.500" strokeLinecap="round" /></g>,
   check: <path d="M5 12.500l4.500 4.500L19 7.500" fill="none" stroke="currentColor" strokeWidth="2.400" strokeLinecap="round" strokeLinejoin="round" />,
   globe: <path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM3.500 12h17M12 3c2.500 2.500 3.500 5.500 3.500 9s-1 6.500-3.500 9c-2.500-2.500-3.500-5.500-3.500-9s1-6.500 3.500-9Z" fill="none" stroke="currentColor" strokeWidth="1.700" strokeLinecap="round" strokeLinejoin="round" />,
+  pencil: <path d="M4 20l1-4.500L16.500 4a2.100 2.100 0 0 1 3 0l.500.500a2.100 2.100 0 0 1 0 3L8.500 19 4 20ZM14.500 6l3.500 3.500" fill="none" stroke="currentColor" strokeWidth="1.900" strokeLinecap="round" strokeLinejoin="round" />,
+  archive: <path d="M4 8.500h16v10a1.500 1.500 0 0 1-1.500 1.500h-13A1.500 1.500 0 0 1 4 18.500v-10ZM3 4.500h18v4H3v-4ZM9.500 12.500h5" fill="none" stroke="currentColor" strokeWidth="1.800" strokeLinecap="round" strokeLinejoin="round" />,
   external: <path d="M13.500 5H19v5.500M19 5l-8 8M10 6.500H6.500A1.500 1.500 0 0 0 5 8v9.500A1.500 1.500 0 0 0 6.500 19H16a1.500 1.500 0 0 0 1.500-1.500V14" fill="none" stroke="currentColor" strokeWidth="1.800" strokeLinecap="round" strokeLinejoin="round" />,
 } as const;
 

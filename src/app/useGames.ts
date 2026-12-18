@@ -1,20 +1,30 @@
 import { useMemo } from 'react';
-import { filterGames, sortGames } from '@/domain/filters';
+import { archivedGames, filterGames, sortGames } from '@/domain/filters';
 import { useCollection } from '@/store/useCollection';
+import { useEditing } from '@/store/useAccess';
 import { usePrefs } from '@/store/usePrefs';
 import type { Field, Game, Option } from '@/types';
 
 const NONE: Game[] = [];
 
 /** The games on screen: what the search and the filters leave, in the chosen order. All of it on the device. */
-export function useGames(): { total: number; shown: Game[] } {
+export function useGames(): { total: number; shown: Game[]; archivedCount: number; showingArchived: boolean } {
   const games = useCollection(state => state.collection?.games) ?? NONE;
   const filters = usePrefs(state => state.filters);
   const sort = usePrefs(state => state.sort);
-  return useMemo(() => ({
-    total: games.filter(game => game.active).length,
-    shown: sortGames(filterGames(games, filters), sort),
-  }), [games, filters, sort]);
+  const editing = useEditing();
+  const wantsArchived = usePrefs(state => state.archived);
+  return useMemo(() => {
+    const archivedCount = games.filter(game => !game.active).length;
+    // Only whoever edits sees what was archived, and only while there is something there.
+    const showingArchived = editing && wantsArchived && archivedCount > 0;
+    return {
+      total: games.length - archivedCount,
+      shown: sortGames(showingArchived ? archivedGames(games, filters.query) : filterGames(games, filters), sort),
+      archivedCount,
+      showingArchived,
+    };
+  }, [games, filters, sort, editing, wantsArchived]);
 }
 
 export interface Catalog {
