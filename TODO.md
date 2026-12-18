@@ -9,6 +9,7 @@ Tablero vivo de la app: qué se hizo, qué sigue y en qué orden.
 - [x] En cada sprint va solo lo que se puede hacer ya. Lo que espera una decisión va en «Cosas por cerrar», con quién decide y un default para seguir.
 - [x] Un ítem nuevo se conversa antes de construirlo. Lo que sugiere Claude está marcado como **Propuesta**: Ángela lo acepta o lo descarta.
 - [x] Lo que Ángela anota en Notion (Personal / Projects / Volko's Ludoteca) se pasa acá antes de hacerlo. Esa página se vacía solo cuando ella lo pide.
+- [x] Nada queda sin marcar (Ángela, 18/12). Antes de seguir con otra cosa, cada ítem se resuelve y se tilda, o se pasa para atrás: a un sprint posterior, al backlog o a «Cosas por cerrar», con una nota de adónde fue. Un sprint cerrado no tiene casillas vacías.
 - [x] Cada sprint cierra con lint, tests, build y commit. No se hace push ni se publica sin preguntarle a Ángela.
 - [x] Mobile-first: cada cambio de interfaz se diseña y se prueba primero en el teléfono.
 - [x] El detalle de cada tema está en `docs/`; el índice, en [docs/PROJECT_CONTEXT.md](docs/PROJECT_CONTEXT.md).
@@ -35,17 +36,19 @@ Tablero vivo de la app: qué se hizo, qué sigue y en qué orden.
 - [x] Diseño: el estante, con los colores claros. El azul noche y el mazo quedaron descartados (18/12). Ver [docs/DESIGN_DIRECTION.md](docs/DESIGN_DIRECTION.md).
 - [x] Jardines de Bolsillo, que Ángela sumó en Notion el 15/12, es el juego 114 (18/12).
 - [x] Las notas del torneo del 17/12 pasaron de Notion a [docs/TORNEO_NOTAS_2026-12-17.md](docs/TORNEO_NOTAS_2026-12-17.md); desde ahora esa es la referencia, también para Astra (18/12).
+- [x] El repo de GitHub es privado (18/12).
+- [x] Backend del Sprint 1: Apps Script, como en las otras dos apps. La API de Sheets con una función de Vercel se revisa cuando el torneo necesite la tabla en vivo (18/12).
 - [x] Cartógrafos: «Habilidades 2» y «Map Pack 4» quedan como dos productos, en azul. Ángela cree que no tiene ninguno, que es lo que dice la exportación (14/12).
 
-## Sprint 0 - Base y pruebas de diseño
+## Sprint 0 - Base y pruebas de diseño (hecho)
 
-Todo local. No necesita repo en GitHub, planilla ni Vercel.
+Todo local. Cerrado el 18/12: Ángela lo probó y eligió la dirección de diseño.
 
 - [x] Documentación: `docs/`, este TODO y el README (14/12).
 - [x] Las respuestas de Ángela del 14/12, pasadas a los docs.
 - [x] Su página de Notion, vaciada, como pidió el 14/12. Quedó solo el título «TO DO v1».
 - [x] Datos que Ángela pidió conseguir (14/12): rat-a-tat CAT no tiene ningún premio del Spiel des Jahres; las dos versiones de FLIP 7 son de 2026; Pistas Enamoradas tiene un link estable a su ficha. Detalle en [docs/IMPORTACION.md](docs/IMPORTACION.md).
-- [ ] LetraColor: no apareció ni el reglamento ni el año. Hace falta un dato de la caja de Ángela.
+- [x] LetraColor: se buscó y no apareció ni el reglamento ni el año. Pasó a «Cosas por cerrar»: hace falta un dato de la caja de Ángela.
 - [x] Repo local: Vite, React, TypeScript, Zustand y CSS Modules, con la estructura de volkos-food. Git en `main`, sin remoto (14/12).
 - [x] Título, descripción, ícono y vista previa al compartir, como propuesta: [docs/TITULOS.md](docs/TITULOS.md) (14/12).
 - [x] Nada queda marcado al tocar; el teclado conserva su anillo (14/12).
@@ -65,19 +68,26 @@ Lo que hace falta de Ángela antes de empezar (pasos en el chat del 18/12):
 - [x] Un proyecto de Apps Script, con su Script ID y la propiedad `SPREADSHEET_ID` (18/12). El Script ID está en `apps-script/.clasp.json`, que git ignora, y clasp llega al proyecto. Que el valor de la propiedad sea el id correcto se comprueba con la primera lectura del backend.
 - [x] La planilla compartida como editora con la cuenta de servicio de volkos-food (18/12). Comprobado: la cuenta la lee y puede editarla.
 
-Después, cuando el backend exista: la primera implementación del web app (la autoriza Ángela), su dirección `/exec` y el proyecto de Vercel con sus dos variables.
+Ya hecho en el Sprint 0, contra el backend de prueba:
 
+- [x] La colección en sus dos vistas, el estante y la lista (18/12).
+- [x] Búsqueda por nombre (14/12).
+- [x] Filtros combinados: cuántos somos, duración por tramos, tipo, complejidad, modo, Light e Intenso (14/12).
+- [x] La ficha, con todos los datos, el manual y la companion app a un toque, y los relacionados con su estado (14/12).
+- [x] «Elegí vos»: un juego al azar entre los que quedaron (14/12).
+- [x] Copia en el dispositivo: abre al instante y se actualiza por detrás (14/12).
+- [x] Inglés y castellano (14/12).
+- [x] Manifiesto e íconos para instalarla como app (14/12). Probarlo en un teléfono es el último ítem de abajo.
+
+Lo que falta:
+
+- [ ] Backend de Apps Script: la lectura de todo en un pedido y la creación de pestañas y columnas, con sus tests.
+- [ ] Publicar el backend con clasp. La primera implementación del web app la autoriza Ángela.
 - [ ] La planilla, cargada con el importador y verificada contra la exportación.
-- [ ] Backend: la lectura de todo en un pedido y la creación de pestañas y columnas.
-- [ ] La colección en sus dos vistas, visual y texto.
-- [ ] Búsqueda por nombre.
-- [ ] Filtros combinados: cuántos somos, duración por tramos, tipo, complejidad, modo, Light e Intenso.
-- [ ] La ficha, con todos los datos, el manual y la companion app a un toque, y los relacionados con su estado.
-- [ ] «Elegí vos»: un juego al azar entre los que quedaron.
-- [ ] Copia en el dispositivo: abre al instante y se actualiza por detrás.
-- [ ] Inglés y castellano.
-- [ ] Instalable como app.
-- [ ] Publicación, cuando Ángela lo diga. En Vercel van `VITE_APPS_SCRIPT_URL` y `VITE_SITE_URL`, la dirección pública de verdad: hoy la vista previa usa una supuesta.
+- [ ] La app, leyendo del backend real, con su dirección `/exec` en `.env`.
+- [ ] Acceso directo a la planilla (`npm run sheets`): leer, comparar y respaldar.
+- [ ] Publicación, cuando Ángela lo diga: ella crea el proyecto de Vercel con `VITE_APPS_SCRIPT_URL` y `VITE_SITE_URL`, la dirección pública de verdad (hoy la vista previa usa una supuesta).
+- [ ] Prueba de Ángela en su teléfono, ya publicada: instalarla, abrirla sin conexión con la copia guardada y recorrerla.
 
 ## Sprint 2 - Editar
 
@@ -98,13 +108,14 @@ Después, cuando el backend exista: la primera implementación del web app (la a
 
 Los cinco pedidos de Ángela del 17/12, como los anotó. El detalle, en [docs/TORNEO_NOTAS_2026-12-17.md](docs/TORNEO_NOTAS_2026-12-17.md).
 
-- [ ] Preparar una forma de anotar todo a mano si la web no llega a diciembre y cargarlo después. El Torneo I estaba previsto para el 18/12.
+- [x] Preparar una forma de anotar todo a mano si la web no llega a diciembre y cargarlo después (18/12): la lista de qué anotar está en [docs/TORNEO.md](docs/TORNEO.md), «Qué anotar a mano esa noche».
+- [ ] Cargar en la app lo que se anotó a mano en el Torneo I, cuando exista dónde.
 - [ ] Vincular los juegos con el inventario. Consultar cantidad de jugadores, duración, modalidad y mecánicas.
 - [ ] Crear una edición con fecha, participantes, cinco juegos, disciplina de cada uno, mesas, orden y escala de puntos.
 - [ ] Permitir cargar desde el celular los resultados de cada partida, corregir errores y recalcular la tabla general.
 - [ ] Mostrar el podio y guardar la edición cerrada con su reglamento, resultados e insignias.
 
-Propuesta de Claude, para el segundo: las nueve disciplinas como dato de cada juego.
+**Propuesta** de Claude, para vincular los juegos: las nueve disciplinas como dato de cada juego.
 
 Ver [docs/TORNEO.md](docs/TORNEO.md).
 
@@ -112,6 +123,7 @@ Ver [docs/TORNEO.md](docs/TORNEO.md).
 
 | Qué | Quién decide | Default para seguir |
 |---|---|---|
+| LetraColor no tiene reglamento ni año, y no aparecen en la web. Hace falta el año de la caja o una foto del reglamento | Ángela | Quedan vacíos |
 | Acceso: había escrito «clave!» y después, que con un link de ver y otro de admin cree que se anima a dejarlo sin clave | Ángela | Ver sin clave, editar con clave |
 | Qué ve quien entra sin clave: los puntajes personales y, más adelante, las partidas con nombres | Ángela | Ve toda la colección; las partidas, solo con clave |
 | Service worker, para abrir sin señal. Ni volkos-food ni armaduki tienen uno | Ángela | Sí, con aviso de versión nueva |
@@ -126,10 +138,10 @@ Ver [docs/TORNEO.md](docs/TORNEO.md).
 | Cuando un juego se va: archivar, borrar y los huecos de la numeración | Ángela | Archivar; el id no cambia ni se reusa |
 | Los textos de auditoría de 46 juegos | Ángela | Se migran como notas de solo lectura, más adelante |
 | Congelar Notion como archivo | Ángela | Sí, al cerrar el Sprint 2 |
-| El repo, ¿público o privado? La colección no está en el repo, pero sí las correcciones (con nombres de juegos y algunos valores) y, en `docs/`, sus respuestas y la conversación del torneo | Ángela | Privado |
 | La subpágina de Notion «Torneo II · Enero 2027» sigue en Notion; su texto está copiado en [docs/TORNEO_II.md](docs/TORNEO_II.md) | Ángela | Queda en Notion |
 | Los valores que cambiaron en Notion después de la exportación (Score de RISKIT, TACTA, 5 TORRES y OPTIMUS; Best Player Count de los dos últimos) se aplicaron. Solo se compararon números y casillas, no textos ni listas | Ángela | Quedan aplicados |
-| Las decisiones pendientes del torneo (empates, mesas desiguales, premios, quién edita resultados): la lista está al final de [docs/TORNEO_NOTAS_2026-12-17.md](docs/TORNEO_NOTAS_2026-12-17.md) | Ángela | Se retoman después del Torneo I |
+| Las decisiones pendientes del torneo (empates, mesas desiguales, premios, quién edita resultados): las casillas sin tildar del final de [docs/TORNEO_NOTAS_2026-12-17.md](docs/TORNEO_NOTAS_2026-12-17.md) y de [docs/TORNEO_II.md](docs/TORNEO_II.md) son de Ángela y siguen abiertas | Ángela | Se retoman después del Torneo I |
+| Fotos de las cajas de los cinco juegos del torneo, de frente y de lomo, para reemplazar las dibujadas de memoria | Ángela | Siguen las dibujadas |
 | Cómo se hacen las 114 cajas: fotos de Ángela o tapas oficiales como referencia | Ángela | Por tandas, empezando por los cinco del torneo |
 | Título, descripción e ícono: la propuesta de [docs/TITULOS.md](docs/TITULOS.md), con un meeple rojo sobre papel, provisorio | Ángela | Quedan como están |
 | El dueño por defecto de cada juego figura como «Ángela» | Ángela | Queda |
