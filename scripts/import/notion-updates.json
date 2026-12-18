@@ -1,0 +1,55 @@
+{
+  "about": "What changed in Notion's «My Boardgames» after the export of 2026-12-11, read from Notion by Claude. The export folder is read-only, so these go on top of it: `games` are new games, in the export's own shape, and `changes` are values Ángela edited in Notion, each with the value the export had. Only the number and checkbox columns of the 113 exported games were compared (2026-12-18); texts and lists were not.",
+  "games": [
+    {
+      "numero": 114,
+      "id_notion": 120,
+      "nombre": "Jardines de Bolsillo",
+      "emoji": "🌼",
+      "agregado_a_notion": "2026-12-15",
+      "ultima_edicion_notion": "2026-12-15T15:01:59.061Z",
+      "propiedades": {
+        "Lo jugué completo?": false,
+        "Score": null,
+        "Best Player Count": null,
+        "Min Players": 2,
+        "Máx Players": 6,
+        "Minutes": 30,
+        "Complexity": null,
+        "Game Type": ["Puzzle", "Tactical"],
+        "Light?": true,
+        "Player Mode": ["Semi-Competitive", "Competitive"],
+        "Intenso?": false,
+        "Win": ["Points +"],
+        "Format": ["Cards"],
+        "Mechanics": ["Open Drafting", "Tile Placement", "Pattern Building", "Take That"],
+        "Theme": ["Nature"],
+        "Manual": "https://drive.google.com/file/d/1babl_jW8mTcy5t4CEXEkJHe6rYuudGWF/view",
+        "Replay": null,
+        "Extras": ["-"],
+        "Expansions/Reimplementations/Sequels": "No.",
+        "Age": "8+",
+        "Designer": "Ignacio Paz",
+        "Original Publisher": ["Pudú Juegos"],
+        "Edition Publisher": "-",
+        "Local Publisher": "NEPTUNO GAMES",
+        "Spiel des Jahres": "-",
+        "Date": 2026,
+        "E-game?": false,
+        "Companion App": "No."
+      },
+      "companion_app_nombre": null,
+      "relacionados_investigado": true,
+      "relacionados": [],
+      "auditoria": null
+    }
+  ],
+  "changes": [
+    { "game": 105, "field": "score", "from": 7, "to": 4, "date": "2026-12-18", "why": "RISKIT: Score cambiado en Notion después de la exportación" },
+    { "game": 108, "field": "score", "from": null, "to": 6, "date": "2026-12-18", "why": "TACTA: Score cargado en Notion después de la exportación" },
+    { "game": 111, "field": "score", "from": null, "to": 8, "date": "2026-12-18", "why": "5 TORRES: Score cargado en Notion después de la exportación" },
+    { "game": 111, "field": "bestPlayers", "from": null, "to": 4, "date": "2026-12-18", "why": "5 TORRES: Best Player Count cargado en Notion después de la exportación" },
+    { "game": 112, "field": "score", "from": null, "to": 9, "date": "2026-12-18", "why": "OPTIMUS: Score cargado en Notion después de la exportación" },
+    { "game": 112, "field": "bestPlayers", "from": null, "to": 2, "date": "2026-12-18", "why": "OPTIMUS: Best Player Count cargado en Notion después de la exportación" }
+  ]
+}

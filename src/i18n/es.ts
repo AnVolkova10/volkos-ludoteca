@@ -14,12 +14,6 @@ export const es: Dictionary = {
   language: 'Idioma',
   sortBy: 'Ordenar por',
   sort: { number: 'Número', name: 'Nombre', score: 'Puntaje', replay: 'Rejugabilidad', minutes: 'Más cortos', complexity: 'Más livianos' },
-  prototype: {
-    label: 'Prueba de diseño',
-    shelf: 'A · Estante',
-    deck: 'B · Mazo',
-    note: 'Dos direcciones para comparar. Queda una sola.',
-  },
   loading: 'Abriendo las cajas…',
   loadFailed: 'No se pudo leer la colección.',
   loadFailedHint: 'En esta computadora: corré «npm run import» una vez y después «npm run dev:local».',

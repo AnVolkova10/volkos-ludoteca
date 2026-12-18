@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { test } from 'node:test';
 import { buildSeed, checkSeed } from '../scripts/import/build.mjs';
-import { EXPECTED, defaultExportFolder, readCorrections, readExport } from '../scripts/import-notion.mjs';
+import { EXPECTED, allCorrections, checkExport, defaultExportFolder, readCorrections, readExport, readUpdates, withNewGames } from '../scripts/import-notion.mjs';
 import { seedToTabs, tabsToCollection } from '../scripts/lib/tabs.mjs';
 import { corrections, exported } from './fixtures/miniExport.mjs';
 
@@ -111,9 +111,14 @@ test('a column the importer does not know stops it, so nothing is dropped in sil
 
 // The real export lives outside the repo. On a machine that has it, the whole import must pass its controls.
 test('the real export passes every control', { skip: !existsSync(defaultExportFolder()) && 'the Notion export is not on this machine' }, () => {
-  const real = readExport(defaultExportFolder());
-  const { seed } = buildSeed(real, readCorrections());
-  assert.deepEqual(checkSeed(seed, real, readCorrections(), EXPECTED), []);
+  const exportedNow = readExport(defaultExportFolder());
+  assert.deepEqual(checkExport(exportedNow), [], 'the export is the one of 2026-12-11');
+  const real = withNewGames(exportedNow, readUpdates());
+  const everything = allCorrections(readCorrections(), readUpdates());
+  const { seed } = buildSeed(real, everything);
+  assert.deepEqual(checkSeed(seed, real, everything, EXPECTED), []);
+  assert.equal(seed.games.at(-1).name, 'Jardines de Bolsillo', 'the game added in Notion after the export is the last one');
+  assert.equal(seed.games.at(-1).id, 114);
   assert.deepEqual([39, 60, 102, 103, 111].map(id => seed.games.find(game => game.id === id).name), ['BLEFF', 'TORITO', 'Wingspan', 'FLIP 7', '5 TORRES'], 'the tournament games keep their numbers');
   const { collection, issues } = tabsToCollection(seedToTabs(seed));
   assert.deepEqual(collection, seed, 'and the whole collection goes to the sheet and comes back the same');
@@ -124,4 +129,31 @@ test('complexity goes by halves: any other value is caught', () => {
   const withoutFix = { ...corrections(), decided: corrections().decided.filter(item => item.field !== 'complexity') };
   const { seed } = buildSeed(exported(), withoutFix);
   assert.ok(checkSeed(seed, exported(), withoutFix).some(failure => failure.includes('Complexity 1.12 is not a half')));
+});
+
+// What changed in Notion after the export goes on top of it, without touching the export.
+const newGame = (numero, id_notion) => ({ ...exported().games[0], numero, id_notion, nombre: 'Brand New', emoji: '🌼', relacionados: [] });
+
+test('a game added in Notion after the export takes the next number', () => {
+  const source = withNewGames(exported(), { games: [newGame(4, 99)] });
+  assert.deepEqual(source.games.map(game => game.numero), [1, 2, 3, 4]);
+  assert.equal(exported().games.length, 3, 'and the export itself is not changed');
+});
+
+test('a new game the export already has, or with the wrong number, stops the import', () => {
+  assert.throws(() => withNewGames(exported(), { games: [newGame(4, 4)] }), /already in the export/);
+  assert.throws(() => withNewGames(exported(), { games: [newGame(7, 99)] }), /the next number is 4/);
+});
+
+test('values edited in Notion go on before the corrections, and are checked the same way', () => {
+  const edited = allCorrections(corrections(), { changes: [{ game: 3, field: 'score', from: 5, to: 9 }] });
+  const { seed, applied } = buildSeed(exported(), edited);
+  assert.equal(gameOf(seed, 3).values.score, 9);
+  assert.equal(applied[0].group, 'notion');
+  assert.throws(() => buildSeed(exported(), allCorrections(corrections(), { changes: [{ game: 3, field: 'score', from: 1, to: 9 }] })), /expected 1 and found 5/);
+});
+
+test('the export is recognised by its own counts', () => {
+  assert.deepEqual(checkExport(exported(), { games: 3, related: 2, withoutScore: 1, withoutReplay: 1, replayZero: 1 }), []);
+  assert.ok(checkExport(exported(), { games: 113 })[0].includes('games = 3, expected 113'));
 });

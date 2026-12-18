@@ -1,4 +1,4 @@
-/* A · The shelf. Every row has the same height, so the planks are one repeating background behind the boxes. */
+/* The shelf. Every row has the same height, so the planks are one repeating background behind the boxes. */
 .shelf {
   --box-w: clamp(62px, 17.500vw, 84px);
   --plank: 11px;
@@ -22,48 +22,6 @@
 .slot { display: block; border-radius: 6px; transition: transform 140ms ease-out; }
 .slot:active { transform: translateY(-5px); }
 @media (hover: hover) { .slot:hover { transform: translateY(-5px); } }
-
-/* B · The deck. */
-.deck {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
-  gap: 10px;
-  padding: 4px 12px 0;
-}
-.card {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 7px;
-  height: 100%;
-  padding: 12px 8px 9px;
-  border-radius: 12px;
-  background: var(--surface);
-  color: var(--ink);
-  text-decoration: none;
-  box-shadow: 0 1px 0 var(--line), 0 3px 8px rgb(60 40 10 / 0.12);
-  transition: transform 140ms ease-out;
-}
-.card:active { transform: scale(0.97); }
-.cardIndex { position: absolute; top: 6px; left: 9px; font-size: 11px; font-weight: 700; color: var(--muted); }
-.cardArt { --box-w: 58px; display: grid; place-items: end center; height: 74px; }
-.cardName {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
-  line-clamp: 3;
-  overflow: hidden;
-  max-width: 100%;
-  font-size: calc(13px * var(--fit, 1));
-  font-weight: 700;
-  font-stretch: 82%;
-  line-height: 1.1;
-  text-align: center;
-  overflow-wrap: break-word;
-}
-.cardFacts { display: flex; gap: 8px; margin-top: auto; font-size: 12px; font-weight: 600; font-stretch: 88%; color: var(--muted); white-space: nowrap; }
-.cardFacts span { display: inline-flex; align-items: center; gap: 3px; }
 
 /* The list. */
 .list { padding: 0 8px; }

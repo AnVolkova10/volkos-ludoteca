@@ -17,6 +17,28 @@ Está en `C:\Users\curzi\Volkova\Coding\Personal\Notion\export-boardgames\`, fue
 
 No se vuelven a leer las 113 fichas de Notion. Notion queda para una duda puntual sobre un juego. Si Ángela cambia algo en Notion antes de congelarlo, hay que exportar de nuevo e importar otra vez.
 
+## Lo que cambió en Notion después de la exportación
+
+La carpeta de la exportación es de solo lectura, así que no se exporta de nuevo. Lo que cambia en Notion mientras siga siendo la fuente se anota en `scripts/import/notion-updates.json`, y el importador lo aplica encima de la exportación y antes de las correcciones.
+
+Leído de Notion por Claude el 18/12/2026:
+
+- **Un juego nuevo:** Jardines de Bolsillo 🌼, cargado el 15/12. Es el juego 114. Todavía no tiene Score, Replay, Best Player Count ni Complexity.
+- **Valores que Ángela cambió:**
+
+| Juego | Campo | En la exportación | En Notion |
+|---|---|---|---|
+| RISKIT | Score | 7 | 4 |
+| TACTA | Score | vacío | 6 |
+| 5 TORRES | Score | vacío | 8 |
+| 5 TORRES | Best Player Count | vacío | 4 |
+| OPTIMUS | Score | vacío | 9 |
+| OPTIMUS | Best Player Count | vacío | 2 |
+
+La comparación se hizo sumando las columnas de números y de casillas de los 113 juegos; después se buscaron las diferencias juego por juego. Los textos, los links y las listas no se compararon: si Ángela cambió alguno, no está acá.
+
+Un juego que la exportación ya trae, o con un número que no es el siguiente, frena la importación: después de una exportación nueva, ese archivo se vacía.
+
 ## Reglas
 
 - **Vacío no es cero.** Un número vacío queda vacío. Replay 0 es una nota real.
@@ -133,18 +155,20 @@ Los tres campos siguen, cada uno con su significado, como lo explicó Ángela:
 
 Son juegos nuevos que Ángela todavía no puntuó. Quedan vacíos y la app los muestra como «sin puntuar».
 
-- 13 sin Score.
-- 8 sin Best Player Count.
-- 7 sin Replay.
-- 4 sin Complexity.
+- 11 sin Score.
+- 7 sin Best Player Count.
+- 8 sin Replay.
+- 5 sin Complexity.
+
+Son los números después de sumar lo de Notion; la exportación sola tenía 13, 8, 7 y 4.
 
 ## Controles del importador
 
 El importador falla si alguno no se cumple:
 
-- 113 juegos, con ids del 1 al 113 sin saltos.
-- 320 relacionados.
-- 13 juegos sin Score, 7 sin Replay y 4 con Replay 0.
+- La exportación, antes de sumarle nada: 113 juegos, 320 relacionados, 13 sin Score, 7 sin Replay y 4 con Replay 0.
+- La colección final: 114 juegos, con ids del 1 al 114 sin saltos, 320 relacionados, 11 sin Score, 8 sin Replay y 4 con Replay 0.
+- Complexity, siempre de a medios.
 - Los nombres, iguales carácter por carácter a los de la exportación, salvo los dos que Ángela cambió.
 - Toda opción usada por un juego existe en la lista de su campo.
 - Después de las correcciones: ningún emoji repetido y ningún juego con Extras vacío.

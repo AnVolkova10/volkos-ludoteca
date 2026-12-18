@@ -12,12 +12,6 @@ export const en = {
   language: 'Language',
   sortBy: 'Sort by',
   sort: { number: 'Number', name: 'Name', score: 'Score', replay: 'Replay', minutes: 'Shortest', complexity: 'Lightest' },
-  prototype: {
-    label: 'Design test',
-    shelf: 'A · Shelf',
-    deck: 'B · Deck',
-    note: 'Two directions to compare. Only one stays.',
-  },
   loading: 'Opening the boxes…',
   loadFailed: 'The collection could not be read.',
   loadFailedHint: 'On this computer: run “npm run import” once, then “npm run dev:local”.',

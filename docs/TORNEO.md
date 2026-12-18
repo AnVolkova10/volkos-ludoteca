@@ -1,6 +1,6 @@
 # El torneo
 
-Ángela quiere hacer un torneo de juegos de mesa cada uno o dos meses y largar el primero la semana del 14/12/2026. Lo definió en una conversación con ChatGPT, que pegó en Notion el 14/12 con este pedido: que haya un lugar para el torneo en la app, o por lo menos que se prioricen estos juegos.
+Ángela quiere hacer un torneo de juegos de mesa cada uno o dos meses. Lo definió en una conversación con ChatGPT, que pegó en Notion el 14/12 con este pedido: que haya un lugar para el torneo en la app, o por lo menos que se prioricen estos juegos. El 17/12 escribió notas mucho más completas, que están en [TORNEO_NOTAS_2026-12-17.md](TORNEO_NOTAS_2026-12-17.md), y una propuesta para enero, en [TORNEO_II.md](TORNEO_II.md).
 
 Este documento guarda lo que quedó definido en esa conversación; la conversación entera está en [TORNEO_CONVERSACION.md](TORNEO_CONVERSACION.md). Los nombres de los juegos van como se dijeron ahí; al cargarlos en la app se enlazan con el juego de la colección.
 
@@ -34,40 +34,40 @@ Un torneo que premia a la persona más completa jugando: cinco juegos por edici�
 
 Un juego puede servir para más de una disciplina (Bleff está en dos), pero en cada torneo representa una sola.
 
-## Torneo I
+## Torneo I · Diciembre de 2026
 
-Cinco participantes, cinco disciplinas, cinco juegos. Todos juegan todo a la vez, sin eliminatorias.
+Según las notas de Ángela del 17/12, con sus propias etiquetas. El texto completo está en [TORNEO_NOTAS_2026-12-17.md](TORNEO_NOTAS_2026-12-17.md).
 
-| Orden | Juego | Disciplina | Duración |
+- **Selección definida:** Torito, Wingspan, 5 Torres, Bleff y Flip 7.
+- **Fecha prevista:** 18/12/2026. Falta cerrar el horario.
+- **Participantes:** por ahora cuatro, con posibilidad de sumar una quinta persona.
+- **Es el Torneo I oficial y también una prueba piloto** de tiempos y explicaciones.
+
+| Orden sugerido | Juego | Disciplina | Duración |
 |---|---|---|---|
 | 1.º | Torito | ⚡ Destreza y reflejos | 35 min |
 | 2.º | Wingspan | ♟️ Estrategia | 70 min |
 | | Descanso | | 15 min |
-| 3.º | Flip Seven | 🎲 Riesgo | 25 min |
+| 3.º | Flip 7 | 🎲 Riesgo | 25 min |
 | 4.º | 5 Torres | 🧩 Táctica | 30 min |
 | 5.º | Bleff | 💬 Ingenio y comunicación | 35 min |
 
-Son 3 h 15 min de juego y 3 h 30 min con el descanso, sin contar explicaciones ni preparación.
+Estimación de 3 h 30 con descanso, más preparación y explicaciones.
 
-**Puntos por juego:** 5 al primero, 4 al segundo, 3 al tercero, 2 al cuarto y 1 al quinto. El máximo posible es 25.
+**Puntos por juego:**
 
-**Por qué ese orden:**
+- **Si son cuatro (sugerida, falta validar):** 4 / 3 / 2 / 1 en los cinco juegos. Máximo de 20.
+- **Si son cinco (prevista):** 5 / 4 / 3 / 2 / 1. Máximo de 25.
+- **Con ocho o diez, en dos mesas:** las escalas con medio punto para la final conjunta están en las notas.
 
-- Se empieza con un juego dinámico, para entrar en calor.
-- El más exigente va entre los dos primeros, con la cabeza fresca.
-- Después del más largo va uno liviano.
-- Se cierra con un juego social.
-- Estrategia y táctica no van uno detrás del otro.
+### Qué anotar a mano esa noche
 
-**Reemplazos que se nombraron para el Torneo I:**
+Es el «registro mínimo» que propuso Ángela, para poder cargarlo después en la app:
 
-| Disciplina | Elegido | Alternativas |
-|---|---|---|
-| ⚡ Destreza y reflejos | Torito | SET, Ghost Blitz, Jenga |
-| ♟️ Estrategia | Wingspan | Catán (con ampliación), Utópolis, Arquitectos de Stonespine |
-| 🧩 Táctica | 5 Torres | Optimus (adaptado a cinco), Draftosaurus, La Macarena |
-| 🎲 Riesgo | Flip Seven | Riskit, Bichos, Flip Seven Vengeance |
-| 💬 Ingenio y comunicación | Bleff | Rapigrama, Unánimo, Bibliotecarios Gritones |
+- **La edición:** fecha, quiénes participaron (la lista real, que también vale para la insignia de Fundadores) y la escala de puntos que se usó.
+- **Por juego:** hora de inicio de la explicación, de la primera jugada y del final, con las pausas aparte, y cuántas personas ya lo habían jugado.
+- **Por persona en cada juego:** su resultado original (los puntos del juego, o el orden de llegada si no hay puntaje), su puesto, si hubo empate y cómo se desempató, y sus puntos para el torneo.
+- **Al cierre:** qué juego repetirían, en cuál se perdieron y cuándo apareció el cansancio.
 
 ## Las ediciones siguientes
 
@@ -80,7 +80,20 @@ La rotación es de tres disciplinas que siguen y dos que entran. ChatGPT dio est
 
 También quedó la idea de una temporada anual: un campeón por edición, uno por disciplina y uno del año, y con el tiempo un perfil de habilidades de cada participante.
 
+## Lo que sumaron las notas del 17/12
+
+Solo los títulos; el detalle y las etiquetas (elegido, propuesto, por validar) están en las notas.
+
+- **Qué debería guardar la ludoteca:** el registro mínimo por edición y por partida, y el historial.
+- **Pantallas:** antes del encuentro, el celular de organización, la tele de casa, después de jugar, el perfil personal y las estadísticas.
+- **Premios digitales coleccionables:** la dirección está elegida; las insignias y sus condiciones son propuestas.
+- **Volko's Wrapped:** un resumen personal de temporada.
+- **Convocatorias, mesas según el juego y premios de fin de año:** ideas para próximas versiones.
+- **Puntuación con dos mesas:** el criterio para diez está elegido; la adaptación para ocho es una propuesta.
+
 ## Lo que falta definir
+
+La lista completa y actual está al final de las notas del 17/12. La de abajo es la del 14/12.
 
 - Desempates.
 - Qué pasa con más de cinco participantes: puntos por posición y mesas.

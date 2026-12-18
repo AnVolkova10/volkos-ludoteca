@@ -3,7 +3,7 @@ import { Icon } from '@/components/Icon';
 import { activeFilters, pickRandom, type SortKey } from '@/domain/filters';
 import { pageTitle } from '@/domain/format';
 import { useT } from '@/i18n';
-import { DeckView, ShelfView, TextView } from '@/screens/Collection';
+import { ShelfView, TextView } from '@/screens/Collection';
 import { FilterPanel } from '@/screens/FilterPanel';
 import { GameSheet } from '@/screens/GameSheet';
 import { useCollection } from '@/store/useCollection';
@@ -22,7 +22,7 @@ export function App() {
   const loading = useCollection(state => state.loading);
   const error = useCollection(state => state.error);
   const load = useCollection(state => state.load);
-  const { lang, direction, view, sort, filters, setLang, setDirection, setView, setSort, setFilters, clearFilters } = usePrefs();
+  const { lang, view, sort, filters, setLang, setView, setSort, setFilters, clearFilters } = usePrefs();
 
   const gameId = gameIdOf(route);
   const openGame = gameId === null ? undefined : collection?.games.find(game => game.id === gameId);
@@ -43,7 +43,7 @@ export function App() {
   };
 
   return (
-    <div className={styles.app} data-direction={direction}>
+    <div className={styles.app}>
       <header className={styles.top}>
         <div className={styles.brand}>
           <h1>Volko’s Ludoteca</h1>
@@ -60,13 +60,6 @@ export function App() {
           </div>
         </div>
       </header>
-
-      {/* Sprint 0 only: the two directions to compare. It goes away when Ángela chooses one. */}
-      <div className={styles.test} role="group" aria-label={t.prototype.label}>
-        <span>{t.prototype.label}</span>
-        <button type="button" aria-pressed={direction === 'shelf'} onClick={() => setDirection('shelf')}>{t.prototype.shelf}</button>
-        <button type="button" aria-pressed={direction === 'deck'} onClick={() => setDirection('deck')}>{t.prototype.deck}</button>
-      </div>
 
       <main className={styles.main}>
         {collection && (
@@ -100,7 +93,7 @@ export function App() {
         )}
 
         {collection && shown.length > 0 && (
-          view === 'text' ? <TextView games={shown} /> : direction === 'shelf' ? <ShelfView games={shown} /> : <DeckView games={shown} />
+          view === 'text' ? <TextView games={shown} /> : <ShelfView games={shown} />
         )}
       </main>
 

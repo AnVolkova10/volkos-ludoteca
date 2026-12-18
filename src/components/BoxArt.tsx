@@ -10,9 +10,8 @@ const LETTERS_PER_LINE = { tuck: 8, standard: 9.5, big: 11.5 } as const;
 /**
  * A game's box, seen from the front. Its width comes from `--box-w` on any parent; everything inside scales with it.
  * A game without art of its own shows its emoji on a plain box. The name is printed exactly as it is written.
- * `titled={false}` leaves the name out of a plain box that is too small to read, when the name is written beside it.
  */
-export function BoxArt({ game, titled = true }: { game: Game; titled?: boolean }) {
+export function BoxArt({ game }: { game: Game }) {
   const kind = boxKind(game);
   const drawn = DRAWN_BOXES[game.id];
   const hue = boxHue(game);
@@ -20,7 +19,7 @@ export function BoxArt({ game, titled = true }: { game: Game; titled?: boolean }
   const style = { '--hue': `var(--c-${hue})`, '--hue-ink': `var(--k-${hue})`, '--fit': nameFit(game.name, LETTERS_PER_LINE[kind]) } as CSSProperties;
 
   return (
-    <span className={styles.box} data-kind={kind} data-titled={titled} style={style}>
+    <span className={styles.box} data-kind={kind} style={style}>
       <span className={`${styles.face} ${drawn ? styles[drawn] : styles.plain}`}>
         {drawn ? <Drawn which={drawn} game={game} /> : (
           <>

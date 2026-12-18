@@ -21,7 +21,7 @@ Las columnas se leen por nombre: el orden no importa y una columna de más se ig
 
 Decisión de Ángela (14/12): en la app, id y número son uno solo. No se sigue el id de Notion, pero sí el orden de su colección.
 
-- `id` es un entero. Los 113 juegos de hoy reciben del 1 al 113, en el orden de «Número de juego» de la exportación.
+- `id` es un entero. Los 113 juegos de la exportación reciben del 1 al 113, en el orden de «Número de juego». Jardines de Bolsillo, sumado después, es el 114.
 - Un juego nuevo recibe el más alto que se usó alguna vez, más uno.
 - Un id no cambia nunca y no se vuelve a usar. Las partidas, los relacionados y las notas apuntan a él.
 

@@ -1,5 +1,4 @@
-/* Volko's Ludoteca. Two design tests share these tokens (docs/DESIGN_DIRECTION.md):
-   «shelf» is night blue with wooden shelves, «deck» is paper with cards. The piece colours are the same in both. */
+/* Volko's Ludoteca: the shelf, on paper colours (docs/DESIGN_DIRECTION.md). */
 
 :root {
   --font: 'Bricolage Grotesque Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
@@ -19,27 +18,7 @@
   --radius: 14px;
   --dock-height: 64px;
   --safe-bottom: env(safe-area-inset-bottom, 0px);
-  color-scheme: dark;
-}
 
-[data-direction='shelf'] {
-  --bg: #121a33;
-  --bg-deep: #0c1226;
-  --surface: #1b2547;
-  --surface-2: #243058;
-  --line: #34416f;
-  --ink: #f3efe6;
-  --muted: #a3aed0;
-  --accent: #f4c62a;
-  --on-accent: #2a2100;
-  --wood: #b98852;
-  --wood-dark: #8c6239;
-  --token: #fffaf0;
-  --shadow: 0 8px 24px rgb(0 0 0 / 0.45);
-  color-scheme: dark;
-}
-
-[data-direction='deck'] {
   --bg: #efe6d3;
   --bg-deep: #e4d9c1;
   --surface: #fffaf0;
@@ -68,7 +47,8 @@ html {
 body {
   margin: 0;
   min-height: 100dvh;
-  background: #121a33;
+  background: var(--bg);
+  color: var(--ink);
   font-family: var(--font);
   font-size: 16px;
   line-height: 1.35;

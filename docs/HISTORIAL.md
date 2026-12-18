@@ -19,5 +19,12 @@ Todo en esta computadora. No hay repo en GitHub, planilla ni sitio publicado.
 - [x] Revisado en un navegador sin ventana (Edge):
   - en capturas a 390 × 844 y a 1280 × 760: las tres vistas, cinco fichas y el panel;
   - recorrido como un teléfono Android simulado (Pixel 7, con toques): abrir una ficha, pasar al juego siguiente con el botón, con las flechas y deslizando, volver con «atrás» sin que la lista pierda su lugar, buscar, filtrar «somos 5, hasta 30 minutos, Light» (quedan 35), el dado, cambiar de vista, de idioma y de prueba, y recargar sin backend, que abre con la copia del dispositivo. Sin errores en la consola.
-- [ ] Falta la prueba en un teléfono de verdad, que es de Ángela.
-- [ ] Ángela elige una dirección.
+- [x] Ángela lo probó y eligió el estante, con colores claros (18/12).
+
+### Cierre, 18/12/2026
+
+- [x] **Una sola dirección:** el estante sobre papel crema. Salieron el fondo azul noche, el mazo y el interruptor de prueba. El ícono y la imagen para compartir pasaron a los mismos colores.
+- [x] **El juego 114:** Jardines de Bolsillo, que Ángela cargó en Notion el 15/12, y seis valores que cambió en otros cuatro juegos. Entran por `scripts/import/notion-updates.json`, sin tocar la exportación.
+- [x] **Controles nuevos del importador:** la exportación se reconoce por sus propios números (113, 320, 13, 7, 4) y la colección final por los suyos (114, 320, 11, 8, 4). Complexity, siempre de a medios.
+- [x] **Las notas del torneo del 17/12,** de Notion a `docs/`, enteras. La página de Notion quedó con su título y la subpágina del Torneo II.
+- [x] 39 tests, lint y build. Revisado en capturas a 360 × 780 y a 1280 × 760 con los colores claros.

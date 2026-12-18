@@ -57,10 +57,6 @@
 .box[data-kind='tuck'] .title { -webkit-line-clamp: 4; line-clamp: 4; font-size: calc(15.500cqw * var(--fit, 1)); }
 .box[data-kind='big'] .title { font-size: calc(12.500cqw * var(--fit, 1)); }
 
-/* Too small to read: the name goes beside the box, and the token takes the middle. */
-.box[data-titled='false'] .title { display: none; }
-.box[data-titled='false'] .token { width: 62cqw; margin: auto 0; }
-.box[data-titled='false'] .emoji { font-size: 36cqw; }
 .box[data-kind='big'] .token { width: 42cqw; margin-top: 6cqw; }
 .box[data-kind='big'] .emoji { font-size: 25cqw; }
 

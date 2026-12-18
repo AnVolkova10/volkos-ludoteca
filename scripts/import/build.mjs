@@ -74,7 +74,8 @@ export function buildSeed(exported, corrections) {
   }
 
   const applied = [];
-  for (const group of ['decided', 'defaults']) {
+  // `notion` is what Ángela edited in Notion after the export; her corrections go on top of that.
+  for (const group of ['notion', 'decided', 'defaults']) {
     for (const correction of corrections[group] ?? []) {
       applyCorrection(correction, games, related);
       applied.push({ ...correction, group });

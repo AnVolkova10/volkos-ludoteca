@@ -23,21 +23,6 @@
 .switch button { display: grid; place-items: center; min-width: 38px; min-height: 38px; padding: 0 8px; border-radius: 9px; font-size: 13px; font-weight: 800; color: var(--muted); }
 .switch button[aria-pressed='true'] { background: var(--accent); color: var(--on-accent); }
 
-.test {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  max-width: 1100px;
-  margin: 0 auto 10px;
-  padding: 0 14px;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--muted);
-}
-.test span { margin-right: auto; text-transform: uppercase; letter-spacing: 0.05em; }
-.test button { min-height: 34px; padding: 4px 12px; border-radius: 999px; border: 1.500px dashed var(--line); font-size: 13px; font-weight: 700; color: var(--muted); }
-.test button[aria-pressed='true'] { border-style: solid; border-color: var(--accent); color: var(--ink); }
-
 .main { max-width: 1100px; margin: 0 auto; }
 
 .sort { display: flex; align-items: center; justify-content: flex-end; gap: 8px; padding: 0 16px 8px; font-size: 13px; font-weight: 600; color: var(--muted); }

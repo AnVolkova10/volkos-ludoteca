@@ -32,6 +32,9 @@ Tablero vivo de la app: qué se hizo, qué sigue y en qué orden.
 - [x] Correcciones de la exportación: las de [docs/IMPORTACION.md](docs/IMPORTACION.md) (14/12).
 - [x] El torneo no cambia el orden: la prioridad es la app como estaba pensada. El Torneo I, que todavía no tiene día (Ángela calcula 5 a 7 días), se anota con papel y lápiz si la app no llega (14/12).
 - [x] Los cinco juegos del Torneo I van primero en las pruebas, pero conservan su número y su lugar en la colección: BLEFF 39, TORITO 60, Wingspan 102, FLIP 7 103 y 5 TORRES 111 (14/12).
+- [x] Diseño: el estante, con los colores claros. El azul noche y el mazo quedaron descartados (18/12). Ver [docs/DESIGN_DIRECTION.md](docs/DESIGN_DIRECTION.md).
+- [x] Jardines de Bolsillo, que Ángela sumó en Notion el 15/12, es el juego 114 (18/12).
+- [x] Las notas del torneo del 17/12 pasaron de Notion a [docs/TORNEO_NOTAS_2026-12-17.md](docs/TORNEO_NOTAS_2026-12-17.md); desde ahora esa es la referencia, también para Astra (18/12).
 - [x] Cartógrafos: «Habilidades 2» y «Map Pack 4» quedan como dos productos, en azul. Ángela cree que no tiene ninguno, que es lo que dice la exportación (14/12).
 
 ## Sprint 0 - Base y pruebas de diseño
@@ -49,12 +52,20 @@ Todo local. No necesita repo en GitHub, planilla ni Vercel.
 - [x] Importador (`npm run import`): lee la exportación, aplica el archivo de correcciones y pasa los controles de [docs/IMPORTACION.md](docs/IMPORTACION.md) (14/12).
 - [x] Backend en memoria para probar (`npm run backend:local`), con los datos importados. Es un sustituto: el de Apps Script es del Sprint 1 (14/12).
 - [x] Pruebas de diseño navegables, con los 113 juegos reales: A · Estante, B · Mazo y la lista de texto, con ficha y filtros. Ver [docs/DESIGN_DIRECTION.md](docs/DESIGN_DIRECTION.md) (14/12).
-- [ ] Ángela las prueba en su teléfono: `npm run dev:local` y abrir la dirección que muestra.
-- [ ] Ángela elige una dirección; `docs/DESIGN_DIRECTION.md` pasa a describir esa.
+- [x] Ángela las probó y eligió: el estante, con los colores claros (18/12). La app quedó con esa sola dirección, sin el interruptor de prueba.
+- [x] La página de Notion, vaciada otra vez a pedido de Ángela (18/12): sus notas del torneo están en `docs/`. Quedó el título y la subpágina «Torneo II · Enero 2027», que no se borró.
+- [x] Lo que cambió en Notion después de la exportación, traído por el importador (18/12): el juego 114 y cuatro juegos con valores nuevos. Detalle en [docs/IMPORTACION.md](docs/IMPORTACION.md).
 
 ## Sprint 1 - La colección, solo lectura
 
-Lo que hace falta de Ángela antes de empezar: el repo vacío en GitHub, una planilla vacía, un proyecto de Apps Script con su id, y la planilla compartida con la cuenta de servicio. El proyecto de Vercel, al final.
+Lo que hace falta de Ángela antes de empezar (pasos en el chat del 18/12):
+
+- [ ] Un repo vacío `volkos-ludoteca` en GitHub, sin README.
+- [ ] Una planilla de Google vacía, y su id.
+- [ ] Un proyecto de Apps Script, con su Script ID y la propiedad `SPREADSHEET_ID`.
+- [ ] La planilla compartida como editora con la cuenta de servicio de volkos-food.
+
+Después, cuando el backend exista: la primera implementación del web app (la autoriza Ángela), su dirección `/exec` y el proyecto de Vercel con sus dos variables.
 
 - [ ] La planilla, cargada con el importador y verificada contra la exportación.
 - [ ] Backend: la lectura de todo en un pedido y la creación de pestañas y columnas.
@@ -85,8 +96,15 @@ Lo que hace falta de Ángela antes de empezar: el repo vacío en GitHub, una pla
 
 ## Sprint 4 - Torneo
 
-- [ ] Las nueve disciplinas como dato de cada juego.
-- [ ] Un torneo guardado: participantes, juegos en orden, puntos por posición y tabla general.
+Los cinco pedidos de Ángela del 17/12, como los anotó. El detalle, en [docs/TORNEO_NOTAS_2026-12-17.md](docs/TORNEO_NOTAS_2026-12-17.md).
+
+- [ ] Preparar una forma de anotar todo a mano si la web no llega a diciembre y cargarlo después. El Torneo I estaba previsto para el 18/12.
+- [ ] Vincular los juegos con el inventario. Consultar cantidad de jugadores, duración, modalidad y mecánicas.
+- [ ] Crear una edición con fecha, participantes, cinco juegos, disciplina de cada uno, mesas, orden y escala de puntos.
+- [ ] Permitir cargar desde el celular los resultados de cada partida, corregir errores y recalcular la tabla general.
+- [ ] Mostrar el podio y guardar la edición cerrada con su reglamento, resultados e insignias.
+
+Propuesta de Claude, para el segundo: las nueve disciplinas como dato de cada juego.
 
 Ver [docs/TORNEO.md](docs/TORNEO.md).
 
@@ -109,8 +127,11 @@ Ver [docs/TORNEO.md](docs/TORNEO.md).
 | Los textos de auditoría de 46 juegos | Ángela | Se migran como notas de solo lectura, más adelante |
 | Congelar Notion como archivo | Ángela | Sí, al cerrar el Sprint 2 |
 | El repo, ¿público o privado? La colección no está en el repo, pero sí las correcciones (con nombres de juegos y algunos valores) y, en `docs/`, sus respuestas y la conversación del torneo | Ángela | Privado |
-| Cómo se hacen las 113 cajas: fotos de Ángela o tapas oficiales como referencia | Ángela | Por tandas, empezando por los cinco del torneo |
-| Título, descripción e ícono: la propuesta de [docs/TITULOS.md](docs/TITULOS.md), con un meeple amarillo provisorio | Ángela | Quedan como están |
+| La subpágina de Notion «Torneo II · Enero 2027» sigue en Notion; su texto está copiado en [docs/TORNEO_II.md](docs/TORNEO_II.md) | Ángela | Queda en Notion |
+| Los valores que cambiaron en Notion después de la exportación (Score de RISKIT, TACTA, 5 TORRES y OPTIMUS; Best Player Count de los dos últimos) se aplicaron. Solo se compararon números y casillas, no textos ni listas | Ángela | Quedan aplicados |
+| Las decisiones pendientes del torneo (empates, mesas desiguales, premios, quién edita resultados): la lista está al final de [docs/TORNEO_NOTAS_2026-12-17.md](docs/TORNEO_NOTAS_2026-12-17.md) | Ángela | Se retoman después del Torneo I |
+| Cómo se hacen las 114 cajas: fotos de Ángela o tapas oficiales como referencia | Ángela | Por tandas, empezando por los cinco del torneo |
+| Título, descripción e ícono: la propuesta de [docs/TITULOS.md](docs/TITULOS.md), con un meeple rojo sobre papel, provisorio | Ángela | Quedan como están |
 | El dueño por defecto de cada juego figura como «Ángela» | Ángela | Queda |
 | Qué tipo de caja tiene cada juego (chica, mediana, grande): hoy se adivina por el formato | Ángela | Pasa a ser un dato de cada juego cuando se hagan las cajas |
 

@@ -1,6 +1,6 @@
 # Project Context - Volko's Ludoteca
 
-Estado al 14/12/2026: Sprint 0 hecho; falta la prueba de Ángela. Hay un repo local de git, el importador, un backend de prueba en memoria y dos pruebas de diseño con los datos reales. No hay repo en GitHub, planilla ni sitio publicado. Falta que Ángela elija una dirección de diseño.
+Estado al 18/12/2026: Sprint 0 cerrado. Hay un repo local de git, el importador, un backend de prueba en memoria y la app con los 114 juegos reales en la dirección de diseño que eligió Ángela (el estante, con colores claros). No hay repo en GitHub, planilla ni sitio publicado.
 
 ## Qué es
 
@@ -97,8 +97,8 @@ Dichos por Ángela el 11/12/2026:
 - [TODO.md](../TODO.md): el plan vivo, las decisiones cerradas y lo que falta decidir.
 - [MODELO_DE_DATOS.md](MODELO_DE_DATOS.md): las pestañas de la planilla y las reglas de los datos.
 - [IMPORTACION.md](IMPORTACION.md): la exportación de Notion y las correcciones que decidió Ángela.
-- [DESIGN_DIRECTION.md](DESIGN_DIRECTION.md): la dirección de diseño, todavía sin aprobar.
-- [TORNEO.md](TORNEO.md): el torneo de juegos. La conversación de donde salió, entera, en [TORNEO_CONVERSACION.md](TORNEO_CONVERSACION.md).
+- [DESIGN_DIRECTION.md](DESIGN_DIRECTION.md): la dirección de diseño, elegida el 18/12.
+- [TORNEO.md](TORNEO.md): el torneo de juegos. Las notas de Ángela del 17/12, enteras, en [TORNEO_NOTAS_2026-12-17.md](TORNEO_NOTAS_2026-12-17.md) y [TORNEO_II.md](TORNEO_II.md). La conversación de donde salió, entera, en [TORNEO_CONVERSACION.md](TORNEO_CONVERSACION.md).
 - [TITULOS.md](TITULOS.md): títulos, descripciones, ícono y vista previa, como propuesta.
 - [HISTORIAL.md](HISTORIAL.md): lo ya hecho, sprint por sprint.
 - [RESPUESTAS_2026-12-14.md](RESPUESTAS_2026-12-14.md): lo que Ángela contestó al plan, tal como lo escribió.

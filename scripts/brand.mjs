@@ -2,7 +2,7 @@
 //
 //   npm run brand
 //
-// Provisional: a meeple on night blue, until Ángela chooses the app's own mark.
+// Provisional: a red meeple on paper, until Ángela chooses the app's own mark.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -10,26 +10,27 @@ import sharp from 'sharp';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const PUBLIC = join(ROOT, 'public');
-const NIGHT = '#121a33';
-const YELLOW = '#f4c62a';
-const CREAM = '#f3efe6';
+const PAPER = '#efe6d3';
+const RED = '#d8392b';
+const INK = '#25211b';
+const TOKEN = '#fffaf0';
 
 const MEEPLE = 'M50 8C59 8 66 15 66 24C66 28 64.5 31.5 62 34C74 37 88 44 92 52C94 56 91 60 87 60L72 60C72 60 84 80 86 86C87.5 90 85 92 81 92L62 92C59 92 58 91 56.5 88L50 76L43.5 88C42 91 41 92 38 92L19 92C15 92 12.5 90 14 86C16 80 28 60 28 60L13 60C9 60 6 56 8 52C12 44 26 37 38 34C35.5 31.5 34 28 34 24C34 15 41 8 50 8Z';
 
 // The meeple sits inside the central 60 %, so a round or squircle mask (Android) never cuts it.
 const icon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
-  <rect width="100" height="100" fill="${NIGHT}"/>
-  <g transform="translate(20 20) scale(0.6)"><path d="${MEEPLE}" fill="${YELLOW}"/></g>
+  <rect width="100" height="100" fill="${PAPER}"/>
+  <g transform="translate(20 20) scale(0.6)"><path d="${MEEPLE}" fill="${RED}"/></g>
 </svg>`;
 
 const box = (x, w, h, fill, lid) => `<g transform="translate(${x} ${470 - h})">
   <rect width="${w}" height="${h}" rx="8" fill="${fill}"/>
   <rect width="${w}" height="${Math.round(h * 0.16)}" rx="8" fill="${lid}"/>
-  <circle cx="${w / 2}" cy="${h * 0.56}" r="${Math.min(w, h) * 0.22}" fill="${CREAM}"/>
+  <circle cx="${w / 2}" cy="${h * 0.56}" r="${Math.min(w, h) * 0.22}" fill="${TOKEN}"/>
 </g>`;
 
 const og = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
-  <rect width="1200" height="630" fill="${NIGHT}"/>
+  <rect width="1200" height="630" fill="${PAPER}"/>
   ${box(90, 120, 190, '#d8392b', '#b32c20')}
   ${box(226, 150, 150, '#f4c62a', '#d9ab14')}
   ${box(392, 110, 210, '#2f6fd6', '#2459b3')}
@@ -39,8 +40,8 @@ const og = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" vi
   ${box(976, 120, 200, '#e86aa6', '#cf4f8c')}
   <rect x="60" y="470" width="1080" height="22" rx="4" fill="#b98852"/>
   <rect x="60" y="486" width="1080" height="6" fill="#8c6239"/>
-  <g transform="translate(92 520) scale(0.7)"><path d="${MEEPLE}" fill="${YELLOW}"/></g>
-  <text x="180" y="578" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-weight="700" font-size="64" fill="${CREAM}">Volko's Ludoteca</text>
+  <g transform="translate(92 520) scale(0.7)"><path d="${MEEPLE}" fill="${RED}"/></g>
+  <text x="180" y="578" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-weight="700" font-size="64" fill="${INK}">Volko's Ludoteca</text>
 </svg>`;
 
 // An .ico that holds one PNG: every browser that still asks for favicon.ico reads it.

@@ -25,7 +25,7 @@ La app es una sola página: el título cambia mientras se navega, pero la descri
 |---|---|
 | Título | Volko's Ludoteca |
 | Descripción | La ludoteca de Volko: todos sus juegos de mesa, para elegir qué jugar. |
-| Imagen | `public/og.jpg`, de 1200 × 630: cajas de colores en un estante y el nombre |
+| Imagen | `public/og.jpg`, de 1200 × 630: cajas de colores en un estante, sobre papel crema, y el nombre |
 | Texto alternativo de la imagen | Cajas de juegos en un estante y el nombre Volko's Ludoteca |
 | Sitio | Volko's Ludoteca |
 | Idioma | `es_AR`, con `en_US` como alternativo |
@@ -37,7 +37,7 @@ La descripción va en castellano porque los links se los manda Ángela a sus ami
 
 ## Ícono
 
-Provisorio: un meeple amarillo sobre azul noche, dibujado en `scripts/brand.mjs`, que también arma la imagen para compartir (`npm run brand`). Ángela no tiene todavía un ícono propio para esta app.
+Provisorio y propuesto por Claude: un meeple rojo sobre papel crema, los colores de la dirección de diseño elegida el 18/12. Está dibujado en `scripts/brand.mjs`, que también arma la imagen para compartir (`npm run brand`). Ángela no tiene todavía un ícono propio para esta app.
 
 | Archivo | Uso |
 |---|---|
