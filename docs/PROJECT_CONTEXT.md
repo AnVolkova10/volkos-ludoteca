@@ -85,7 +85,7 @@ Reglas generales de Ángela para toda pieza web, desde el primer prototipo:
 Dichos por Ángela el 11/12/2026:
 
 - El repo de GitHub, la planilla de Google y el proyecto de Vercel los crea ella, cuando se le dice qué hace falta.
-- No se hace push ni se publica nada sin preguntarle.
+- Cada commit se sube a GitHub sin preguntar (desde el 18/12; antes había que preguntar). Publicar el sitio por primera vez sigue siendo decisión suya.
 - No se modifican volkos-food ni armaduki.
 - La carpeta `Notion\` es de solo lectura.
 - Los datos raros de la exportación no se corrigen por cuenta propia.

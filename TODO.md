@@ -10,7 +10,7 @@ Tablero vivo de la app: qué se hizo, qué sigue y en qué orden.
 - [x] Un ítem nuevo se conversa antes de construirlo. Lo que sugiere Claude está marcado como **Propuesta**: Ángela lo acepta o lo descarta.
 - [x] Lo que Ángela anota en Notion (Personal / Projects / Volko's Ludoteca) se pasa acá antes de hacerlo. Esa página se vacía solo cuando ella lo pide.
 - [x] Nada queda sin marcar (Ángela, 18/12). Antes de seguir con otra cosa, cada ítem se resuelve y se tilda, o se pasa para atrás: a un sprint posterior, al backlog o a «Cosas por cerrar», con una nota de adónde fue. Un sprint cerrado no tiene casillas vacías.
-- [x] Cada sprint cierra con lint, tests, build y commit. No se hace push ni se publica sin preguntarle a Ángela.
+- [x] Cada sprint cierra con lint, tests, build y commit. Cada commit se sube a GitHub sin preguntar (Ángela, 18/12). Publicar el sitio por primera vez sigue siendo decisión suya.
 - [x] Mobile-first: cada cambio de interfaz se diseña y se prueba primero en el teléfono.
 - [x] El detalle de cada tema está en `docs/`; el índice, en [docs/PROJECT_CONTEXT.md](docs/PROJECT_CONTEXT.md).
 
