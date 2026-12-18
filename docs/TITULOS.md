@@ -29,7 +29,7 @@ La app es una sola página: el título cambia mientras se navega, pero la descri
 | Texto alternativo de la imagen | Cajas de juegos en un estante y el nombre Volko's Ludoteca |
 | Sitio | Volko's Ludoteca |
 | Idioma | `es_AR`, con `en_US` como alternativo |
-| Dirección | Variable del build `VITE_SITE_URL`. Mientras no exista, usa `https://volkos-ludoteca.vercel.app` |
+| Dirección | `https://volkos-ludoteca.vercel.app`, desde el 18/12. La variable del build `VITE_SITE_URL` la cambia; sin ella, el build usa esa |
 | Tarjeta de Twitter | `summary_large_image`, con el mismo título, descripción e imagen |
 | Buscadores | `noindex, nofollow`: es una app personal |
 

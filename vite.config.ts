@@ -1,8 +1,8 @@
 import { defineConfig, loadEnv, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 
-// The public address is not known yet: it comes from the build (VITE_SITE_URL, in the environment or in .env),
-// so the share preview is never left out.
+// The public address goes into the share preview at build time. VITE_SITE_URL (in the environment or in .env)
+// replaces the default below.
 const siteUrl = (address: string): Plugin => ({
   name: 'site-url',
   transformIndexHtml: html => html.replaceAll('%SITE_URL%', address.replace(/\/+$/, '')),

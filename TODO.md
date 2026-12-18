@@ -101,6 +101,8 @@ Lo que falta, y de quién es:
 
 Sus dos notas, tal cual las escribió bajo «TO DO V1». Dónde entra cada una se conversa junto con el Sprint 2.
 
+- [x] La página de Notion, vaciada a pedido de Ángela (18/12), después de subir estas notas al repo. Quedaron sus dos títulos, «TO DO V1» y «TO DO v2», y la subpágina «Torneo II · Enero 2027», que no cambió desde que se copió a [docs/TORNEO_II.md](docs/TORNEO_II.md).
+
 - [ ] «sin fondo el icono». La captura que lo acompaña es la pestaña del navegador: el meeple rojo dentro de un cuadrado crema. En la pestaña puede ir sin fondo (el `.svg` y el `.ico`). El ícono de la app instalada en el teléfono y la imagen para compartir necesitan un fondo: sin él, iOS lo pinta de negro.
 - [ ] «me imagino una biblioteca 3d super smooth donde podes sacar y poner los juegos donde quieras y acopmodarlos y eso ver como hacerlo en mobile que haya dos formas de vislauzacion o  3 onda 3d, 2d (tipo ahora ponele) y lista.» Son dos cosas: una tercera vista en 3D, y acomodar cada juego donde ella quiera. Lo segundo guarda un lugar por juego, así que necesita que la app pueda guardar (Sprint 2).
 
