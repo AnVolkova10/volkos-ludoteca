@@ -4,13 +4,16 @@ Registro de lo ya hecho. El plan vivo está en [TODO.md](../TODO.md), en la raí
 
 ## Sprint 1 · La colección, solo lectura (18/12/2026, sin cerrar)
 
-Falta la autorización del script, que es de Ángela, y la publicación en Vercel. Lo demás está hecho.
+Falta la publicación en Vercel y la prueba en el teléfono, que son de Ángela. Lo demás está hecho.
 
 - [x] **Backend en Apps Script** (`apps-script/`): `getBootstrap`, la colección entera en un pedido. Solo lee. Acepta el id de la planilla o su link entero, y distingue «falta la propiedad» de «no se pudo abrir».
 - [x] **Un solo lector.** Los tests, el backend local y la verificación de la planilla corren el mismo código `.gs`, en Node, sobre una planilla en memoria. El lector duplicado del Sprint 0 se quitó.
 - [x] **La planilla, cargada** con `npm run sheets -- load --yes`: cuatro pestañas, valores escritos tal cual (sin que Sheets convierta fechas ni textos) y columnas de texto con formato de texto plano. Releída con el código del backend, es igual a la colección importada: 114 juegos, 320 relacionados, 31 campos y 330 opciones.
 - [x] **Publicación con clasp** (`npm run backend:release`): archivos subidos, versión 1 y web app. La dirección quedó en `.env`.
-- [x] **El web app contesta «Acceso denegado» (HTTP 403):** le falta la autorización de Ángela, que clasp no puede dar.
+- [x] **La autorización del script.** El web app contestaba «Acceso denegado» (HTTP 403) aunque la implementación estaba abierta a cualquier usuario: a la cuenta dueña le faltaba el permiso de hojas de cálculo, que clasp no puede dar. Ángela corrió `authorize` desde el editor y quedó.
+- [x] **El backend en vivo, verificado:** contesta la colección igual a la importada, 114 juegos y 194 KB, en unos 3 segundos (entre 2,6 y 3,7 s en cinco pedidos).
+- [x] **La app compilada contra el backend real,** en un teléfono Android simulado (Pixel 7, con toques): los 114 juegos aparecen a los 3,7 s la primera vez y a los 0,2 s desde la segunda, de la copia del dispositivo; un solo pedido al backend por apertura; ficha, juego siguiente y volver sin que la lista pierda su lugar; buscar; «somos 5, hasta 30 minutos, Light» (quedan 36: los 35 del Sprint 0 y Jardines de Bolsillo); el dado; lista y castellano; y con el backend cortado abre con la copia y lo avisa. Sin errores en la consola. No está probada en un teléfono de verdad.
+- [x] **El aviso de «no se pudo leer»** ya no manda a correr comandos cuando el que falla es el backend real.
 - [x] **`npm run dev:local` sigue en el backend local** aunque `.env` tenga la dirección real: comprobado, dibuja los 114 juegos y el backend local registra el pedido.
 - [x] 50 tests, lint y build.
 

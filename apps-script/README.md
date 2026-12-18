@@ -102,4 +102,5 @@ Tomadas el 18/12/2026:
 
 - La colección pesa unos 190 KB como respuesta del backend.
 - Con el backend local, la lectura completa tarda menos de 10 ms.
-- El tiempo del web app en vivo falta medirlo: se anota acá cuando `check` pase.
+- El web app en vivo contesta la colección entera en unos 3 segundos: cinco pedidos seguidos desde esta computadora dieron entre 2,6 y 3,7 s (194 KB).
+- En un teléfono simulado (Pixel 7), con la app compilada y el backend real: la primera vez, sin copia guardada, los juegos aparecen a los 3,7 s. Desde la segunda aparecen a los 0,2 s, de la copia del dispositivo, y el backend se consulta por detrás, un pedido por apertura.

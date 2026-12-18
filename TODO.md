@@ -87,10 +87,11 @@ Hecho el 18/12:
 - [x] Acceso directo a la planilla (`npm run sheets`): `check`, `backup` y `load`.
 - [x] La app lee del backend real con `npm run dev`, que usa la dirección de `.env`. `npm run dev:local` sigue usando el backend local.
 
+- [x] **Ángela:** autorizar el script (18/12). Hubo que correr `authorize` desde el editor: hasta entonces a su cuenta le faltaba el permiso de hojas de cálculo y el web app contestaba «Acceso denegado». Quedó explicado en [apps-script/README.md](apps-script/README.md), «Si el web app no contesta».
+- [x] **Claude:** el backend en vivo, verificado (18/12). `npm run backend:release -- check` da la colección igual a la importada, 114 juegos, en unos 3 segundos. La app compilada, recorrida contra el backend real en un teléfono simulado. Los tiempos están en [apps-script/README.md](apps-script/README.md), «Medidas».
+
 Lo que falta, y de quién es:
 
-- [ ] **Ángela:** autorizar el script, una sola vez, con la cuenta de Gmail dueña del proyecto. El 18/12 lo intentó y el web app sigue contestando «Acceso denegado»: la implementación está abierta a cualquier usuario, pero a esa cuenta Google todavía le pide el permiso de hojas de cálculo («Authorization needed»). Puede haber quedado sin tildar su casilla en la pantalla de permisos. Pasos en [apps-script/README.md](apps-script/README.md), «Si el web app no contesta».
-- [ ] **Claude,** apenas esté autorizado: `npm run backend:release -- check` tiene que dar la colección igual a la importada. Anotar el tiempo medido, y recorrer la app compilada contra el backend real.
 - [ ] **Ángela,** cuando quiera publicar: crear el proyecto de Vercel desde el repo, con `VITE_APPS_SCRIPT_URL` (la de `.env`) y `VITE_SITE_URL` (la dirección pública de verdad; hoy la vista previa usa una supuesta). Desde ese momento, cada push publica.
 - [ ] **Ángela,** ya publicada: probarla en su teléfono. Instalarla, abrirla con mala señal (la colección tiene que aparecer de la copia guardada mientras se actualiza) y recorrerla. Abrir sin nada de señal necesita el service worker, que sigue en «Cosas por cerrar».
 
