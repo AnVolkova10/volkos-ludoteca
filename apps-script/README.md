@@ -63,7 +63,9 @@ Es más simple que el de volkos-food: no prueba la versión en una implementaci�
 1. **Falta la autorización de la cuenta dueña.** El script corre como la cuenta que lo publicó, que es la que usa clasp. Tiene que ser esa cuenta, y no otra, la que corra `authorize` en el editor. Con varias cuentas de Google abiertas en el navegador el editor suele tomar otra: mirar la foto de arriba a la derecha, o usar una ventana de incógnito con esa sola cuenta. Otra forma, con esa cuenta: abrir la dirección `/exec` (la de `.env`) en el navegador; Google muestra «Authorization needed» y el botón «Review Permissions».
 2. **El acceso no quedó abierto.** En el editor: Implementar → Gestionar implementaciones → la implementación de la app → editar → «Quién tiene acceso: Cualquier usuario» → Implementar. La dirección no cambia.
 
-Cómo distinguirlas: a un visitante sin login Google le contesta el mismo «Acceso denegado» en los dos casos. Pedida con la cuenta dueña, la dirección contesta «Authorization needed» cuando falta la autorización. El 18/12 era eso: la implementación ya figuraba con acceso para cualquier usuario.
+En la pantalla de permisos de Google cada permiso tiene su casilla, y pueden venir sin tildar. Hay que tildar el de las hojas de cálculo (o «Seleccionar todo») antes de continuar: sin esa casilla la autorización termina, pero sin el permiso, y `authorize` falla.
+
+Cómo distinguirlas: a un visitante sin login Google le contesta el mismo «Acceso denegado» en los dos casos. Pedida con la cuenta dueña, la dirección contesta «Authorization needed» cuando falta la autorización. El 18/12 era eso: la implementación ya figuraba con acceso para cualquier usuario y a la cuenta dueña le faltaba el permiso de hojas de cálculo.
 
 ## Acceso
 
