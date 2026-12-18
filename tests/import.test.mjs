@@ -3,7 +3,8 @@ import { existsSync } from 'node:fs';
 import { test } from 'node:test';
 import { buildSeed, checkSeed } from '../scripts/import/build.mjs';
 import { EXPECTED, allCorrections, checkExport, defaultExportFolder, readCorrections, readExport, readUpdates, withNewGames } from '../scripts/import-notion.mjs';
-import { seedToTabs, tabsToCollection } from '../scripts/lib/tabs.mjs';
+import { seedToTabs } from '../scripts/lib/tabs.mjs';
+import { loadBackend } from './backend/harness.mjs';
 import { corrections, exported } from './fixtures/miniExport.mjs';
 
 // The import rules of docs/IMPORTACION.md, on a small made-up export.
@@ -120,9 +121,9 @@ test('the real export passes every control', { skip: !existsSync(defaultExportFo
   assert.equal(seed.games.at(-1).name, 'Jardines de Bolsillo', 'the game added in Notion after the export is the last one');
   assert.equal(seed.games.at(-1).id, 114);
   assert.deepEqual([39, 60, 102, 103, 111].map(id => seed.games.find(game => game.id === id).name), ['BLEFF', 'TORITO', 'Wingspan', 'FLIP 7', '5 TORRES'], 'the tournament games keep their numbers');
-  const { collection, issues } = tabsToCollection(seedToTabs(seed));
-  assert.deepEqual(collection, seed, 'and the whole collection goes to the sheet and comes back the same');
-  assert.deepEqual(issues, []);
+  const answer = loadBackend({ tabs: seedToTabs(seed) }).get('getBootstrap');
+  assert.deepEqual(answer.data, seed, 'and the backend reads the whole collection back from the sheet the same');
+  assert.deepEqual(answer.errors, []);
 });
 
 test('complexity goes by halves: any other value is caught', () => {

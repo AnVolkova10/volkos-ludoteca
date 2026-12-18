@@ -1,0 +1,210 @@
+// Direct access to the spreadsheet through a Google service account, without Apps Script.
+//
+//   npm run sheets -- check              reads the sheet with the backend's own code and compares it with the
+//                                        collection the importer left in .data/seed.json (read only)
+//   npm run sheets -- backup             every tab into .sheets-backups/ (read only)
+//   npm run sheets -- load               shows what loading the collection would write, and writes nothing
+//   npm run sheets -- load --yes         writes the four tabs. It refuses when one already has rows
+//   npm run sheets -- load --yes --replace   backs the sheet up and writes over what is there
+//
+// While Notion is still where the collection is edited, the sheet is a copy: `load --replace` rewrites it whole,
+// and whatever was typed into it by hand is lost (it stays in the backup).
+//
+// Config lives in .env.sheets (gitignored): SHEETS_SPREADSHEET_ID and SHEETS_KEY_FILE, the service account key,
+// kept outside the repo. Only that file is read.
+import { createSign } from 'node:crypto';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { isDeepStrictEqual, parseEnv } from 'node:util';
+import { loadBackend } from '../tests/backend/harness.mjs';
+import { FIELD_COLUMNS, GAME_COLUMNS, OPTION_COLUMNS, RELATED_COLUMNS, TAB_NAMES, collectionOf, seedToTabs } from './lib/tabs.mjs';
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const GOOGLE_API = 'https://sheets.googleapis.com/v4/spreadsheets';
+const READ_SCOPE = 'https://www.googleapis.com/auth/spreadsheets.readonly';
+const WRITE_SCOPE = 'https://www.googleapis.com/auth/spreadsheets';
+
+const fail = message => { console.error(message); process.exit(1); };
+
+// --- What does not need the network, so the tests can run it ---
+
+/** The columns of each tab that hold text. They get the plain-text format, so Sheets never turns «8+», «-» or a name
+ *  that is a number into something else when a cell is edited by hand. */
+export function textColumns(tabs, fields) {
+  const fixed = {
+    Fields: FIELD_COLUMNS.filter(column => !['order', 'min', 'max', 'step', 'active'].includes(column)),
+    Options: OPTION_COLUMNS.filter(column => !['order', 'none', 'active'].includes(column)),
+    Games: GAME_COLUMNS.filter(column => !['id', 'active', 'relatedChecked'].includes(column)),
+    Related: RELATED_COLUMNS.filter(column => !['id', 'gameId', 'year', 'order'].includes(column)),
+  };
+  const textFields = fields.filter(field => field.type !== 'number' && field.type !== 'check').map(field => field.id);
+  const names = { ...fixed, Games: [...fixed.Games, ...textFields] };
+  return Object.fromEntries(TAB_NAMES.map(tab => [tab, names[tab].map(column => tabs[tab][0].indexOf(column)).filter(index => index !== -1)]));
+}
+
+/** Where two collections differ, in words, a few at most. Empty when they are the same. */
+export function differences(expected, found, limit = 12) {
+  const out = [];
+  const say = text => { if (out.length < limit) out.push(text); };
+  for (const part of ['fields', 'options', 'related']) {
+    if (expected[part].length !== found[part].length) say(`${part}: ${found[part].length} rows, expected ${expected[part].length}.`);
+    else expected[part].forEach((row, index) => { if (!isDeepStrictEqual(row, found[part][index])) say(`${part}, row ${index + 1} (${row.id ?? row.label ?? row.name}) differs.`); });
+  }
+  const byId = new Map(found.games.map(game => [game.id, game]));
+  if (expected.games.length !== found.games.length) say(`games: ${found.games.length}, expected ${expected.games.length}.`);
+  for (const game of expected.games) {
+    const other = byId.get(game.id);
+    if (!other) { say(`Game ${game.id} (${game.name}) is missing.`); continue; }
+    for (const key of ['name', 'emoji', 'addedAt', 'updatedAt', 'active', 'relatedChecked']) {
+      if (game[key] !== other[key]) say(`Game ${game.id} (${game.name}), ${key}: ${JSON.stringify(other[key])}, expected ${JSON.stringify(game[key])}.`);
+    }
+    for (const field of Object.keys(game.values)) {
+      if (!isDeepStrictEqual(game.values[field], other.values[field])) say(`Game ${game.id} (${game.name}), ${field}: ${JSON.stringify(other.values[field])}, expected ${JSON.stringify(game.values[field])}.`);
+    }
+  }
+  return out;
+}
+
+/** The sheet's tabs, read by the backend's own code. */
+export function readWithBackend(tabs) {
+  return loadBackend({ tabs }).get('getBootstrap');
+}
+
+// --- Google ---
+
+function config() {
+  const file = join(ROOT, '.env.sheets');
+  if (!existsSync(file)) fail('Missing .env.sheets (SHEETS_SPREADSHEET_ID and SHEETS_KEY_FILE).');
+  const env = parseEnv(readFileSync(file, 'utf8'));
+  if (!env.SHEETS_SPREADSHEET_ID || !env.SHEETS_KEY_FILE) fail('.env.sheets needs SHEETS_SPREADSHEET_ID and SHEETS_KEY_FILE.');
+  return { id: env.SHEETS_SPREADSHEET_ID, key: JSON.parse(readFileSync(env.SHEETS_KEY_FILE, 'utf8')) };
+}
+
+async function accessToken(key, scope) {
+  const part = value => Buffer.from(JSON.stringify(value)).toString('base64url');
+  const now = Math.floor(Date.now() / 1000);
+  const unsigned = `${part({ alg: 'RS256', typ: 'JWT' })}.${part({ iss: key.client_email, scope, aud: 'https://oauth2.googleapis.com/token', iat: now, exp: now + 600 })}`;
+  const assertion = `${unsigned}.${createSign('RSA-SHA256').update(unsigned).sign(key.private_key, 'base64url')}`;
+  const response = await fetch('https://oauth2.googleapis.com/token', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer', assertion }) });
+  const body = await response.json();
+  if (!body.access_token) fail(`Google refused the service account: ${body.error ?? response.status}.`);
+  return body.access_token;
+}
+
+function client(id, token) {
+  const call = async (path, options = {}) => {
+    const response = await fetch(`${GOOGLE_API}/${id}${path}`, { ...options, headers: { Authorization: `Bearer ${token}`, ...(options.body ? { 'Content-Type': 'application/json' } : {}) } });
+    const body = await response.json();
+    if (!response.ok) fail(`Google answered ${response.status} ${body.error?.status ?? ''}: ${body.error?.message ?? ''}`);
+    return body;
+  };
+  return {
+    sheets: async () => (await call('?fields=properties.title,sheets.properties(sheetId,title,gridProperties)')).sheets.map(sheet => sheet.properties),
+    values: async titles => {
+      if (titles.length === 0) return {};
+      const ranges = titles.map(title => `ranges=${encodeURIComponent(`'${title.replaceAll("'", "''")}'`)}`).join('&');
+      const body = await call(`/values:batchGet?${ranges}&valueRenderOption=UNFORMATTED_VALUE&dateTimeRenderOption=FORMATTED_STRING`);
+      return Object.fromEntries(titles.map((title, index) => [title, body.valueRanges[index].values ?? []]));
+    },
+    batchUpdate: requests => call(':batchUpdate', { method: 'POST', body: JSON.stringify({ requests }) }),
+    clear: titles => call('/values:batchClear', { method: 'POST', body: JSON.stringify({ ranges: titles.map(title => `'${title}'`) }) }),
+    // RAW: every value is stored as it is given. With USER_ENTERED Sheets would turn «2024-12-19» into a date cell.
+    write: tabs => call('/values:batchUpdate', { method: 'POST', body: JSON.stringify({ valueInputOption: 'RAW', data: Object.entries(tabs).map(([title, values]) => ({ range: `'${title}'!A1`, values })) }) }),
+  };
+}
+
+const readSeed = () => {
+  const file = join(ROOT, '.data', 'seed.json');
+  if (!existsSync(file)) fail('There is no collection yet: run `npm run import` first.');
+  return collectionOf(JSON.parse(readFileSync(file, 'utf8')));
+};
+
+async function readSheet(api) {
+  const sheets = await api.sheets();
+  const tabs = await api.values(sheets.map(sheet => sheet.title));
+  return { sheets, tabs };
+}
+
+function backupFile(tabs) {
+  const dir = join(ROOT, '.sheets-backups');
+  mkdirSync(dir, { recursive: true });
+  const file = join(dir, `${new Date().toISOString().replaceAll(':', '-').slice(0, 19)}-all.json`);
+  writeFileSync(file, JSON.stringify({ tabs }));
+  return file;
+}
+
+function report(seed, tabs) {
+  const answer = readWithBackend(tabs);
+  if (!answer.ok) {
+    console.log('The backend cannot read the sheet:');
+    for (const issue of answer.errors) console.log(`  - ${issue.code}: ${issue.message}`);
+    return false;
+  }
+  for (const issue of answer.errors) console.log(`  warning, ${issue.code}: ${issue.message}`);
+  const found = differences(seed, answer.data);
+  if (found.length === 0) {
+    console.log(`The sheet holds the collection: ${answer.data.games.length} games, ${answer.data.related.length} related products, ${answer.data.fields.length} fields and ${answer.data.options.length} options, the same as .data/seed.json.`);
+    return true;
+  }
+  console.log('The sheet differs from .data/seed.json:');
+  for (const line of found) console.log(`  - ${line}`);
+  return false;
+}
+
+async function main() {
+  const [command, ...flags] = process.argv.slice(2);
+  if (!['check', 'backup', 'load'].includes(command)) fail('Usage: npm run sheets -- check | backup | load [--yes] [--replace]');
+  const { id, key } = config();
+  const writing = command === 'load' && flags.includes('--yes');
+  const api = client(id, await accessToken(key, writing ? WRITE_SCOPE : READ_SCOPE));
+  const { sheets, tabs } = await readSheet(api);
+
+  if (command === 'backup') {
+    console.log(`Backup: ${backupFile(tabs)} (${Object.entries(tabs).map(([title, rows]) => `${title} ${rows.length}`).join(', ')})`);
+    return;
+  }
+  const seed = readSeed();
+  if (command === 'check') {
+    process.exitCode = report(seed, tabs) ? 0 : 1;
+    return;
+  }
+
+  // load
+  const target = seedToTabs(seed);
+  const rowsNow = Object.fromEntries(TAB_NAMES.map(title => [title, Math.max(0, (tabs[title] ?? []).length - 1)]));
+  const existing = new Set(sheets.map(sheet => sheet.title));
+  console.log('Loading would write:');
+  for (const title of TAB_NAMES) {
+    console.log(`  ${title}: ${target[title].length - 1} rows, ${target[title][0].length} columns (${existing.has(title) ? `the tab has ${rowsNow[title]} rows now` : 'the tab does not exist yet'})`);
+  }
+  if (!writing) { console.log('Nothing was written. Add --yes to load.'); return; }
+
+  const occupied = TAB_NAMES.filter(title => rowsNow[title] > 0);
+  if (occupied.length > 0 && !flags.includes('--replace')) fail(`These tabs already have rows: ${occupied.join(', ')}. Add --replace to write over them (a backup is made first).`);
+  if (occupied.length > 0) console.log(`Backup first: ${backupFile(tabs)}`);
+
+  // Tabs big enough for what goes in them: a new tab has 26 columns, and Games needs more.
+  const sizes = Object.fromEntries(TAB_NAMES.map(title => [title, { rowCount: target[title].length + 200, columnCount: target[title][0].length + 5 }]));
+  const create = TAB_NAMES.filter(title => !existing.has(title)).map(title => ({ addSheet: { properties: { title, gridProperties: { ...sizes[title], frozenRowCount: 1 } } } }));
+  const grow = sheets.filter(sheet => TAB_NAMES.includes(sheet.title)).map(sheet => ({
+    updateSheetProperties: {
+      properties: { sheetId: sheet.sheetId, gridProperties: { rowCount: Math.max(sheet.gridProperties.rowCount, sizes[sheet.title].rowCount), columnCount: Math.max(sheet.gridProperties.columnCount, sizes[sheet.title].columnCount), frozenRowCount: 1 } },
+      fields: 'gridProperties(rowCount,columnCount,frozenRowCount)',
+    },
+  }));
+  if (create.length + grow.length > 0) await api.batchUpdate([...create, ...grow]);
+
+  const sheetIds = Object.fromEntries((await api.sheets()).map(sheet => [sheet.title, sheet.sheetId]));
+  const text = textColumns(target, seed.fields);
+  await api.batchUpdate(TAB_NAMES.flatMap(title => text[title].map(index => ({
+    repeatCell: { range: { sheetId: sheetIds[title], startColumnIndex: index, endColumnIndex: index + 1 }, cell: { userEnteredFormat: { numberFormat: { type: 'TEXT' } } }, fields: 'userEnteredFormat.numberFormat' },
+  }))));
+  if (occupied.length > 0) await api.clear(TAB_NAMES);
+  await api.write(target);
+
+  console.log('Written. Reading it back:');
+  process.exitCode = report(seed, (await readSheet(api)).tabs) ? 0 : 1;
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) await main();

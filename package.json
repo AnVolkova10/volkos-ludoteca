@@ -12,6 +12,8 @@
     "preview": "vite preview",
     "import": "node scripts/import-notion.mjs",
     "backend:local": "node scripts/local-backend.mjs",
+    "backend:release": "node scripts/release-backend.mjs",
+    "sheets": "node scripts/sheets.mjs",
     "brand": "node scripts/brand.mjs"
   },
   "dependencies": {
