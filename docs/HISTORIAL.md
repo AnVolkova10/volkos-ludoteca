@@ -2,6 +2,21 @@
 
 Registro de lo ya hecho. El plan vivo está en [TODO.md](../TODO.md), en la raíz.
 
+## Sprint 2 · Editar, y dejar Notion (18/12/2026, sin cerrar)
+
+Falta la clave de Ángela, y con ella las verificaciones que guardan de verdad y su prueba en el teléfono. Lo demás está hecho y publicado.
+
+- [x] **El ícono de la pestaña, sin fondo,** como pidió Ángela. El de la app instalada y la imagen para compartir conservan el papel.
+- [x] **El backend guarda** (`apps-script/Write.gs`): `updateGame`, `updateRelated` y `checkKey`. La clave va en el cuerpo del pedido y vive en la propiedad `WRITE_KEY`; sin esa propiedad no se guarda nada. Valida cada valor contra su campo y sus opciones, escribe solo las celdas que cambiaron, en texto plano cuando es texto, y es todo o nada. Un guardado a la vez.
+- [x] **La planilla del test se puede escribir:** el arnés de Node (`tests/backend/harness.mjs`) ganó celdas escribibles, la traba y la clave, así que los guardados se prueban con el mismo código que corre en Google.
+- [x] **La app edita:** el lápiz de una ficha pide la clave una vez por dispositivo. Con ella, el puntaje, la rejugabilidad, las cuatro casillas y el estado de cada relacionado cambian con un toque, y un formulario edita todos los campos, cada uno según su tipo. Archivar y recuperar un juego.
+- [x] **Guardados por detrás** (`src/domain/edits.ts`, `src/store/useCollection.ts`): el cambio se ve al instante y sale de a uno, en orden. Uno rechazado frena a los que vienen atrás hasta reintentar o descartar. Una lectura nueva no pisa lo que no se mandó. Si el backend rechaza la clave, el dispositivo vuelve a solo lectura.
+- [x] **Notion quedó como archivo.** Último cotejo de los 114 juegos: no cambió nada más que lo ya traído. La planilla es la colección; el cargador se niega a pisarla y las verificaciones comparan contra ella, no contra la importación.
+- [x] **Un juego nuevo:** `npm run sheets -- add-game`, que solo agrega filas, valida con las reglas del backend y relee lo que escribió. Las pautas, en `AGENTS.md`, con el manual de Boardgames de Ángela copiado entero a `docs/`.
+- [x] **Publicación con implementación temporal** (`npm run backend:release`): `test-deploy`, `checks`, `promote`, `undeploy-test`. La versión 2 está en vivo. En la temporal y en vivo: lee igual que la planilla y rechaza todo guardado sin clave. Las verificaciones que guardan sobre una fila descartable están escritas y no se corrieron: falta la clave.
+- [x] **Revisado en un teléfono Android simulado** (Pixel 7, con toques), contra el backend local demorado como el real: clave equivocada y correcta, el formulario (un número, un texto, una lista con buscador, letras en un número), edición rápida, un guardado que falla, reintentar, descartar, archivar y recuperar, y una clave que deja de servir. Contra el backend real: un pedido de guardado desde el navegador llega y su respuesta se lee. Sin errores en la consola.
+- [x] 80 tests, lint y build.
+
 ## Sprint 1 · La colección, solo lectura (cerrado el 18/12/2026)
 
 Publicada en <https://volkos-ludoteca.vercel.app> y probada por Ángela en su teléfono.

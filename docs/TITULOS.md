@@ -16,6 +16,10 @@ Estado: **propuesta de Claude (14/12/2026), sin aprobar.** No había textos apro
 | Ficha de un juego | `#/game/<id>` | `<nombre del juego>` · Volko's Ludoteca, por ejemplo «Wingspan · Volko's Ludoteca» | La de la colección |
 | Panel de filtros, en castellano | `#/?panel=filters` | ¿Qué jugamos? · Volko's Ludoteca | La de la colección |
 | Panel de filtros, en inglés | `#/?panel=filters` | What are we playing? · Volko's Ludoteca | La de la colección |
+| Editar un juego, en castellano | `#/game/<id>?panel=edit` | Editar: `<nombre del juego>` · Volko's Ludoteca | La de la colección |
+| Editar un juego, en inglés | `#/game/<id>?panel=edit` | Edit: `<nombre del juego>` · Volko's Ludoteca | La de la colección |
+| La clave, en castellano | `?panel=key` | Editar la colección · Volko's Ludoteca | La de la colección |
+| La clave, en inglés | `?panel=key` | Edit the collection · Volko's Ludoteca | La de la colección |
 
 La app es una sola página: el título cambia mientras se navega, pero la descripción y la vista previa al compartir son las mismas para cualquier dirección, porque quien las lee (WhatsApp, por ejemplo) no ejecuta la app.
 

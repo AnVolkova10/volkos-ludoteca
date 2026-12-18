@@ -1,6 +1,6 @@
 # Modelo de datos
 
-Estado: propuesta del 11/12/2026, ajustada con las respuestas de Ángela del 14/12. Todavía no existe la planilla, pero el importador y el backend de prueba ya usan esta forma (`scripts/lib/tabs.mjs`). Lo que está marcado **Propuesta** espera su visto bueno.
+Estado: en uso desde el 18/12/2026. La planilla existe, tiene las pestañas `Fields`, `Options`, `Games` y `Related`, y la app la lee y la edita; `Plays` y `Notes` todavía no. Cómo guarda el backend está en [apps-script/README.md](../apps-script/README.md). Lo que está marcado **Propuesta** espera su visto bueno.
 
 La base es una planilla de Google leída y escrita por un Apps Script, como en volkos-food y armaduki.
 

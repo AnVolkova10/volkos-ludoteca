@@ -2,6 +2,10 @@
 
 La primera base de la app es la exportación de «My Boardgames» de Notion, hecha el 11/12/2026: 113 juegos, 30 columnas y 320 productos relacionados.
 
+**Esto ya es historia.** Desde el 18/12/2026 la colección vive en la planilla y se edita desde la app; Notion quedó como archivo y el importador no se vuelve a correr sobre la planilla. Un juego nuevo entra con `npm run sheets -- add-game` ([AGENTS.md](../AGENTS.md)).
+
+El último cotejo con Notion, antes de dejarlo (18/12): se compararon los 114 juegos, columna por columna. Los números y las casillas, por su valor. Los textos, las listas y los links, por una huella de cada uno (su largo y dos de sus letras), no letra por letra. No cambió nada más que lo ya traído: los puntajes de RISKIT, TACTA, 5 TORRES y OPTIMUS, la mejor cantidad de jugadores de los dos últimos, y Jardines de Bolsillo. No se comparó el texto de las expansiones y relacionados, donde el estado era el color de cada línea: la consulta a Notion no devuelve los colores.
+
 ## La fuente
 
 Está en `C:\Users\curzi\Volkova\Coding\Personal\Notion\export-boardgames\`, fuera de este repo. **Es de solo lectura:** no se modifica nada dentro de `Notion\`. Su `LEEME.md` explica cada archivo.

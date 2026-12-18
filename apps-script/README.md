@@ -1,27 +1,54 @@
 # Apps Script
 
-El backend de Volko's Ludoteca: un web app de Google Apps Script que lee la planilla. Los `.gs` de esta carpeta y `appsscript.json` se suben y se publican con [clasp](https://github.com/google/clasp); no se copia nada a mano en el editor.
+El backend de Volko's Ludoteca: un web app de Google Apps Script que lee la planilla y guarda en ella. Los `.gs` de esta carpeta y `appsscript.json` se suben y se publican con [clasp](https://github.com/google/clasp); no se copia nada a mano en el editor.
 
-Hoy solo lee. Guardar llega en el Sprint 2, con la clave de administración.
+Leer no pide nada. Guardar pide la clave.
 
 ## Archivos
 
 Un archivo por responsabilidad. Apps Script los carga en un solo ámbito global.
 
 - `Config.gs`: nombres de pestañas, columnas y separador de listas. Solo literales.
-- `Router.gs`: `doGet` y `doPost`, qué acción corre, y `authorize`, la función que se corre una vez desde el editor.
+- `Router.gs`: `doGet` y `doPost`, qué acción corre, la clave, la traba, y `authorize`, la función que se corre una vez desde el editor.
 - `Responses.gs`: la respuesta de siempre, `{ ok, data, errors, meta }`.
 - `Sheet.gs`: abrir la planilla y leer una pestaña por sus encabezados.
 - `Values.gs`: cómo se lee una celda: vacío, número, casilla, texto o lista.
 - `Model.gs`: `getBootstrap`, la colección entera en un pedido.
+- `Write.gs`: guardar. Qué valor entra en cada tipo de campo, y la escritura de las celdas.
 
 ## Acciones
 
 | Acción | Método | Qué hace |
 |---|---|---|
 | `getBootstrap` | GET | Devuelve `{ fields, options, games, related }`. Es lo único que lee la app. |
+| `checkKey` | POST | Dice si la clave es la correcta. La app lo usa cuando se escribe la clave en un dispositivo. |
+| `updateGame` | POST | Cambia datos de un juego: `{ id, changes }`. En `changes` va el id de cada campo, o `name`, `emoji`, `active`, `relatedChecked`. Devuelve `{ game, changed }`. |
+| `updateRelated` | POST | Cambia datos de un relacionado: `{ id, changes }`, con `category`, `name`, `year`, `status`, `note`, `link` u `order`. Devuelve `{ related, changed }`. |
 
-Cualquier otra acción, y todo POST, responde `unsupported_action`. No hay ninguna acción que escriba: las pestañas y las columnas las crea `npm run sheets -- load`, con la cuenta de servicio.
+Un POST lleva en el cuerpo, como texto, `{ action, payload, key }`. Cualquier otra acción responde `unsupported_action`. Un guardado nunca se acepta como GET: la clave viajaría en la dirección.
+
+Cómo guarda:
+
+- **Todo o nada.** Si un valor no entra, no se escribe ninguna celda y la respuesta dice cada problema.
+- **Solo lo que cambió.** Se escriben las celdas cuyo valor es distinto; si no cambia ninguna, tampoco `updatedAt`.
+- **`null` vacía la celda:** «sin cargar», nunca 0. Una lista va en una celda, separada por ` | `.
+- **El texto se escribe en una celda de texto plano,** para que Sheets no convierta `8+` o `12/3`.
+- **Las opciones tienen que existir.** Una opción nueva no se crea desde la app.
+- **No se pueden cambiar** el `id`, `addedAt` ni `updatedAt` de un juego, ni el `id` o el juego de un relacionado.
+- **Un guardado a la vez:** el segundo espera hasta 20 segundos y, si no, responde `busy`.
+- No hay ninguna acción que cree pestañas, columnas, juegos u opciones: eso lo hace `npm run sheets`, con la cuenta de servicio.
+
+Errores que puede dar un guardado:
+
+| Código | Qué pasó |
+|---|---|
+| `writes_closed` | El script no tiene la propiedad `WRITE_KEY`. Sin clave no se guarda nada: nunca quiere decir «abierto». |
+| `unauthorized` | La clave no es la correcta. |
+| `invalid_json`, `missing_action`, `invalid_payload` | El pedido está mal armado. |
+| `game_not_found`, `related_not_found` | No existe ese id. |
+| `unknown_field` | Ese campo no existe, o no se puede cambiar. |
+| `invalid_value` | El valor no entra en el campo: fuera del mínimo o del máximo, una opción que no existe, un link que no empieza con http. |
+| `busy` | Hay otro guardado en curso. |
 
 Errores que puede dar la lectura:
 
@@ -36,6 +63,7 @@ Errores que puede dar la lectura:
 
 - **Login:** `npx @google/clasp login`, con la cuenta dueña del proyecto. Las credenciales quedan en `~/.clasprc.json`, fuera del repo.
 - **Proyecto:** `apps-script/.clasp.json`, ignorado por git, guarda el id del script: `{ "scriptId": "<id>", "rootDir": ".", "scriptExtensions": [".gs"] }`.
+- **Clave:** en las mismas propiedades del script, con el nombre `WRITE_KEY`. La elige Ángela. Es la que se escribe en la app para editar. La misma va en `.env.release`, ignorado por git, como `BACKEND_WRITE_KEY`, para que las verificaciones de la publicación puedan guardar. No va en el código, ni en una variable `VITE_`, ni en el chat.
 - **Planilla:** su id no está en el código. Vive en Apps Script → Configuración del proyecto → Propiedades del script, con el nombre `SPREADSHEET_ID`. Sirve el id solo o el link entero de la planilla.
 - **Autorización:** el script corre como quien lo publica y abre la planilla con esa cuenta, así que Google pide permiso una vez. En el editor de Apps Script: elegir la función `authorize`, tocar «Ejecutar» y aceptar. El registro de ejecución dice el nombre de la planilla si todo está bien.
 - **Windows:** clasp se corre desde una ruta con la unidad en mayúscula (`C:/…`); `npm run backend:release` ya lo hace. `.gitattributes` deja esta carpeta en LF: con fin de línea de Windows, clasp saltea la subida sin avisar.
@@ -45,16 +73,23 @@ Errores que puede dar la lectura:
 Con `npm run backend:release`, desde la raíz del repo. No imprime ids ni direcciones.
 
 1. `npm test`: los tests corren este mismo código en Node, contra una planilla en memoria (`tests/backend/harness.mjs`). Prueban la lógica del script, no el runtime de Google.
-2. `npm run backend:release -- push`: reemplaza los archivos del proyecto remoto. La app todavía no cambia.
-3. `npm run backend:release -- version "qué cambia"`: crea una versión inmutable y dice su número.
-4. `npm run backend:release -- promote <n> "qué cambia"`: el web app pasa a esa versión. Su dirección `/exec` no cambia, así que ni `.env` ni Vercel se tocan.
-5. `npm run backend:release -- check`: le pide la colección al web app en vivo, la compara con `.data/seed.json` y dice cuánto tardó.
+2. `npm run sheets -- backup`: una copia de la planilla.
+3. `npm run backend:release -- push`: reemplaza los archivos del proyecto remoto. La app todavía no cambia.
+4. `npm run backend:release -- version "qué cambia"`: crea una versión inmutable y dice su número.
+5. `npm run backend:release -- test-deploy <n>`: pone esa versión en una implementación temporal, con otra dirección, y le corre las verificaciones (`checks test`).
+6. `npm run backend:release -- promote <n> "qué cambia"`: el web app en vivo pasa a esa versión. Su dirección `/exec` no cambia, así que ni `.env` ni Vercel se tocan.
+7. `npm run backend:release -- check`: le pide la colección al web app en vivo, la compara con la planilla leída directamente y dice cuánto tardó.
+8. `npm run backend:release -- undeploy-test`: saca la implementación temporal.
 
 Volver atrás: `promote <versión anterior> "volver a …"`.
 
-`deploy <n> "…"` se usó una sola vez, el 18/12/2026, para crear el web app: escribe su dirección en `.env` y se niega a correr si ya hay una. Nunca `clasp deploy` a mano: crea otra dirección.
+Qué verifica `checks [test|live]`:
 
-Es más simple que el de volkos-food: no prueba la versión en una implementación temporal antes de pasarla. Mientras el backend solo lea, una versión mala no puede dañar la planilla y volver atrás es un comando. Cuando empiece a guardar (Sprint 2), ese paso hay que sumarlo.
+- Leer no pide clave. Un guardado mandado como GET, sin clave o con otra clave se rechaza, y también una acción que no existe.
+- Con `BACKEND_WRITE_KEY` en `.env.release`, además guarda de verdad. Agrega a la planilla una fila descartable (el juego 999999, archivado), y sobre esa fila y ninguna otra: guarda textos que Sheets suele convertir (`12/3`, `0042`, `8+`), números, una casilla y una lista; lee las celdas sin pasar por el backend para ver que quedaron con su tipo; vacía valores con `null`; manda guardados que tienen que rechazarse y comprueba que no escribieron nada. Al final borra la fila y compara la planilla con la de antes.
+- Sin esa clave lo dice, y no prueba el guardado.
+
+`deploy <n> "…"` se usó una sola vez, el 18/12/2026, para crear el web app: escribe su dirección en `.env` y se niega a correr si ya hay una. Nunca `clasp deploy` a mano: crea otra dirección.
 
 ## Si el web app no contesta
 
@@ -69,7 +104,9 @@ Cómo distinguirlas: a un visitante sin login Google le contesta el mismo «Acce
 
 ## Acceso
 
-`appsscript.json` fija que el script corre como quien lo publica (`USER_DEPLOYING`) y acepta pedidos sin login (`ANYONE_ANONYMOUS`). La dirección `/exec` viaja dentro del sitio publicado, así que **cualquiera que tenga el link del sitio puede leer la colección entera**, puntajes incluidos. Es el default que eligió Ángela («ver sin clave, editar con clave»), todavía sin confirmar: ver «Cosas por cerrar» en el [TODO](../TODO.md). Nadie puede escribir, porque no hay ninguna acción que escriba.
+`appsscript.json` fija que el script corre como quien lo publica (`USER_DEPLOYING`) y acepta pedidos sin login (`ANYONE_ANONYMOUS`). La dirección `/exec` viaja dentro del sitio publicado, así que **cualquiera que tenga el link del sitio puede leer la colección entera**, puntajes incluidos. Así lo decidió Ángela el 18/12: ver sin clave, editar con clave.
+
+Para guardar hace falta la clave (`WRITE_KEY`). En la app se escribe una vez por dispositivo, desde el lápiz de una ficha, y queda guardada en ese dispositivo; viaja en el cuerpo de cada guardado. Si el backend la rechaza en medio de un guardado, la app la saca del dispositivo y vuelve a solo lectura. Cambiar la propiedad `WRITE_KEY` deja sin editar a todos los dispositivos hasta que se escriba la nueva.
 
 ## La planilla
 
@@ -86,15 +123,16 @@ Related   id, gameId, category, name, year, status, note, link, order
 - Varias opciones en una celda van separadas por ` | `.
 - Las columnas de texto tienen formato de texto plano, para que Sheets no convierta `8+`, `-` o un nombre que sea un número.
 
-Mientras Notion siga siendo donde se edita la colección, la planilla es una copia: `npm run sheets -- load --yes --replace` la reescribe entera, y lo que se haya escrito a mano en ella se pierde (queda en el backup de `.sheets-backups/`).
+Desde el 18/12/2026 la planilla es la colección misma: la app la edita y Notion ya no se usa. Cargar la exportación de Notion encima borraría lo editado, así que `load` se niega si la planilla tiene filas.
 
 ## Acceso directo a la planilla
 
 `npm run sheets` la lee y la escribe sin pasar por Apps Script, con una cuenta de servicio de Google que tiene acceso a esa planilla. La configuración va en `.env.sheets`, ignorado por git: `SHEETS_SPREADSHEET_ID` y `SHEETS_KEY_FILE`, la ruta a la llave, guardada fuera del repo.
 
-- `check`: lee la planilla con el código del backend y la compara con `.data/seed.json`. Solo lee.
-- `backup`: copia todas las pestañas a `.sheets-backups/`, ignorada por git. Solo lee.
-- `load`: muestra qué escribiría. Con `--yes` escribe las cuatro pestañas y las vuelve a leer para comparar. Si alguna ya tiene filas se niega, salvo con `--replace`, que primero hace un backup.
+- `check`: lee la planilla con el código del backend y dice qué tiene y qué no pudo leer. Solo lee. Con `--seed` además la compara con `.data/seed.json`, la colección importada de Notion.
+- `backup`: copia todas las pestañas a `.sheets-backups/`, ignorada por git. Solo lee. El backend local (`npm run dev:local`) arranca con la última copia.
+- `add-game <archivo.json>`: muestra cómo quedaría el juego que describe el archivo. Con `--yes` hace una copia, agrega el juego, sus relacionados y las opciones nuevas que traiga, y lo relee. Solo agrega filas. Las reglas están en [AGENTS.md](../AGENTS.md).
+- `load`: de cuando la planilla era una copia de Notion. Escribe las cuatro pestañas desde la colección importada. Con filas en la planilla se niega, salvo con `--replace --discard-edits`, que hace una copia y pisa todo.
 
 ## Medidas
 
@@ -103,4 +141,5 @@ Tomadas el 18/12/2026:
 - La colección pesa unos 190 KB como respuesta del backend.
 - Con el backend local, la lectura completa tarda menos de 10 ms.
 - El web app en vivo contesta la colección entera en unos 3 segundos: cinco pedidos seguidos desde esta computadora dieron entre 2,6 y 3,7 s (194 KB).
+- Un pedido de guardado desde un navegador de verdad a la web app en vivo vuelve en unos 2 segundos (probado con una clave que tenía que rechazarse).
 - En un teléfono simulado (Pixel 7), con la app compilada y el backend real: la primera vez, sin copia guardada, los juegos aparecen a los 3,7 s. Desde la segunda aparecen a los 0,2 s, de la copia del dispositivo, y el backend se consulta por detrás, un pedido por apertura.

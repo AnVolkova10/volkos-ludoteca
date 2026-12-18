@@ -116,22 +116,27 @@ Sus dos notas, tal cual las escribió bajo «TO DO V1». Ya tienen lugar: el íc
 Hecho quiere decir: Ángela edita su colección desde la app y deja de usar Notion. Directo en `main`.
 
 - [x] El ícono de la pestaña, sin fondo (18/12). El de la app instalada y la imagen para compartir conservan el fondo.
-- [ ] Backend que guarda: cambiar datos de un juego (`updateGame`) y de un relacionado (`updateRelated`), y probar la clave (`checkKey`). La clave va solo en el cuerpo del pedido; sin clave configurada no se guarda nada. Una traba para que dos guardados no se pisen. Con sus tests.
-- [ ] **Ángela:** elegir la clave. Cargarla como propiedad `WRITE_KEY` del script y, la misma, en `.env.release` (que git ignora), para que Claude pueda probar la publicación. No va en el chat ni en el repo.
-- [ ] Último cotejo con Notion (textos, listas y links, que no se habían comparado) y última carga de la planilla. Después el cargador se niega a pisarla.
-- [ ] Las verificaciones dejan de comparar contra la importación: desde el primer cambio, la planilla es la verdad. El backend local pasa a usar la última copia de la planilla.
-- [ ] Publicar el backend probándolo antes en una implementación temporal: sin clave y con clave equivocada se niega; cambia un dato y lo devuelve igual; un guardado desde un navegador de verdad.
-- [ ] La app: entrar con la clave, una vez por dispositivo. Sin clave, nada cambia: solo lectura.
-- [ ] Edición rápida en la ficha: puntaje, rejugabilidad y las casillas, con un toque.
-- [ ] Formulario completo: todos los campos, cada uno según su tipo.
-- [ ] Cambiar el estado de un relacionado con un toque.
-- [ ] Guardados por detrás: el cambio se ve al instante; si falla, aviso con «reintentar»; aviso al cerrar con cambios sin mandar. Una lectura nueva no pisa lo que todavía no se mandó.
-- [ ] Archivar y recuperar un juego.
-- [ ] Cargar un juego nuevo: un comando que lo agrega a la planilla (con vista previa y copia antes) y las pautas para el agente que lo haga, en `AGENTS.md`, sacadas del manual de Boardgames de Ángela.
-- [ ] Probado de punta a punta en un teléfono simulado contra el backend real, y por Ángela en el suyo.
+- [x] Backend que guarda (18/12): cambiar datos de un juego (`updateGame`) y de un relacionado (`updateRelated`), y probar la clave (`checkKey`). La clave va solo en el cuerpo del pedido; sin clave configurada no se guarda nada. Una traba para que dos guardados no se pisen. Todo o nada: un valor que no entra y no se escribe ninguna celda. Con sus tests.
+- [x] Último cotejo con Notion (18/12): los 114 juegos, columna por columna. No cambió nada más que lo ya traído, así que no hizo falta volver a cargar. El cargador ahora se niega a pisar la planilla. Qué se comparó y qué no, en [docs/IMPORTACION.md](docs/IMPORTACION.md).
+- [x] Las verificaciones dejaron de comparar contra la importación (18/12): `sheets check` dice qué lee el backend, y `backend:release check` compara la web app con la planilla. El backend local usa la última copia de la planilla.
+- [x] La versión 2 del backend, publicada (18/12): probada antes en una implementación temporal, donde lee igual que la planilla y rechaza un guardado sin clave, con otra clave o como GET. Un pedido de guardado desde un navegador de verdad llega y vuelve.
+- [x] La app: entrar con la clave, una vez por dispositivo, desde el lápiz de una ficha (18/12). Sin clave, nada cambia: solo lectura. Una clave rechazada no se guarda.
+- [x] Edición rápida en la ficha (18/12): puntaje y rejugabilidad con un toque en su valor, y las cuatro casillas (Light, Intenso, se juega online, lo jugué completo).
+- [x] Formulario completo (18/12): todos los campos, cada uno según su tipo, más el nombre y el emoji. Guarda solo lo que cambió.
+- [x] Cambiar el estado de un relacionado con un toque (18/12).
+- [x] Guardados por detrás (18/12): el cambio se ve al instante; si falla, aviso con «reintentar» y «descartar»; aviso al cerrar con cambios sin mandar. Una lectura nueva no pisa lo que todavía no se mandó. Varios toques sobre lo mismo salen en un solo pedido.
+- [x] Archivar y recuperar un juego (18/12): desde el formulario. Quien edita ve un botón «Archivados» para traerlos de vuelta.
+- [x] Cargar un juego nuevo (18/12): `npm run sheets -- add-game`, con vista previa y copia antes, y las pautas para el agente que lo haga en [AGENTS.md](AGENTS.md), con el manual de Boardgames de Ángela copiado en [docs/MANUAL_BOARDGAMES.md](docs/MANUAL_BOARDGAMES.md).
+- [x] Probado en un teléfono simulado contra el backend local (18/12): la clave, el formulario, la edición rápida, un guardado que falla y se reintenta, descartar, archivar y recuperar, y una clave que deja de servir.
+
+Lo que falta, y de quién es:
+
+- [ ] **Claude,** cuando esté la clave: las verificaciones que guardan, sobre una fila descartable (`npm run backend:release -- checks test`), sacar la implementación temporal, y recorrer la edición en un teléfono simulado contra el backend real.
+- [ ] **Ángela:** probarla en su teléfono con la clave.
 
 Pasó para atrás:
 
+- Sumar o quitar un relacionado de un juego que ya está, y un comando para que un agente cambie un juego existente: al Backlog. Hoy se cambia lo que ya existe; lo nuevo entra con el juego.
 - `migrateSchema` en el backend: al Backlog. Con el acceso directo a la planilla (`npm run sheets`), una columna nueva la agrega Claude sin pasar por el backend.
 - Guardar en el dispositivo los cambios pendientes, para editar sin señal: al Backlog (Ángela, 18/12: alcanza con el aviso y «reintentar»).
 
@@ -169,6 +174,9 @@ Ver [docs/TORNEO.md](docs/TORNEO.md).
 | Qué | Quién decide | Default para seguir |
 |---|---|---|
 | La pestaña vacía «Hoja 1» de la planilla | Ángela | Queda: no molesta, y no se borra nada suyo sin pedirlo |
+| La ayuda de algunos campos todavía habla de Notion («En Notion se muestra como anillo con máximo 60»). Son sus descripciones de las columnas, y aparecen en el formulario | Ángela | Quedan como están |
+| El texto de expansiones y relacionados no entró en el último cotejo con Notion: la consulta no devuelve los colores, que eran el estado. Si cambió el estado de algún relacionado en Notion después del 11/12, hay que cambiarlo en la app | Ángela | Se da por bueno lo importado |
+| La edición rápida de la ficha cubre puntaje, rejugabilidad y las cuatro casillas. Ángela no dijo qué campos cambia más seguido | Ángela | Queda así; lo demás, desde el formulario |
 | LetraColor no tiene reglamento ni año, y no aparecen en la web. Hace falta el año de la caja o una foto del reglamento | Ángela | Quedan vacíos |
 | Qué ve quien entra sin clave cuando haya partidas con nombres. La colección entera ya está decidida: se ve (18/12) | Ángela | Las partidas, solo con clave |
 | Service worker, para abrir sin señal. Ni volkos-food ni armaduki tienen uno | Ángela | Sí, con aviso de versión nueva |
@@ -193,6 +201,8 @@ Ver [docs/TORNEO.md](docs/TORNEO.md).
 
 ## Backlog
 
+- [ ] Sumar o quitar un relacionado de un juego que ya está, desde la app. Vino del Sprint 2.
+- [ ] Un comando para que un agente cambie un juego que ya está (por ejemplo, registrar una expansión comprada). Vino del Sprint 2.
 - [ ] `migrateSchema` en el backend, con la clave. Vino del Sprint 2: hoy no hace falta.
 - [ ] Guardar en el dispositivo los cambios pendientes, para editar sin señal. Vino del Sprint 2.
 - [ ] Al abrir un juego, que salgan sus piezas según su formato y sus extras (Ángela, 14/12).

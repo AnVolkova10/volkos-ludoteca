@@ -40,13 +40,13 @@ Es el motivo del proyecto. Apps Script tarda en cada llamada: volkos-food, antes
 
 ## Acceso
 
-Ángela (14/12): edita solo ella; sus amigos solo miran. Cómo entra cada uno no está cerrado. Esto es lo que propuso ella, y se toma como default:
+Ángela (14/12): edita solo ella; sus amigos solo miran. Cerrado el 18/12:
 
-- **Ver:** un link que abre la colección sin clave, en modo lectura.
-- **Editar:** un acceso de administración, con clave.
-- La dirección del backend viaja dentro del sitio, así que el backend rechaza todo guardado que no traiga la clave. La clave vive en las propiedades del script, nunca en el código ni en el repo.
+- **Ver:** cualquiera con el link abre la colección entera, puntajes incluidos, sin clave.
+- **Editar:** con la clave. Se escribe una vez por dispositivo, desde el lápiz de una ficha, y queda guardada ahí.
+- La dirección del backend viaja dentro del sitio, así que el backend rechaza todo guardado que no traiga la clave. La clave vive en las propiedades del script (`WRITE_KEY`), nunca en el código ni en el repo. Sin esa propiedad no se guarda nada.
 
-En el punto 6 de sus respuestas Ángela había escrito «clave!», y en la pregunta 2, que con link de ver y link de admin cree que se anima a dejarlo sin clave. Falta que lo confirme. También está abierto qué ve quien entra sin clave (puntajes, partidas con nombres).
+Sigue abierto qué ve quien entra sin clave cuando haya partidas con nombres.
 
 ## Idiomas
 
@@ -85,7 +85,8 @@ Reglas generales de Ángela para toda pieza web, desde el primer prototipo:
 Dichos por Ángela el 11/12/2026:
 
 - El repo de GitHub, la planilla de Google y el proyecto de Vercel los crea ella, cuando se le dice qué hace falta.
-- Cada commit se sube a GitHub sin preguntar (desde el 18/12; antes había que preguntar). Publicar el sitio por primera vez sigue siendo decisión suya.
+- Cada commit se sube a GitHub sin preguntar (desde el 18/12; antes había que preguntar). El sitio está publicado desde el 18/12 y `main` es lo que se ve: Ángela eligió trabajar directo ahí.
+- Desde el 18/12 Notion no se usa para la colección: la planilla es la verdad. Los datos de los juegos no entran a git.
 - No se modifican volkos-food ni armaduki.
 - La carpeta `Notion\` es de solo lectura.
 - Los datos raros de la exportación no se corrigen por cuenta propia.
@@ -95,6 +96,8 @@ Dichos por Ángela el 11/12/2026:
 ## Documentos
 
 - [TODO.md](../TODO.md): el plan vivo, las decisiones cerradas y lo que falta decidir.
+- [AGENTS.md](../AGENTS.md): las pautas para cualquier agente que trabaje en el repo, y cómo se carga un juego nuevo.
+- [MANUAL_BOARDGAMES.md](MANUAL_BOARDGAMES.md): el manual de Ángela para clasificar un juego, copiado entero de Notion.
 - [MODELO_DE_DATOS.md](MODELO_DE_DATOS.md): las pestañas de la planilla y las reglas de los datos.
 - [IMPORTACION.md](IMPORTACION.md): la exportación de Notion y las correcciones que decidió Ángela.
 - [DESIGN_DIRECTION.md](DESIGN_DIRECTION.md): la dirección de diseño, elegida el 18/12.
