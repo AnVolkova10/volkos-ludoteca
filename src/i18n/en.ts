@@ -109,6 +109,7 @@ export const en = {
     archivedCount: (count: number) => `Archived (${count})`,
     backToShelf: 'Back to the shelf',
     rate: (label: string, value: number) => `${label}: ${value}`,
+    unrate: (label: string) => `Clear ${label}`,
     relatedState: (name: string) => `State of ${name}`,
     saving: 'Saving…',
     notSaved: (count: number) => (count === 1 ? '1 change was not saved' : `${count} changes were not saved`),

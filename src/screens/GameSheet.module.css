@@ -120,7 +120,8 @@
 
 /* The same note with the key on the device: a row of cells, one per value, to set it with a touch. */
 .rating { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 6px 12px; margin-bottom: 14px; }
-.rating .meterValue { min-width: 0; }
+.rating .meterValue { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+.unrate { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--surface); box-shadow: inset 0 0 0 1.500px var(--line); color: var(--muted); }
 .cells { grid-column: 1 / -1; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 3px; }
 .cell {
   min-width: 0;

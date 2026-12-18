@@ -4,7 +4,12 @@ Registro de lo ya hecho. El plan vivo está en [TODO.md](../TODO.md), en la raí
 
 ## Sprint 2 · Editar, y dejar Notion (18/12/2026, sin cerrar)
 
-Falta la clave de Ángela, y con ella las verificaciones que guardan de verdad y su prueba en el teléfono. Lo demás está hecho y publicado.
+Falta que Ángela la pruebe en su teléfono con la clave. Lo demás está hecho, publicado y probado contra Google.
+
+- [x] **Guardando de verdad en Google:** con la clave cargada, las 24 verificaciones pasaron en la implementación temporal y en la web app en vivo. Sobre una fila descartable: el texto queda como texto (`12/3`, `0042`, `5+`), los números y las casillas con su tipo, una lista en una celda; `null` vacía; lo que no entra se rechaza sin escribir nada; ningún otro juego cambia y la planilla queda como estaba.
+- [x] **Recorrido contra el backend real,** en un teléfono simulado, sobre TORITO: una casilla, el formulario (un texto y un número) y el estado de un relacionado, cada cambio releído desde la planilla después de recargar; un toque justo después de recargar, en los dos órdenes en que pueden llegar la lectura y el guardado. Un guardado tarda entre 2 y 3,5 segundos. Al terminar, la fila de TORITO se repuso desde la copia y la planilla quedó idéntica.
+- [x] **Lo que salió mal en la prueba:** un guardado tardó 30 segundos y la app lo dio por fallido; no escribió nada y no se repitió en los once siguientes. Y al «devolver» un valor se tocó el número que el puntaje ya tenía, que lo vaciaba: se perdió la rejugabilidad de TORITO (2) y se repuso desde la copia. Desde entonces ese toque no hace nada y vaciar es un botón aparte.
+- [x] **El manual de Boardgames** copiado en `docs/` pasó a ser el vigente, por decisión de Ángela.
 
 - [x] **El ícono de la pestaña, sin fondo,** como pidió Ángela. El de la app instalada y la imagen para compartir conservan el papel.
 - [x] **El backend guarda** (`apps-script/Write.gs`): `updateGame`, `updateRelated` y `checkKey`. La clave va en el cuerpo del pedido y vive en la propiedad `WRITE_KEY`; sin esa propiedad no se guarda nada. Valida cada valor contra su campo y sus opciones, escribe solo las celdas que cambiaron, en texto plano cuando es texto, y es todo o nada. Un guardado a la vez.

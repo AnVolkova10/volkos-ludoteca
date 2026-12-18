@@ -8,7 +8,7 @@ La app con la colección de juegos de mesa de Ángela: <https://volkos-ludoteca.
 
 - El plan y lo pendiente: [TODO.md](TODO.md).
 - Cómo está armado: [docs/PROJECT_CONTEXT.md](docs/PROJECT_CONTEXT.md) y [docs/MODELO_DE_DATOS.md](docs/MODELO_DE_DATOS.md).
-- El criterio de Ángela para clasificar un juego: [docs/MANUAL_BOARDGAMES.md](docs/MANUAL_BOARDGAMES.md). Es su manual de Notion, copiado entero. Sigue valiendo, con las traducciones de abajo.
+- El criterio de Ángela para clasificar un juego: [docs/MANUAL_BOARDGAMES.md](docs/MANUAL_BOARDGAMES.md). Es su manual de Notion, copiado entero, y desde el 18/12/2026 es el vigente: una regla nueva suya se escribe ahí, y se le cuenta qué cambió y por qué. Se lee con las traducciones de abajo.
 
 ## Lo que no se hace
 

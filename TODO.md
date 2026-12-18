@@ -131,8 +131,10 @@ Hecho quiere decir: Ángela edita su colección desde la app y deja de usar Noti
 
 Lo que falta, y de quién es:
 
-- [ ] **Ángela:** elegir la clave. Cargarla como propiedad `WRITE_KEY` del script y, la misma, en `.env.release` (que git ignora) como `BACKEND_WRITE_KEY`. No va en el chat ni en el repo. Desde que la propiedad existe, la web app en vivo acepta guardados: avisar a Claude y esperar sus verificaciones antes de escribirla en el teléfono.
-- [ ] **Claude,** cuando esté la clave: las verificaciones que guardan, sobre una fila descartable (`npm run backend:release -- checks test`), sacar la implementación temporal, y recorrer la edición en un teléfono simulado contra el backend real.
+- [x] **Ángela:** la clave, cargada como propiedad `WRITE_KEY` del script y en `.env.release` (18/12).
+- [x] **Claude:** las verificaciones que guardan, pasadas en la implementación temporal y en la web app en vivo (18/12): 24 de 24, sobre una fila descartable que se borra al final. La implementación temporal, sacada. La edición, recorrida en un teléfono simulado contra el backend real, releyendo cada cambio desde la planilla; TORITO, el juego usado, quedó exactamente como estaba.
+- [x] Tocar el valor que un puntaje ya tiene no hace nada; vaciarlo es un botón aparte (18/12). Antes lo vaciaba: en la prueba se perdió así un valor de TORITO, que se restauró desde la copia.
+- [x] «La copia del manual en `docs/`, ¿es la que se edita de ahora en más?» Sí (Ángela, 18/12: «si ahora puede ser esa, soltamos notion!»). [docs/MANUAL_BOARDGAMES.md](docs/MANUAL_BOARDGAMES.md) es el manual vigente.
 - [ ] **Ángela:** probarla en su teléfono con la clave.
 
 Pasó para atrás:
@@ -175,6 +177,8 @@ Ver [docs/TORNEO.md](docs/TORNEO.md).
 | Qué | Quién decide | Default para seguir |
 |---|---|---|
 | La pestaña vacía «Hoja 1» de la planilla | Ángela | Queda: no molesta, y no se borra nada suyo sin pedirlo |
+| Un guardado, una vez, tardó 30 segundos y la app lo dio por no guardado (18/12, el primero después de cargar la clave). No se escribió nada y no volvió a pasar en los once guardados siguientes; no se encontró la causa. Si un guardado que la app da por fallido llegara a escribirse igual, la lectura siguiente muestra lo que tiene la planilla | Claude | Se observa; si se repite, se investiga |
+| El texto del manual vigente todavía habla de Notion, y se lee con las traducciones de AGENTS.md. Reescribirlo para la planilla es cambiar un texto suyo | Ángela | Queda como está |
 | La ayuda de algunos campos todavía habla de Notion («En Notion se muestra como anillo con máximo 60»). Son sus descripciones de las columnas, y aparecen en el formulario | Ángela | Quedan como están |
 | El texto de expansiones y relacionados no entró en el último cotejo con Notion: la consulta no devuelve los colores, que eran el estado. Si cambió el estado de algún relacionado en Notion después del 11/12, hay que cambiarlo en la app | Ángela | Se da por bueno lo importado |
 | La edición rápida de la ficha cubre puntaje, rejugabilidad y las cuatro casillas. Ángela no dijo qué campos cambia más seguido | Ángela | Queda así; lo demás, desde el formulario |

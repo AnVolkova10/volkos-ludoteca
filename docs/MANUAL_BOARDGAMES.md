@@ -1,4 +1,4 @@
-> Copia textual del manual «Boardgames Agent» que Ángela escribió en Notion, tomada de la exportación del 11/12/2026. No se edita acá: es su criterio para clasificar un juego, y sigue valiendo. Lo único que cambió es dónde vive la colección. Donde dice «Notion», «ficha», «propiedad» o «My Boardgames», hoy es la planilla que lee la app; cómo se traduce cada cosa está en [AGENTS.md](../AGENTS.md), en la raíz del repo.
+> **Este es el manual vigente.** Es el «Boardgames Agent» que Ángela escribió en Notion, copiado entero de la exportación del 11/12/2026. Desde el 18/12/2026 Notion ya no se usa y esta copia es la que vale: una regla nueva o un cambio de criterio de Ángela se escribe acá, y se le cuenta qué cambió y por qué. Su texto todavía habla de Notion: donde dice «Notion», «ficha», «propiedad» o «My Boardgames», hoy es la planilla que lee la app; cómo se traduce cada cosa está en [AGENTS.md](../AGENTS.md), en la raíz del repo.
 
 # Boardgames Agent
 

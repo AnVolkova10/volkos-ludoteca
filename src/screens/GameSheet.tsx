@@ -185,7 +185,7 @@ export function GameSheet({ id, covered = false }: { id: number; covered?: boole
             const max = catalog.field(field)?.max ?? 10;
             const hue = field === 'score' ? 'red' : 'blue';
             return editing
-              ? <Rating key={field} label={label} value={numberOf(game, field)} max={max} empty={t.ficha.notRated} hue={hue} say={t.edit.rate} onChange={value => saveGame(game.id, { [field]: value })} />
+              ? <Rating key={field} label={label} value={numberOf(game, field)} max={max} empty={t.ficha.notRated} hue={hue} say={t.edit.rate} clear={t.edit.unrate} onChange={value => saveGame(game.id, { [field]: value })} />
               : <Meter key={field} label={label} value={numberOf(game, field)} max={max} empty={t.ficha.notRated} lang={lang} hue={hue} />;
           })}
           <FieldRows game={game} group="personal" catalog={catalog} lang={lang} t={t} />
@@ -224,15 +224,21 @@ function Meter({ label, value, max, empty, lang, hue }: { label: string; value: 
   );
 }
 
-/** The same note, to change with a touch: one cell per value. Touching the value it has empties it: "not rated yet". */
-function Rating({ label, value, max, empty, hue, say, onChange }: { label: string; value: number | null; max: number; empty: string; hue: string; say: (label: string, value: number) => string; onChange: (value: number | null) => void }) {
+/**
+ * The same note, to change with a touch: one cell per value. Touching the value it already has does nothing, so a
+ * second touch by mistake never loses it; emptying it ("not rated yet") is a button of its own.
+ */
+function Rating({ label, value, max, empty, hue, say, clear, onChange }: { label: string; value: number | null; max: number; empty: string; hue: string; say: (label: string, value: number) => string; clear: (label: string) => string; onChange: (value: number | null) => void }) {
   return (
     <div className={styles.rating} style={hueStyle(hue)}>
       <span className={styles.meterLabel}>{label}</span>
-      <span className={styles.meterValue}>{value === null ? empty : `${value} / ${max}`}</span>
+      <span className={styles.meterValue}>
+        {value === null ? empty : `${value} / ${max}`}
+        {value !== null && <button type="button" className={styles.unrate} onClick={() => onChange(null)} aria-label={clear(label)} title={clear(label)}><Icon name="close" size={14} /></button>}
+      </span>
       <div className={styles.cells} role="group" aria-label={label}>
         {Array.from({ length: max + 1 }, (_, step) => (
-          <button key={step} type="button" className={styles.cell} data-fill={value !== null && step <= value} aria-pressed={value === step} aria-label={say(label, step)} onClick={() => onChange(value === step ? null : step)}>{step}</button>
+          <button key={step} type="button" className={styles.cell} data-fill={value !== null && step <= value} aria-pressed={value === step} aria-label={say(label, step)} onClick={() => onChange(step)}>{step}</button>
         ))}
       </div>
     </div>

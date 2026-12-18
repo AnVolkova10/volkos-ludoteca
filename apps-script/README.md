@@ -141,5 +141,6 @@ Tomadas el 18/12/2026:
 - La colección pesa unos 190 KB como respuesta del backend.
 - Con el backend local, la lectura completa tarda menos de 10 ms.
 - El web app en vivo contesta la colección entera en unos 3 segundos: cinco pedidos seguidos desde esta computadora dieron entre 2,6 y 3,7 s (194 KB).
-- Un pedido de guardado desde un navegador de verdad a la web app en vivo vuelve en unos 2 segundos (probado con una clave que tenía que rechazarse).
+- Un guardado desde un navegador de verdad a la web app en vivo tarda entre 2 y 3,5 segundos (once guardados seguidos, el 18/12). Uno, el primero después de cargar la clave, tardó más de 30 y la app lo dio por fallido sin que se escribiera nada; no se repitió.
+- Una lectura y un guardado al mismo tiempo no se frenan entre sí: cada uno tarda lo suyo.
 - En un teléfono simulado (Pixel 7), con la app compilada y el backend real: la primera vez, sin copia guardada, los juegos aparecen a los 3,7 s. Desde la segunda aparecen a los 0,2 s, de la copia del dispositivo, y el backend se consulta por detrás, un pedido por apertura.

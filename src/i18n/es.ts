@@ -111,6 +111,7 @@ export const es: Dictionary = {
     archivedCount: count => `Archivados (${count})`,
     backToShelf: 'Volver al estante',
     rate: (label, value) => `${label}: ${value}`,
+    unrate: label => `Vaciar ${label}`,
     relatedState: name => `Estado de ${name}`,
     saving: 'Guardando…',
     notSaved: count => (count === 1 ? 'No se guardó 1 cambio' : `No se guardaron ${count} cambios`),
