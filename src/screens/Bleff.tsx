@@ -1,6 +1,7 @@
 import { useEffect, useId, useState, type FormEvent, type ReactNode } from 'react';
 import { navigate, useRoute } from '@/app/router';
-import { POLL_MS, useRoom, type Entry, type RoomView } from '@/bleff/room';
+import { pollWait, sameText } from '@/bleff/pace';
+import { idleFor, stir, useRoom, type Entry, type RoomView } from '@/bleff/room';
 import { Icon } from '@/components/Icon';
 import { Sky } from '@/components/Sky';
 import { pageTitle } from '@/domain/format';
@@ -240,7 +241,7 @@ function Room({ view }: { view: RoomView }) {
         ) : playing ? (
           <form className={styles.card} onSubmit={event => { event.preventDefault(); void act('write', { text: mine }); }}>
             <Field label={t.yourDefinition}>{id => <textarea id={id} value={mine} maxLength={TEXT_MAX} rows={4} autoCapitalize="sentences" placeholder={t.writeHelp} onChange={event => setMine(event.target.value)} />}</Field>
-            <button type="submit" className={styles.primary} disabled={busy || mine.trim() === '' || mine.trim() === view.mine}>{sending === 'write' ? t.sending : view.mine ? t.change : t.handIn}</button>
+            <button type="submit" className={styles.primary} disabled={busy || mine.trim() === '' || sameText(mine, view.mine)}>{sending === 'write' ? t.sending : view.mine ? t.change : t.handIn}</button>
             {view.mine && <p className={styles.small} data-done="true"><Icon name="check" size={15} />{t.handedIn}</p>}
           </form>
         ) : <Waiting>{t.nextRound}</Waiting>}
@@ -424,12 +425,30 @@ export default function Bleff() {
       asking = true;
       if (document.visibilityState === 'visible') await poll();
       asking = false;
-      if (!stopped) timer = window.setTimeout(() => void tick(), POLL_MS);
+      if (stopped) return;
+      // Slower when nothing has moved for a while, and not at all after an hour, until the screen is touched.
+      const wait = pollWait(idleFor());
+      resting = wait === null;
+      if (wait !== null) timer = window.setTimeout(() => void tick(), wait);
     };
-    const seen = () => { if (document.visibilityState === 'visible') void tick(); };
+    let resting = false;
+    const seen = () => { if (document.visibilityState === 'visible') { stir(); void tick(); } };
+    const touched = () => {
+      const slow = pollWait(idleFor()) !== pollWait(0);
+      stir();
+      if (resting || slow) void tick();
+    };
     void tick();
     document.addEventListener('visibilitychange', seen);
-    return () => { stopped = true; window.clearTimeout(timer); document.removeEventListener('visibilitychange', seen); };
+    window.addEventListener('pointerdown', touched);
+    window.addEventListener('keydown', touched);
+    return () => {
+      stopped = true;
+      window.clearTimeout(timer);
+      document.removeEventListener('visibilitychange', seen);
+      window.removeEventListener('pointerdown', touched);
+      window.removeEventListener('keydown', touched);
+    };
   }, [code, poll]);
 
   return (

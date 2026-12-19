@@ -25,8 +25,13 @@ function bleffStore() { return PropertiesService.getScriptProperties(); }
 // property, which is the one that counts.
 function bleffLoad(code, fromCache) {
   if (!/^[A-Z]{4}$/.test(code)) return null;
-  let raw = fromCache ? CacheService.getScriptCache().get(BLEFF_PREFIX + code) : null;
-  if (!raw) raw = bleffStore().getProperty(BLEFF_PREFIX + code);
+  const cache = fromCache ? CacheService.getScriptCache() : null;
+  let raw = cache ? cache.get(BLEFF_PREFIX + code) : null;
+  if (!raw) {
+    raw = bleffStore().getProperty(BLEFF_PREFIX + code);
+    // Back into the cache, so a phone left asking does not spend a property read every time.
+    if (raw && cache) cache.put(BLEFF_PREFIX + code, raw, BLEFF_LIMITS.cacheSeconds);
+  }
   if (!raw) return null;
   try { return JSON.parse(raw); } catch (error) { return null; }
 }
@@ -196,9 +201,9 @@ function bleffWho(room, token) {
   return found.length === 1 ? found[0] : null;
 }
 
-function bleffAdd(room, name) {
+function bleffAdd(room, name, nonce) {
   const id = 'p' + (room.seq += 1);
-  room.players[id] = { name: name, token: bleffRandom(24, 'abcdefghijklmnopqrstuvwxyz0123456789'), score: 0 };
+  room.players[id] = { name: name, token: bleffRandom(24, 'abcdefghijklmnopqrstuvwxyz0123456789'), score: 0, nonce: nonce };
   room.order.push(id);
   return id;
 }
@@ -210,7 +215,7 @@ function bleffCreate(action, payload) {
   let code = bleffRandom(4, BLEFF_LETTERS);
   for (let tries = 0; tries < 20 && bleffStore().getProperty(BLEFF_PREFIX + code); tries++) code = bleffRandom(4, BLEFF_LETTERS);
   const room = { code: code, v: 0, updated: 0, seq: 0, host: '', order: [], players: {}, round: 0, phase: 'lobby', coord: '', variant: false, word: '', truth: '', bluff: '', deadline: 0, entries: [], reading: [], votes: {}, result: null, playing: [] };
-  room.host = bleffAdd(room, name);
+  room.host = bleffAdd(room, name, '');
   bleffSave(room);
   return jsonResponse(true, { token: room.players[room.host].token, view: bleffView(room, room.host) }, [], { action: action });
 }
@@ -219,13 +224,17 @@ function bleffCreate(action, payload) {
 function bleffJoin(action, payload) {
   const room = bleffLoad(bleffText(payload.code, 8).toUpperCase());
   if (!room) return bleffRefuse(action, 'bleff_no_room', 'Esa sala no existe.');
-  const back = bleffWho(room, payload.token);
+  // A join whose answer was lost is sent again with the same number, made up by the phone: it is the same player
+  // coming in, not a second one with a name that is now taken.
+  const nonce = typeof payload.nonce === 'string' && /^[a-z0-9]{16,40}$/.test(payload.nonce) ? payload.nonce : '';
+  const again = nonce ? room.order.filter(function (id) { return room.players[id].nonce === nonce; })[0] : null;
+  const back = bleffWho(room, payload.token) || again;
   if (back) return jsonResponse(true, { token: room.players[back].token, view: bleffView(room, back) }, [], { action: action });
   const name = bleffText(payload.name, BLEFF_LIMITS.name);
   if (!name) return bleffRefuse(action, 'bleff_name', 'Falta tu nombre.');
   if (room.order.length >= BLEFF_LIMITS.players) return bleffRefuse(action, 'bleff_full', 'La sala está llena.');
   if (room.order.some(function (id) { return room.players[id].name.toLowerCase() === name.toLowerCase(); })) return bleffRefuse(action, 'bleff_name_taken', 'Ya hay alguien con ese nombre en la sala.');
-  const id = bleffAdd(room, name);
+  const id = bleffAdd(room, name, nonce);
   bleffSave(room);
   return jsonResponse(true, { token: room.players[id].token, view: bleffView(room, id) }, [], { action: action });
 }

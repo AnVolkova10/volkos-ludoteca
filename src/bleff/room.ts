@@ -37,8 +37,6 @@ export interface RoomView {
 
 const SESSION_KEY = 'volkoteca:bleff:v1';
 const NAME_KEY = 'volkoteca:bleff:name';
-/** How often a phone asks for the room, once the last answer is in. */
-export const POLL_MS = 1800;
 const POLL_TIMEOUT_MS = 8000;
 const ACT_TIMEOUT_MS = 12_000;
 // Every request can be sent again without harm: the backend takes one that arrives twice as one.
@@ -79,6 +77,23 @@ interface RoomStore {
 }
 
 let misses = 0;
+// When the room last changed or the screen was last touched: the pace of the asking depends on it (pace.ts).
+let stirredAt = Date.now();
+export const stir = () => { stirredAt = Date.now(); };
+export const idleFor = () => Date.now() - stirredAt;
+
+/** A number made up by this phone for one join: sent again with it, the join is the same player (see the backend). */
+function joinNonce(code: string, name: string): string {
+  const key = `bleff:join:${code}:${name}`;
+  try {
+    const kept = sessionStorage.getItem(key);
+    if (kept) return kept;
+  } catch { /* storage unavailable: a new number each time */ }
+  const letters = 'abcdefghijklmnopqrstuvwxyz0123456789';
+  const nonce = Array.from(crypto.getRandomValues(new Uint8Array(24)), byte => letters[byte % letters.length]).join('');
+  try { sessionStorage.setItem(key, nonce); } catch { /* storage unavailable */ }
+  return nonce;
+}
 
 async function send<T>(action: string, payload: unknown, key = '', timeout = ACT_TIMEOUT_MS) {
   let response = await postAction<T>(action, payload, key, timeout);
@@ -91,12 +106,14 @@ export const useRoom = create<RoomStore>((set, get) => {
   const adopt = (view: RoomView) => {
     const current = get().view;
     if (current && current.code === view.code && view.v < current.v) return;
+    if (!current || current.v !== view.v) stir();
     set({ view, skew: view.now - Date.now() });
   };
   const enter = (session: Session, view: RoomView, name: string) => {
     store(SESSION_KEY, session);
     store(NAME_KEY, name);
     misses = 0;
+    stir();
     set({ session, name, view, skew: view.now - Date.now(), problem: null, out: false, silent: false });
   };
   const forget = (out: boolean) => {
@@ -127,7 +144,7 @@ export const useRoom = create<RoomStore>((set, get) => {
     join: async (code, name) => {
       if (get().sending) return false;
       set({ sending: 'join', problem: null });
-      const response = await send<{ token: string; view: RoomView }>('bleffJoin', { code, name });
+      const response = await send<{ token: string; view: RoomView }>('bleffJoin', { code, name, nonce: joinNonce(code, name) });
       set({ sending: '' });
       if (!response.ok || !response.data) { set({ problem: refusal(response.errors) }); return false; }
       enter({ code: response.data.view.code, token: response.data.token }, response.data.view, name);

@@ -363,6 +363,30 @@ test('a phone that already has the latest state is told only that; and the room 
   assert.equal(game.state('B').phase, 'word');
 });
 
+test('asking for the state reads no property while the cache has the room, and one when it was emptied', () => {
+  const game = table(['A', 'B', 'C']);
+  const before = game.server.propertyReads();
+  for (let index = 0; index < 50; index++) game.state('B');
+  assert.equal(game.server.propertyReads(), before, 'from the cache');
+  game.server.emptyCache();
+  for (let index = 0; index < 50; index++) game.state('B');
+  assert.equal(game.server.propertyReads(), before + 1, 'one read puts the room back in the cache');
+});
+
+test('a join that is sent again, because its answer was lost, is the same player', () => {
+  const game = table(['A', 'B']);
+  const nonce = 'abcdefghij0123456789';
+  const first = game.server.post('bleffJoin', { code: game.code, name: 'C', nonce });
+  const second = game.server.post('bleffJoin', { code: game.code, name: 'C', nonce });
+  assert.equal(second.ok, true);
+  assert.equal(second.data.token, first.data.token);
+  assert.equal(second.data.view.players.length, 3);
+  assert.deepEqual(codes(game.server.post('bleffJoin', { code: game.code, name: 'C', nonce: 'another0123456789abc' })), ['bleff_name_taken'], 'someone else with that name is still refused');
+  assert.deepEqual(codes(game.server.post('bleffJoin', { code: game.code, name: 'C', nonce: 'short' })), ['bleff_name_taken'], 'a number too short to be one is not taken');
+  const seen = JSON.stringify(game.server.post('bleffState', { code: game.code, token: game.tokens.A }).data);
+  assert.equal(seen.includes(nonce), false, 'nobody is told another player\'s number');
+});
+
 test('texts are cut to their limit, and the fullest room fits in one property', () => {
   const names = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'].map(letter => letter + 'ñ'.repeat(40));
   const game = table(names);

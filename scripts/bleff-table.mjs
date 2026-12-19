@@ -2,6 +2,7 @@
 // It never prints the address, the key or the room's code, and leaves no room behind.
 //
 //   node scripts/bleff-table.mjs [local|test|live] [players] [rounds]
+//   node scripts/bleff-table.mjs live 5 --minutes=35     a game as long as a real one, at a table's pace
 //
 // local is the backend on this computer (npm run backend:local); test, the temporary web app of a release; live, the
 // published one. Everyone hands in and votes in the same instant, which is the hard case for the backend.
@@ -12,7 +13,36 @@ import { parseEnv } from 'node:util';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const envOf = file => (existsSync(join(ROOT, file)) ? parseEnv(readFileSync(join(ROOT, file), 'utf8')) : {});
-const [target = 'local', playersArg = '5', roundsArg = '2'] = process.argv.slice(2);
+const [target = 'local', playersArg = '5', roundsArg = '2'] = process.argv.slice(2).filter(arg => !arg.startsWith('--'));
+// With --minutes the game lasts that long: people take their time between steps, and every phone keeps asking for
+// the room every couple of seconds, as the app does. It says how many of those questions failed or were slow.
+const MINUTES = Number((process.argv.find(arg => arg.startsWith('--minutes=')) ?? '=0').split('=')[1]);
+const POLL_MS = 1800;
+const SLOW_MS = 5000;
+const pause = seconds => (MINUTES > 0 ? new Promise(done => setTimeout(done, seconds * 1000)) : Promise.resolve());
+const polls = { count: 0, failed: 0, slow: 0, slowest: 0, total: 0 };
+let over = false;
+
+// One phone asking for the room again and again, as the app does while its page is looked at.
+async function keepAsking(code, token) {
+  let v;
+  while (!over) {
+    const started = Date.now();
+    let answer;
+    try {
+      const response = await fetch(url, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'bleffState', payload: { code, token, ...(v === undefined ? {} : { v }) } }) });
+      answer = JSON.parse(await response.text());
+    } catch { answer = null; }
+    const took = Date.now() - started;
+    if (over) break;
+    polls.count += 1;
+    polls.total += took;
+    polls.slowest = Math.max(polls.slowest, took);
+    if (!answer || !answer.ok) polls.failed += 1; else v = answer.data.v;
+    if (took > SLOW_MS) polls.slow += 1;
+    await new Promise(done => setTimeout(done, POLL_MS));
+  }
+}
 const PLAYERS = Number(playersArg);
 const ROUNDS = Number(roundsArg);
 const NAMES = ['Ángela', 'Lu', 'Aldi', 'Mati', 'Sofi', 'Nico', 'Juli', 'Caro'].slice(0, PLAYERS);
@@ -50,7 +80,8 @@ const must = (condition, message) => { if (!condition) throw new Error(message);
 
 async function play() {
   must(url !== '', 'There is no address for that target.');
-  must(PLAYERS >= 3 && PLAYERS <= 8 && ROUNDS >= 1, 'Three to eight players, at least one round.');
+  must(PLAYERS >= 3 && PLAYERS <= 8 && (ROUNDS >= 1 || MINUTES > 0), 'Three to eight players, at least one round.');
+  const endAt = Date.now() + MINUTES * 60_000;
   const made = await ask('create', 'bleffCreate', { name: NAMES[0] }, true);
   must(made.ok, `The room was not made: ${made.errors.map(issue => issue.code).join(', ')}`);
   const code = made.data.view.code;
@@ -66,16 +97,20 @@ async function play() {
     return answer.data;
   };
   let round = 0;
+  let played = 0;
   const expected = NAMES.map(() => 0);
+  const asking = MINUTES > 0 ? tokens.map(token => keepAsking(code, token)) : [];
   try {
     must((await state(0)).players.length === PLAYERS, 'Not everyone is in the room.');
     must((await act(0, 'start')).phase === 'word', 'The game did not start.');
-    for (let turn = 0; turn < ROUNDS; turn++) {
+    for (let turn = 0; MINUTES > 0 ? Date.now() < endAt : turn < ROUNDS; turn++) {
       const table = await state(0);
       round = table.round;
       const coord = NAMES.indexOf(table.players.find(player => player.id === table.coord).name);
       const others = NAMES.map((_, seat) => seat).filter(seat => seat !== coord);
+      await pause(20);
       await act(coord, 'word', { word: 'ZANGOLOTINO', truth: `La verdadera, ronda ${round}`, bluff: 'La que inventa quien coordina' });
+      await pause(45);
       // Everyone hands in their definition in the same instant, while everyone's phone keeps asking for the state.
       const [, seen] = await Promise.all([
         Promise.all(others.map(seat => act(seat, 'write', { text: `Definición de ${NAMES[seat]}, ronda ${round}` }))),
@@ -84,8 +119,11 @@ async function play() {
       must(seen.every(view => view.phase === 'writing'), 'A phone saw another phase while writing.');
       const closed = await act(coord, 'close');
       must(closed.review.length === others.length, `Only ${closed.review.length} of ${others.length} definitions landed.`);
+      await pause(15);
       const reading = (await act(coord, 'read', { correct: [] })).reading;
+      await pause(40);
       await act(coord, 'openVote');
+      await pause(20);
       const truth = reading.find(entry => entry.text.startsWith('La verdadera')).id;
       // Everyone votes in the same instant: the first for the next one's definition, the rest for the true one.
       const fooled = others[0];
@@ -101,9 +139,13 @@ async function play() {
       must(scores.join() === expected.join(), `The points are ${scores.join()} and should be ${expected.join()}.`);
       // A phone that already has the latest state is told only that.
       must((await state(fooled, revealed.v)).same === true, 'An unchanged state was sent whole.');
+      await pause(20);
       await act(coord, 'next');
+      played += 1;
     }
   } finally {
+    over = true;
+    await Promise.all(asking);
     // Everyone leaves, the maker last: the empty room is deleted.
     for (let seat = PLAYERS - 1; seat >= 0; seat--) {
       const me = (await state(seat)).me;
@@ -112,11 +154,13 @@ async function play() {
     const after = await ask('state', 'bleffState', { code, token: tokens[0] });
     must(!after.ok, 'The room is still there.');
   }
+  return played;
 }
 
 const middle = list => [...list].sort((a, b) => a - b)[Math.floor(list.length / 2)];
-play().then(() => {
-  console.log(`${PLAYERS} players, ${ROUNDS} rounds on ${target}: every definition and every vote landed, the points are right, the room is gone.`);
+play().then(played => {
+  if (MINUTES > 0) console.log(`${MINUTES} minutes at a table's pace: ${polls.count} questions about the room from ${PLAYERS} phones · ${polls.failed} failed · ${polls.slow} took over ${SLOW_MS / 1000} s · usual ${Math.round(polls.total / Math.max(1, polls.count))} ms · slowest ${polls.slowest} ms`);
+  console.log(`${PLAYERS} players, ${played} rounds on ${target}: every definition and every vote landed, the points are right, the room is gone.`);
   for (const [kind, list] of Object.entries(times)) console.log(`  ${kind.padEnd(9)} ${String(list.length).padStart(3)} requests · usual ${middle(list)} ms · slowest ${Math.max(...list)} ms`);
   console.log(`  sent again because the backend was busy or silent: ${again}`);
 }, error => { console.error(`BLEFF failed on ${target}: ${error.message}`); process.exitCode = 1; });

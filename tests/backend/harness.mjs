@@ -85,6 +85,7 @@ export function loadBackend({ tabs = {}, properties = { SPREADSHEET_ID: 'sheet-u
   const store = Object.fromEntries(Object.entries(properties).map(([key, value]) => [key, String(value)]));
   // The script's cache: quick, and Google may empty it whenever it likes.
   const cache = {};
+  const reads = { count: 0 };
   const sandbox = {
     Date,
     console,
@@ -99,7 +100,7 @@ export function loadBackend({ tabs = {}, properties = { SPREADSHEET_ID: 'sheet-u
     },
     PropertiesService: {
       getScriptProperties: () => ({
-        getProperty: key => store[key] ?? null,
+        getProperty: key => { reads.count += 1; return store[key] ?? null; },
         setProperty: (key, value) => { if (String(value).length > 9000) throw new Error('Argument too large: value'); store[key] = String(value); },
         deleteProperty: key => { delete store[key]; },
         getKeys: () => Object.keys(store),
@@ -129,6 +130,8 @@ export function loadBackend({ tabs = {}, properties = { SPREADSHEET_ID: 'sheet-u
     locks,
     /** The script's properties as they are now. */
     properties: () => ({ ...store }),
+    /** How many times a script property was read: Google allows a number of them a day. */
+    propertyReads: () => reads.count,
     /** Empties the script's cache, as Google does when it likes. */
     emptyCache: () => { for (const key of Object.keys(cache)) delete cache[key]; },
     /** The rows of a tab as they are now, and what was written to it: [{ row, column, value }]. */
