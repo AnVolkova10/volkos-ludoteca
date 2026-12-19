@@ -6,6 +6,7 @@ import { Icon } from '@/components/Icon';
 import { Steps } from '@/components/Steps';
 import { flagOf, listOf, numberOf, textOf } from '@/domain/filters';
 import { formatNumber, minutesLabel, nameFit, playersRange, safeLink } from '@/domain/format';
+import { miniAppOf } from '@/domain/miniApps';
 import { fieldLabel, optionLabel, useLang, useT } from '@/i18n';
 import type { Dictionary } from '@/i18n/en';
 import { colourOf } from '@/domain/space';
@@ -165,6 +166,8 @@ export function GameSheet({ id, covered = false }: { id: number; covered?: boole
           {companion
             ? <a className={styles.action} href={companion} target="_blank" rel="noopener noreferrer"><Icon name="phone" size={26} /><span>{companionName || t.ficha.companion}</span></a>
             : <span className={`${styles.action} ${styles.off}`}><Icon name="phone" size={26} /><span>{companionValue ? t.ficha.noCompanion : t.ficha.companionUnknown}</span></span>}
+          {/* A game with a mini app of its own: one touch to play it with a phone each. */}
+          {miniAppOf(game.name) && <a className={`${styles.action} ${styles.wide}`} href={`#${miniAppOf(game.name)}`}><Icon name="die" size={26} /><span>{t.ficha.miniApp}</span></a>}
         </div>
 
         <div className={styles.badges}>

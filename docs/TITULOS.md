@@ -20,6 +20,7 @@ Estado: el nombre, **Volkoteca**, lo decidió Ángela el 19/12/2026. El formato 
 | Editar un juego, en inglés | `#/game/<id>?panel=edit` | Edit: `<nombre del juego>` · Volkoteca | La de la colección |
 | La clave, en castellano | `?panel=key` | Editar la colección · Volkoteca | La de la colección |
 | La clave, en inglés | `?panel=key` | Edit the collection · Volkoteca | La de la colección |
+| BLEFF, la mini app (19/12) | `#/bleff`, `#/bleff/<código>` y `#bleff` | BLEFF · Volkoteca | La de la colección |
 
 La app es una sola página: el título cambia mientras se navega, pero la descripción y la vista previa al compartir son las mismas para cualquier dirección, porque quien las lee (WhatsApp, por ejemplo) no ejecuta la app.
 

@@ -1,0 +1,400 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { loadBackend } from './backend/harness.mjs';
+
+// BLEFF (apps-script/Bleff.gs): the rules of the rulebook, who may do what, and what each phone is told.
+
+const KEY = 'the-key';
+const codes = answer => answer.errors.map(issue => issue.code);
+
+/** A table: a room made by the first name, joined by the others. `act(name, …)` plays as that person. */
+function table(names, options = {}) {
+  const server = loadBackend({ properties: { SPREADSHEET_ID: 'x', WRITE_KEY: KEY }, ...options });
+  const made = server.post('bleffCreate', { name: names[0] }, KEY);
+  assert.equal(made.ok, true, JSON.stringify(made.errors));
+  const code = made.data.view.code;
+  const tokens = { [names[0]]: made.data.token };
+  for (const name of names.slice(1)) tokens[name] = server.post('bleffJoin', { code, name }).data.token;
+  const state = name => server.post('bleffState', { code, token: tokens[name] }).data;
+  const act = (name, what, more = {}) => server.post('bleffAct', { code, token: tokens[name], act: what, round: state(name).round, ...more });
+  const idOf = name => state(names[0]).players.find(player => player.name === name).id;
+  const scores = () => Object.fromEntries(state(Object.keys(tokens)[0]).players.map(player => [player.name, player.score]));
+  return { server, code, tokens, state, act, idOf, scores };
+}
+
+/** Plays a round up to the vote: the coordinator's word, what each one writes, and the reading. */
+function upToVote(game, coord, written, { correct = [], bluff = 'invented by the coordinator' } = {}) {
+  assert.equal(game.act(coord, 'word', { word: 'ZANGOLOTINO', truth: 'the true meaning', bluff }).ok, true);
+  for (const [name, text] of Object.entries(written)) assert.equal(game.act(name, 'write', { text }).ok, true);
+  game.act(coord, 'close');
+  const review = game.state(coord).review;
+  const marked = review.filter(entry => correct.some(name => written[name] === entry.text)).map(entry => entry.id);
+  game.act(coord, 'read', { correct: marked });
+  if (game.state(coord).phase === 'reading') game.act(coord, 'openVote');
+}
+
+/** The id of the definition with that text, as the voter sees it. */
+const entryWith = (game, voter, text) => game.state(voter).reading.find(entry => entry.text === text).id;
+
+test('making a room asks for the key; joining and playing do not, and never open the spreadsheet', () => {
+  const server = loadBackend({ properties: { SPREADSHEET_ID: 'x', WRITE_KEY: KEY } });
+  assert.deepEqual(codes(server.post('bleffCreate', { name: 'Ángela' })), ['unauthorized']);
+  assert.deepEqual(codes(server.post('bleffCreate', { name: 'Ángela' }, 'no')), ['unauthorized']);
+  const made = server.post('bleffCreate', { name: 'Ángela' }, KEY);
+  assert.equal(made.ok, true);
+  assert.match(made.data.view.code, /^[A-Z]{4}$/);
+  const joined = server.post('bleffJoin', { code: made.data.view.code.toLowerCase(), name: 'Lu' });
+  assert.equal(joined.ok, true, 'the code can be typed in small letters');
+  assert.deepEqual(joined.data.view.players.map(player => player.name), ['Ángela', 'Lu']);
+  assert.deepEqual(server.opened, [], 'BLEFF never opens the spreadsheet');
+  assert.equal(JSON.stringify(joined.data).includes(made.data.token), false, 'nobody is told another player\'s token');
+});
+
+test('a room that does not exist, a token that is not of the room, a name twice and a full room are refused', () => {
+  const game = table(['A', 'B', 'C']);
+  assert.deepEqual(codes(game.server.post('bleffJoin', { code: 'ZZZZ', name: 'D' })), ['bleff_no_room']);
+  assert.deepEqual(codes(game.server.post('bleffState', { code: game.code, token: 'nope' })), ['bleff_no_room']);
+  assert.deepEqual(codes(game.server.post('bleffState', { code: game.code })), ['bleff_no_room']);
+  assert.deepEqual(codes(game.server.post('bleffAct', { code: game.code, token: '', act: 'start' })), ['bleff_no_room']);
+  assert.deepEqual(codes(game.server.post('bleffJoin', { code: game.code, name: ' b ' })), ['bleff_name_taken']);
+  assert.deepEqual(codes(game.server.post('bleffJoin', { code: game.code, name: '   ' })), ['bleff_name']);
+  for (const name of ['D', 'E', 'F', 'G', 'H']) assert.equal(game.server.post('bleffJoin', { code: game.code, name }).ok, true);
+  assert.deepEqual(codes(game.server.post('bleffJoin', { code: game.code, name: 'I' })), ['bleff_full']);
+});
+
+test('coming back with the token is the same player, not a new one', () => {
+  const game = table(['A', 'B', 'C']);
+  const back = game.server.post('bleffJoin', { code: game.code, token: game.tokens.B, name: 'whatever' });
+  assert.equal(back.data.view.me, game.idOf('B'));
+  assert.equal(back.data.view.players.length, 3);
+});
+
+test('only whoever made the room starts it, and it takes three', () => {
+  const two = table(['A', 'B']);
+  assert.deepEqual(codes(two.act('A', 'start')), ['bleff_few']);
+  const game = table(['A', 'B', 'C']);
+  game.act('B', 'start');
+  assert.equal(game.state('A').phase, 'lobby');
+  game.act('A', 'start');
+  const state = game.state('B');
+  assert.equal(state.phase, 'word');
+  assert.equal(state.coord, game.idOf('A'));
+  assert.equal(state.variant, true, 'with three or four the coordinator invents a definition too');
+});
+
+test('before the reveal no phone is told who wrote what, and only the coordinator is told the true one', () => {
+  const game = table(['A', 'B', 'C', 'D', 'E']);
+  game.act('A', 'start');
+  assert.equal(game.state('A').variant, false);
+  game.act('A', 'word', { word: 'ZANGOLOTINO', truth: 'the true meaning' });
+  assert.equal(game.state('B').word, 'ZANGOLOTINO');
+  game.act('B', 'write', { text: 'from B' });
+  game.act('C', 'write', { text: 'from C' });
+  game.act('D', 'write', { text: 'from D' });
+  const leaks = text => ['the true meaning', 'from B', 'from C', 'from D'].filter(secret => text.includes(secret));
+
+  // Writing: each one sees only their own.
+  assert.deepEqual(leaks(JSON.stringify(game.state('C'))), ['from C']);
+  assert.deepEqual(leaks(JSON.stringify(game.state('E'))), []);
+  assert.deepEqual(leaks(JSON.stringify(game.state('A'))), ['the true meaning']);
+  assert.deepEqual(game.state('E').wrote.sort(), [game.idOf('B'), game.idOf('C'), game.idOf('D')].sort(), 'who has handed in is public');
+
+  // Review: the coordinator sees the definitions without a name.
+  game.act('A', 'close');
+  const review = game.state('A').review;
+  assert.deepEqual(review.map(entry => entry.text).sort(), ['from B', 'from C', 'from D']);
+  assert.deepEqual(Object.keys(review[0]).sort(), ['id', 'text']);
+  assert.equal(game.state('B').review, undefined);
+
+  // Reading: only on the coordinator's phone, the true one among them, no names.
+  game.act('A', 'read', { correct: [] });
+  assert.deepEqual(game.state('A').reading.map(entry => entry.text).sort(), ['from B', 'from C', 'from D', 'the true meaning']);
+  assert.equal(game.state('B').reading, undefined);
+  assert.deepEqual(leaks(JSON.stringify(game.state('B'))), ['from B']);
+
+  // Voting: everyone sees the same list in the same order, with no author and no mark on the true one.
+  game.act('A', 'openVote');
+  const lists = ['A', 'B', 'C', 'D', 'E'].map(name => game.state(name).reading);
+  for (const list of lists) assert.deepEqual(list, lists[0]);
+  assert.deepEqual(Object.keys(lists[0][0]).sort(), ['id', 'text']);
+  for (const name of ['B', 'C', 'D', 'E']) {
+    const state = game.state(name);
+    assert.equal(state.truth, undefined);
+    assert.equal(state.result, undefined);
+    assert.equal(state.canVote, true);
+  }
+  assert.equal(game.state('A').canVote, false, 'the coordinator does not vote');
+  // Who voted is public; what they voted is not.
+  game.act('B', 'vote', { entry: entryWith(game, 'B', 'from C') });
+  const seenByC = game.state('C');
+  assert.deepEqual(seenByC.voted, [game.idOf('B')]);
+  assert.equal(seenByC.myVote, '');
+  assert.equal(game.state('B').myVote, entryWith(game, 'B', 'from C'));
+});
+
+test('the points of a round: 1 for each vote received, 2 for voting the true one, and nothing for voting your own', () => {
+  const game = table(['A', 'B', 'C', 'D', 'E']);
+  game.act('A', 'start');
+  upToVote(game, 'A', { B: 'from B', C: 'from C', D: 'from D', E: 'from E' });
+  game.act('B', 'vote', { entry: entryWith(game, 'B', 'the true meaning') }); // B +2
+  game.act('C', 'vote', { entry: entryWith(game, 'C', 'from B') }); // B +1
+  game.act('D', 'vote', { entry: entryWith(game, 'D', 'from D') }); // own: nothing
+  game.act('E', 'vote', { entry: entryWith(game, 'E', 'from B') }); // B +1
+  game.act('A', 'reveal');
+  assert.deepEqual(game.scores(), { A: 0, B: 4, C: 0, D: 0, E: 0 });
+  const result = game.state('E').result;
+  assert.equal(result.isVoid, false);
+  assert.equal(result.truth, 'the true meaning');
+  const fromB = result.entries.find(entry => entry.text === 'from B');
+  assert.equal(fromB.by, game.idOf('B'));
+  assert.deepEqual(fromB.voters.sort(), [game.idOf('C'), game.idOf('E')].sort());
+  assert.equal(result.entries.find(entry => entry.text === 'the true meaning').by, 'truth');
+  assert.equal(result.gained[game.idOf('B')], 4);
+});
+
+test('the coordinator earns 3 only when nobody chose the true meaning', () => {
+  const game = table(['A', 'B', 'C', 'D', 'E']);
+  game.act('A', 'start');
+  upToVote(game, 'A', { B: 'from B', C: 'from C', D: 'from D', E: 'from E' });
+  game.act('B', 'vote', { entry: entryWith(game, 'B', 'from C') });
+  game.act('C', 'vote', { entry: entryWith(game, 'C', 'from B') });
+  game.act('D', 'vote', { entry: entryWith(game, 'D', 'from B') });
+  game.act('E', 'vote', { entry: entryWith(game, 'E', 'from C') });
+  game.act('A', 'reveal');
+  assert.deepEqual(game.scores(), { A: 3, B: 2, C: 2, D: 0, E: 0 });
+});
+
+test('with three or four, the coordinator\'s invented definition earns its votes, unless everyone voted it', () => {
+  const some = table(['A', 'B', 'C', 'D']);
+  some.act('A', 'start');
+  assert.deepEqual(codes(some.act('A', 'word', { word: 'W', truth: 'T' })), ['bleff_bluff']);
+  upToVote(some, 'A', { B: 'from B', C: 'from C', D: 'from D' });
+  some.act('B', 'vote', { entry: entryWith(some, 'B', 'invented by the coordinator') });
+  some.act('C', 'vote', { entry: entryWith(some, 'C', 'invented by the coordinator') });
+  some.act('D', 'vote', { entry: entryWith(some, 'D', 'the true meaning') });
+  some.act('A', 'reveal');
+  assert.deepEqual(some.scores(), { A: 2, B: 0, C: 0, D: 2 }, 'two votes for the invention; someone found the true one, so no 3');
+
+  const all = table(['A', 'B', 'C', 'D']);
+  all.act('A', 'start');
+  upToVote(all, 'A', { B: 'from B', C: 'from C', D: 'from D' });
+  for (const name of ['B', 'C', 'D']) all.act(name, 'vote', { entry: entryWith(all, name, 'invented by the coordinator') });
+  all.act('A', 'reveal');
+  assert.deepEqual(all.scores(), { A: 3, B: 0, C: 0, D: 0 }, 'everyone voted the invention: only the 3');
+
+  const mixed = table(['A', 'B', 'C', 'D']);
+  mixed.act('A', 'start');
+  upToVote(mixed, 'A', { B: 'from B', C: 'from C', D: 'from D' });
+  mixed.act('B', 'vote', { entry: entryWith(mixed, 'B', 'invented by the coordinator') });
+  mixed.act('C', 'vote', { entry: entryWith(mixed, 'C', 'from B') });
+  mixed.act('D', 'vote', { entry: entryWith(mixed, 'D', 'from B') });
+  mixed.act('A', 'reveal');
+  assert.deepEqual(mixed.scores(), { A: 4, B: 2, C: 0, D: 0 }, 'nobody found the true one (3) and one vote for the invention (1)');
+});
+
+test('a true definition handed in is set aside: 3 points, it is not read, and that player does not vote', () => {
+  const game = table(['A', 'B', 'C', 'D', 'E']);
+  game.act('A', 'start');
+  upToVote(game, 'A', { B: 'B knew it', C: 'from C', D: 'from D', E: 'from E' }, { correct: ['B'] });
+  assert.deepEqual(game.state('C').reading.map(entry => entry.text).sort(), ['from C', 'from D', 'from E', 'the true meaning']);
+  assert.equal(game.state('B').canVote, false);
+  assert.equal(game.state('A').toVote, 3);
+  game.act('B', 'vote', { entry: entryWith(game, 'C', 'from C') });
+  assert.deepEqual(game.state('A').voted, [], 'the vote of whoever was set aside is not taken');
+  game.act('C', 'vote', { entry: entryWith(game, 'C', 'the true meaning') });
+  game.act('D', 'vote', { entry: entryWith(game, 'D', 'from C') });
+  game.act('E', 'vote', { entry: entryWith(game, 'E', 'from C') });
+  game.act('A', 'reveal');
+  assert.deepEqual(game.scores(), { A: 0, B: 3, C: 4, D: 0, E: 0 });
+  assert.equal(game.state('D').result.entries.find(entry => entry.text === 'B knew it').aside, true);
+});
+
+test('more than one true definition handed in voids the round, and those players still get their 3', () => {
+  const game = table(['A', 'B', 'C', 'D', 'E']);
+  game.act('A', 'start');
+  upToVote(game, 'A', { B: 'B knew it', C: 'C knew it', D: 'from D', E: 'from E' }, { correct: ['B', 'C'] });
+  const state = game.state('D');
+  assert.equal(state.phase, 'reveal');
+  assert.equal(state.result.isVoid, true);
+  assert.deepEqual(game.scores(), { A: 0, B: 3, C: 3, D: 0, E: 0 });
+});
+
+test('the next round is coordinated by the next one at the table, and the points add up', () => {
+  const game = table(['A', 'B', 'C']);
+  game.act('A', 'start');
+  upToVote(game, 'A', { B: 'from B', C: 'from C' });
+  game.act('B', 'vote', { entry: entryWith(game, 'B', 'the true meaning') });
+  game.act('C', 'vote', { entry: entryWith(game, 'C', 'from B') });
+  game.act('A', 'reveal');
+  assert.deepEqual(game.scores(), { A: 0, B: 3, C: 0 });
+  game.act('C', 'next');
+  assert.equal(game.state('A').phase, 'reveal', 'only the coordinator, or whoever made the room, moves on');
+  game.act('A', 'next');
+  const next = game.state('A');
+  assert.deepEqual([next.round, next.phase, next.coord], [2, 'word', game.idOf('B')]);
+  assert.equal(next.word, '');
+  assert.equal(next.result, undefined);
+  upToVote(game, 'B', { A: 'from A', C: 'from C again' });
+  game.act('A', 'vote', { entry: entryWith(game, 'A', 'from C again') });
+  game.act('C', 'vote', { entry: entryWith(game, 'C', 'the true meaning') });
+  game.act('B', 'reveal');
+  assert.deepEqual(game.scores(), { A: 0, B: 3, C: 3 });
+  game.act('B', 'next');
+  assert.equal(game.state('A').coord, game.idOf('C'));
+  game.act('C', 'word', { word: 'W', truth: 'T', bluff: 'X' });
+  game.act('C', 'close');
+  game.act('C', 'read');
+  game.act('C', 'openVote');
+  game.act('C', 'reveal');
+  game.act('C', 'next');
+  assert.equal(game.state('A').coord, game.idOf('A'), 'and round the table again');
+});
+
+test('what arrives twice, late, or from whoever may not, changes nothing', () => {
+  const game = table(['A', 'B', 'C', 'D', 'E']);
+  game.act('A', 'start');
+  // Not the coordinator: cannot choose the word, close, read, open the vote or reveal.
+  game.act('B', 'word', { word: 'W', truth: 'T' });
+  assert.equal(game.state('A').phase, 'word');
+  game.act('A', 'word', { word: 'ZANGOLOTINO', truth: 'the true meaning' });
+  const version = game.state('A').v;
+  game.act('A', 'word', { word: 'OTHER', truth: 'other' });
+  assert.equal(game.state('B').word, 'ZANGOLOTINO', 'the word is chosen once');
+  assert.equal(game.state('A').v, version);
+  game.act('A', 'write', { text: 'the coordinator does not write' });
+  assert.deepEqual(game.state('B').wrote, []);
+  game.act('B', 'write', { text: 'first' });
+  game.act('B', 'write', { text: 'second thoughts' });
+  assert.equal(game.state('B').mine, 'second thoughts');
+  assert.deepEqual(game.state('A').wrote, [game.idOf('B')], 'rewriting replaces: one definition each');
+  game.act('C', 'close');
+  assert.equal(game.state('A').phase, 'writing');
+  game.act('A', 'close');
+  game.act('C', 'write', { text: 'too late' });
+  assert.equal(game.state('C').mine, '', 'nothing is handed in after the coordinator closes');
+  game.act('B', 'read');
+  assert.equal(game.state('A').phase, 'review');
+  game.act('A', 'read', { correct: [] });
+  game.act('A', 'read', { correct: [] });
+  assert.equal(game.state('A').reading.length, 2, 'reading twice does not add the true definition twice');
+  game.act('B', 'openVote');
+  assert.equal(game.state('A').phase, 'reading');
+  game.act('A', 'openVote');
+  assert.deepEqual(codes(game.act('C', 'vote', { entry: 'not-an-entry' })), ['bleff_vote']);
+  game.act('A', 'vote', { entry: entryWith(game, 'C', 'second thoughts') });
+  assert.deepEqual(game.state('A').voted, []);
+  game.act('C', 'vote', { entry: entryWith(game, 'C', 'second thoughts') });
+  game.act('C', 'vote', { entry: entryWith(game, 'C', 'the true meaning') });
+  game.act('B', 'reveal');
+  assert.equal(game.state('A').phase, 'voting');
+  game.act('A', 'reveal');
+  game.act('A', 'reveal');
+  assert.deepEqual(game.scores(), { A: 0, B: 0, C: 2, D: 0, E: 0 }, 'a vote can be changed until the reveal, and the points are added once');
+  // A request of a round that is over.
+  const old = game.state('A').round;
+  game.act('A', 'next');
+  game.server.post('bleffAct', { code: game.code, token: game.tokens.A, act: 'next', round: old });
+  assert.equal(game.state('A').round, old + 1, 'a "next" that arrives twice moves on once');
+});
+
+test('whoever made the room ends the game: back to the lobby with the points at zero', () => {
+  const game = table(['A', 'B', 'C']);
+  game.act('A', 'start');
+  upToVote(game, 'A', { B: 'from B', C: 'from C' });
+  assert.equal(game.state('A').toVote, 2, 'the coordinator is told how many votes to expect');
+  game.act('B', 'vote', { entry: entryWith(game, 'B', 'the true meaning') });
+  game.act('A', 'reveal');
+  game.act('B', 'finish');
+  assert.equal(game.state('A').phase, 'reveal', 'a guest does not end the game');
+  game.act('A', 'finish');
+  const state = game.state('C');
+  assert.deepEqual([state.phase, state.round, state.word], ['lobby', 0, '']);
+  assert.deepEqual(game.scores(), { A: 0, B: 0, C: 0 });
+  assert.equal(state.result, undefined);
+  game.act('A', 'start');
+  assert.deepEqual([game.state('B').phase, game.state('B').round], ['word', 1]);
+});
+
+test('someone who joins in the middle of a round waits for the next one', () => {
+  const game = table(['A', 'B', 'C']);
+  game.act('A', 'start');
+  game.act('A', 'word', { word: 'W', truth: 'T', bluff: 'X' });
+  game.tokens.D = game.server.post('bleffJoin', { code: game.code, name: 'D' }).data.token;
+  game.act('D', 'write', { text: 'from D' });
+  assert.deepEqual(game.state('A').wrote, []);
+  game.act('A', 'close');
+  game.act('A', 'read');
+  game.act('A', 'openVote');
+  assert.equal(game.state('D').canVote, false);
+  game.act('A', 'reveal');
+  game.act('A', 'next');
+  assert.equal(game.state('D').players.find(player => player.name === 'D').playing, true);
+});
+
+test('taking a player out: only whoever made the room, or the player themselves; a round without its coordinator starts again', () => {
+  const game = table(['A', 'B', 'C', 'D']);
+  game.act('A', 'start');
+  upToVote(game, 'A', { B: 'from B', C: 'from C', D: 'from D' });
+  game.act('B', 'drop', { player: game.idOf('C') });
+  assert.equal(game.state('A').players.length, 4, 'a guest does not take another out');
+  const ids = { A: game.idOf('A'), B: game.idOf('B'), C: game.idOf('C'), D: game.idOf('D') };
+  game.act('A', 'drop', { player: ids.D });
+  assert.deepEqual(codes(game.server.post('bleffState', { code: game.code, token: game.tokens.D })), ['bleff_no_room']);
+  assert.equal(game.state('B').reading.some(entry => entry.text === 'from D'), false, 'what they wrote goes with them');
+  // The coordinator leaves: the next one coordinates a fresh round, and the room is theirs.
+  game.act('A', 'drop', { player: ids.A });
+  const state = game.state('B');
+  assert.deepEqual([state.phase, state.coord, state.host], ['word', ids.B, ids.B]);
+  assert.equal(state.players.length, 2);
+  game.act('B', 'drop', { player: ids.B });
+  assert.equal(game.server.post('bleffAct', { code: game.code, token: game.tokens.C, act: 'drop', player: ids.C }).data.gone, true);
+  assert.equal(Object.keys(game.server.properties()).some(key => key.startsWith('BLEFF_')), false, 'an empty room is deleted');
+});
+
+test('a phone that already has the latest state is told only that; and the room survives an emptied cache', () => {
+  const game = table(['A', 'B', 'C']);
+  const state = game.state('B');
+  const again = game.server.post('bleffState', { code: game.code, token: game.tokens.B, v: state.v }).data;
+  assert.equal(again.same, true);
+  assert.equal(again.players, undefined);
+  game.act('A', 'start');
+  assert.equal(game.server.post('bleffState', { code: game.code, token: game.tokens.B, v: state.v }).data.phase, 'word');
+  game.server.emptyCache();
+  assert.equal(game.state('B').phase, 'word');
+});
+
+test('texts are cut to their limit, and the fullest room fits in one property', () => {
+  const names = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'].map(letter => letter + 'ñ'.repeat(40));
+  const game = table(names);
+  assert.equal(game.state(names[0]).players[0].name.length, 24);
+  const long = 'ñandú '.repeat(200);
+  game.act(names[0], 'start');
+  game.act(names[0], 'word', { word: long, truth: long });
+  names.slice(1).forEach((name, index) => game.act(name, 'write', { text: index + long }));
+  game.act(names[0], 'close');
+  game.act(names[0], 'read', { correct: [] });
+  game.act(names[0], 'openVote');
+  const reading = game.state(names[1]).reading;
+  assert.equal(reading.length, 8);
+  assert.ok(reading.every(entry => entry.text.length <= 280));
+  for (const name of names.slice(1)) game.act(name, 'vote', { entry: reading[0].id });
+  assert.equal(game.act(names[0], 'reveal').ok, true);
+  const stored = Object.entries(game.server.properties()).find(([key]) => key.startsWith('BLEFF_'))[1];
+  assert.ok(Buffer.byteLength(stored, 'utf8') < 8000, `the room takes ${Buffer.byteLength(stored, 'utf8')} bytes`);
+});
+
+test('old rooms are deleted when a new one is made, and the collection\'s properties are left alone', () => {
+  const server = loadBackend({ properties: { SPREADSHEET_ID: 'x', WRITE_KEY: KEY } });
+  const made = [];
+  for (let index = 0; index < 20; index++) made.push(server.post('bleffCreate', { name: 'A' }, KEY).data.view.code);
+  const kept = Object.keys(server.properties());
+  assert.ok(kept.filter(key => key.startsWith('BLEFF_')).length <= 12);
+  assert.ok(kept.includes('SPREADSHEET_ID') && kept.includes('WRITE_KEY'));
+  assert.ok(kept.includes('BLEFF_' + made.at(-1)), 'the newest room is there');
+});
+
+test('while another request holds the lock, a change says "busy" and reading the state still answers', () => {
+  const busy = loadBackend({ properties: { SPREADSHEET_ID: 'x', WRITE_KEY: KEY }, busy: true });
+  assert.deepEqual(codes(busy.post('bleffJoin', { code: 'ABCD', name: 'D' })), ['busy']);
+  assert.deepEqual(codes(busy.post('bleffState', { code: 'ABCD', token: 'x' })), ['bleff_no_room']);
+});

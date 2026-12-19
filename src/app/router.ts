@@ -4,6 +4,7 @@ import { useSyncExternalStore } from 'react';
 //   #/            the collection
 //   #/game/60     a game's ficha, over the collection
 //   ?panel=filters   the «¿Qué jugamos?» panel
+//   #/bleff       the BLEFF mini app; #/bleff/ABCD, with a room's code already typed
 export type Route = { path: string; params: Record<string, string> };
 
 type HistoryState = { depth?: number } | null;
@@ -27,7 +28,8 @@ function parse(hash: string): Route {
   if (hash === cachedHash) return cachedRoute;
   const [rawPath, query = ''] = hash.replace(/^#/, '').split('?');
   cachedHash = hash;
-  cachedRoute = { path: rawPath.startsWith('/') ? rawPath : '/', params: Object.fromEntries(new URLSearchParams(query)) };
+  // «#bleff», as one would type it, is «#/bleff».
+  cachedRoute = { path: rawPath.startsWith('/') ? rawPath : `/${rawPath}`, params: Object.fromEntries(new URLSearchParams(query)) };
   return cachedRoute;
 }
 

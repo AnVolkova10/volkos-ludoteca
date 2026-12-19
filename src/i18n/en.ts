@@ -1,3 +1,5 @@
+import { bleffEn } from './bleff.en';
+
 export const en = {
   games: (count: number) => (count === 1 ? '1 game' : `${count} games`),
   ofGames: (shown: number, total: number) => `${shown} of ${total}`,
@@ -45,6 +47,7 @@ export const en = {
   },
   ficha: {
     back: 'Back to the collection',
+    miniApp: 'Play it with a phone each',
     previous: 'Previous game',
     next: 'Next game',
     players: 'Players',
@@ -132,6 +135,7 @@ export const en = {
     less: 'Less',
     more: 'More',
   },
+  bleff: bleffEn,
 };
 
 export type Dictionary = typeof en;

@@ -3,6 +3,7 @@
 // What each door takes. A save is never accepted as a GET: its key would travel in the address.
 const READ_ACTIONS = ['getBootstrap'];
 const WRITE_ACTIONS = ['checkKey', 'updateGame', 'updateRelated', 'saveLayout'];
+const BLEFF_ACTIONS = ['bleffCreate', 'bleffJoin', 'bleffState', 'bleffAct'];
 
 function doGet(e) {
   const action = String((e && e.parameter && e.parameter.action) || '');
@@ -28,6 +29,8 @@ function doPost(e) {
     if (!body || typeof body !== 'object') return refusal(action, 'invalid_json', 'El pedido no es JSON.');
     action = String(body.action || '');
     if (!action) return refusal(action, 'missing_action', 'Falta la acción.');
+    // BLEFF has rules of its own about who may do what (apps-script/Bleff.gs), and never opens the spreadsheet.
+    if (BLEFF_ACTIONS.indexOf(action) !== -1) return bleffRoute(action, body);
     if (WRITE_ACTIONS.indexOf(action) === -1) return refusal(action, 'unsupported_action', 'Acción no soportada: ' + action + '.');
 
     const denied = keyProblem(body.key);

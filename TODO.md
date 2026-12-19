@@ -206,7 +206,10 @@ Mañana probablemente entre gente a la app. Su pedido, en sus palabras:
 
 En su orden de importancia:
 
-- [ ] La mini app de BLEFF: cada uno escribe su definición en su teléfono, quien coordina las lee, se vota en la app y se descubre de quién era cada una. El reglamento, leído el 19/12 (el link de la ficha está caído; hay otra copia que anda).
+- [x] La mini app de BLEFF (19/12): <https://volkoteca.vercel.app/#/bleff>, que también abre con `#bleff` y desde la ficha de BLEFF. Cada uno escribe su definición en su teléfono, quien coordina las lee numeradas desde la pantalla, se vota en la app y se descubre de quién era cada una, con los puntos del reglamento. Crear una sala pide la clave; entrar, solo el código de cuatro letras o el link. Las salas no tocan la planilla. Cómo va, cómo está hecha y cómo se probó: [docs/BLEFF.md](docs/BLEFF.md).
+  - [x] El reglamento, leído el 19/12 (el link de la ficha está caído; hay otra copia que anda).
+  - [x] Probada contra Google con mesas de 4, 5 y 6 que entregan y votan en el mismo instante, y con cuatro teléfonos simulados en navegadores de verdad contra el backend publicado (versión 6): dos rondas enteras, 28 comprobaciones.
+  - [x] Cuatro cosas que Ángela no llegó a contestar quedaron como estaban propuestas (votación secreta y a la vez; los peones se mueven en el tablero de verdad; la definición inventada de quien coordina, sola con cuatro o menos; el reloj avisa y no corta). Pasan a «Cosas por cerrar».
 - [x] La vista 2D como una biblioteca (19/12): las mismas cajas de la 3D, con su color y su tamaño, acostadas en pilas, las grandes abajo, en estantes del ancho de la pantalla. En el teléfono se recorre hacia abajo; en la compu entra entera. Una carta suelta, que no tiene lugar para letras, muestra solo su emoji. Buscar o filtrar vuelve a apilar lo que queda. El orden es por tamaño: «Ordenar por» quedó solo en la lista.
 - [x] Una paleta más modesta (19/12): los colores de las opciones son los que Notion les da a sus etiquetas en fondo oscuro, apagados; un solo acento, arena, para lo que hay que hacer en cada pantalla; lo elegido entre varias cosas (la vista, el idioma, un tramo de tiempo) es un velo claro, sin color.
 - [x] Los modales, más modestos y modernos (19/12): la ficha, los filtros, el formulario y la clave son vidrio esmerilado sobre el cielo, con títulos más chicos y sin bloques de color. En la ficha, la caja dibujada pasó a ser un cuadrado del color de la caja con su emoji, y «Reglamento» dejó de ser un botón rojo.
@@ -266,6 +269,8 @@ Ver [docs/TORNEO.md](docs/TORNEO.md).
 | El dueño por defecto de cada juego figura como «Ángela» | Ángela | Queda |
 | Snake Papel (21): Ángela no dijo cómo es su caja | Ángela | Una hoja de papel blanca |
 | El reglamento de BLEFF cargado en su ficha ya no existe (el PDF de ruibalgames.com da 404). Hay otra copia que anda: `https://d26lpennugtm8s.cloudfront.net/stores/117/811/rte/Instrucciones-Bleff.pdf` | Ángela | Lo cambia ella desde el lápiz, o lo pide |
+| BLEFF: jugar una ronda con teléfonos de verdad antes de la reunión del 20/12. Las pruebas fueron con teléfonos simulados | Ángela | Si algo falla en la mesa, los papelitos de siempre |
+| BLEFF: cuatro decisiones tomadas por Claude el 19/12, en la tabla de [docs/BLEFF.md](docs/BLEFF.md) (la votación, el final, la definición inventada, el reloj) | Ángela | Quedan como están |
 | LetraColor (37) y RAPIGRAMA (38) los tiene Aldi ahora (Ángela, 18/12). En la app es el campo «Quién lo tiene ahora», que hoy está vacío en los dos | Ángela | Lo carga ella desde la app |
 
 ## Backlog

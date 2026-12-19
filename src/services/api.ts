@@ -71,9 +71,9 @@ const refused = <TData>(action: string, code: string, message: string): ApiRespo
  * A save. The body goes as plain text, so the browser sends it without asking the backend first (Apps Script cannot
  * answer that question), and the key travels in the body, never in the address.
  */
-export async function postAction<TData>(action: string, payload: unknown, key: string): Promise<ApiResponse<TData | null>> {
+export async function postAction<TData>(action: string, payload: unknown, key: string, timeoutMs = SAVE_TIMEOUT_MS): Promise<ApiResponse<TData | null>> {
   const controller = new AbortController();
-  const timeout = window.setTimeout(() => controller.abort(), SAVE_TIMEOUT_MS);
+  const timeout = window.setTimeout(() => controller.abort(), timeoutMs);
   try {
     const response = await fetch(backendUrl(), {
       method: 'POST',

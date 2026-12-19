@@ -1,0 +1,63 @@
+# BLEFF, con un teléfono cada uno
+
+La mini app de BLEFF: <https://volkoteca.vercel.app/#/bleff> (también abre con `#bleff`). Se llega también desde la ficha de BLEFF, con «Jugarlo con un teléfono cada uno».
+
+La pidió Ángela el 19/12 para el 20/12. En sus palabras: «Todos escribimos con nuestra letra en un papel y después alguien tiene que leer eso. A veces caga la competencia alguien que no entiende la letra de otro o dice algo mal. Entonces me imaginaba todos escribiendo en la app y la persona que le toca, leerlo. Y después descubrir de quiénes eran y votar en la app.»
+
+## Qué reemplaza y qué no
+
+La app reemplaza los papelitos, la lectura de letras ajenas, la votación y la cuenta de puntos. Las tarjetas, el tablero y los peones siguen siendo los de la caja: quien coordina saca una tarjeta de verdad y copia la palabra y su definición, y al final de cada ronda cada uno avanza su peón lo que dice la app.
+
+## Cómo va una partida
+
+1. **La sala.** Alguien con la clave de la colección crea la sala y recibe un código de cuatro letras. Los demás entran con el código o con el link que se comparte desde la sala; solo ponen su nombre. Hacen falta tres para empezar y entran hasta ocho.
+2. **La palabra.** Quien coordina escribe la palabra y su definición verdadera, que solo ve esa persona. Con tres o cuatro en la mesa también inventa una definición propia (la variante del reglamento).
+3. **Escribir.** Cada uno escribe su definición en su teléfono. Corre un reloj de un minuto y medio, como el de arena: avisa, pero no corta. Quien coordina ve quién entregó y cierra cuando quiere. Hasta que cierra, cada uno puede cambiar la suya.
+4. **Revisar.** Quien coordina ve las definiciones sin nombre. Si alguien escribió el significado verdadero, la marca: se aparta, esa persona gana 3 puntos y no vota. Si marca más de una, la ronda se anula, cada una gana sus 3 y se saca otra tarjeta.
+5. **Leer.** Las definiciones aparecen numeradas en el teléfono de quien coordina, mezcladas una sola vez, con la verdadera entre ellas. Las lee en voz alta las veces que haga falta. Los demás no ven nada todavía.
+6. **Votar.** Quien coordina abre la votación y todos ven la misma lista, en el mismo orden. Cada uno toca la que cree verdadera y puede cambiar hasta que se revela. Se ve quién ya votó, no qué votó. Quien coordina no vota.
+7. **Revelar.** Se ve de quién era cada una, quién la votó, lo que ganó cada uno en la ronda y el total. Coordina el siguiente de la mesa.
+
+## Los puntos
+
+Los del reglamento de Ruibal:
+
+- 1 punto por cada voto que recibe tu definición.
+- 2 puntos por votar la verdadera.
+- 3 puntos si escribiste el significado verdadero (se aparta y no votás).
+- 3 puntos para quien coordina, solo si nadie eligió la verdadera.
+- Votar la propia se puede y no da nada.
+- Con tres o cuatro jugadores, la definición inventada por quien coordina gana 1 punto por voto, salvo que todos la voten: ahí gana solo los 3.
+
+## Lo que decidió Claude y Ángela puede cambiar
+
+Ángela no llegó a contestar estas cuatro preguntas el 19/12; se siguió con lo que estaba propuesto:
+
+| Tema | Cómo quedó | La otra opción |
+|---|---|---|
+| La votación | Secreta y a la vez, cada uno en su teléfono | Por turno y en voz alta, como dice el reglamento, con la app solo anotando |
+| El final | La app lleva los puntos y los peones se mueven en el tablero de verdad | Que la app diga quién ganó (hace falta saber cuántas casillas hay hasta GRAN BLEFF) |
+| La definición inventada de quien coordina | Sola, cuando son cuatro o menos | Elegirla al crear la sala |
+| El minuto y medio | Avisa y quien coordina cierra | Que corte solo |
+
+## Cómo está hecho
+
+- **Pantallas:** `src/screens/Bleff.tsx`, una página aparte que se baja solo cuando se abre: quien viene a jugar no carga la colección. El estado de la sala en el teléfono, en `src/bleff/room.ts`.
+- **Backend:** `apps-script/Bleff.gs`, cuatro acciones (`bleffCreate`, `bleffJoin`, `bleffState`, `bleffAct`). Una sala es un JSON chico en las propiedades del script, con una copia en la caché para las lecturas. **Nunca abre la planilla**: un invitado no puede tocar la colección.
+- **Quién puede qué:** crear una sala pide la clave de la colección. Todo lo demás pide el código de la sala y una ficha secreta que cada teléfono recibe al entrar y guarda. Quien creó la sala puede sacar a alguien y terminar la partida.
+- **El secreto lo cuida el backend:** antes de revelar, a ningún teléfono le llega de quién es cada definición, y cuál es la verdadera le llega solo a quien coordina.
+- **Sin tiempo real:** cada teléfono le pregunta al backend cada dos segundos, mientras la página está a la vista. Un cambio tarda en verse entre 1 y 4 segundos.
+- **Repetir no rompe:** un pedido que llega dos veces, o tarde, no cambia nada. Si el backend no contesta, el teléfono lo manda de nuevo solo. Recargar la página vuelve a la misma sala, como el mismo jugador, con lo que estaba escribiendo.
+- **Límites:** 8 jugadores, 280 caracteres por definición, 24 por nombre. Al crear una sala se borran las que nadie tocó en 30 horas.
+
+## Cómo se probó
+
+- `npm test`: las reglas, los puntos, quién puede qué y qué se le dice a cada teléfono (`tests/bleff.test.mjs`).
+- `node scripts/bleff-table.mjs [local|test|live] [jugadores] [rondas]`: juega una mesa entera contra un backend, con todos entregando y votando en el mismo instante, y dice cuánto tardó cada pedido. No deja ninguna sala.
+- El 19/12, contra Google: mesas de 4, 5 y 6. Todo lo entregado y votado a la vez llegó; leer el estado tarda 1 s, entregar o votar entre 1,5 y 3 s.
+- El 19/12, cuatro teléfonos simulados en navegadores de verdad contra el backend publicado: dos rondas enteras con recargas en el medio, un cambio de definición, uno que no entrega, una definición apartada, sacar a un jugador y terminar la partida.
+
+## Lo que falta
+
+- Que Ángela juegue una ronda con teléfonos de verdad antes de la reunión: es lo único que una prueba sin pantalla no reemplaza.
+- El plan B si algo falla en la mesa: los papelitos de siempre.

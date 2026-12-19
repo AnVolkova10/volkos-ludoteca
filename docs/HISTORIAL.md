@@ -2,6 +2,13 @@
 
 Registro de lo ya hecho. El plan vivo está en [TODO.md](../TODO.md), en la raíz.
 
+## BLEFF, con un teléfono cada uno (19/12/2026)
+
+- [x] La mini app, en `#/bleff`: sala con código, escribir, revisar, leer, votar y revelar, con los puntos del reglamento. El detalle, en [BLEFF.md](BLEFF.md).
+- [x] Backend en la versión 6: `apps-script/Bleff.gs`. Las salas viven en las propiedades del script y nunca abren la planilla. Los controles de siempre de la publicación pasaron antes y después.
+- [x] 130 tests (19 de BLEFF), lint y build. Mesas de 4, 5 y 6 contra Google, y cuatro teléfonos simulados en navegadores contra el backend publicado.
+- [x] El link desde la ficha de BLEFF.
+
 ## Para el 20/12: una interfaz más modesta (19/12/2026)
 
 - [x] **La vista 2D es una biblioteca plana:** las cajas de la 3D, con su color y su tamaño, apiladas en estantes del ancho de la pantalla (`shelve`, en `src/domain/space.ts`). Salieron las cajas dibujadas de colores y el orden por número.

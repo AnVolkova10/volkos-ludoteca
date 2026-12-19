@@ -1,0 +1,357 @@
+// BLEFF, the dictionary game, with one phone each: everyone types a definition, whoever coordinates reads them
+// aloud from the screen, everyone votes, and the app says whose each one was and counts the points.
+// The rules are the rulebook's (Ruibal). What a phone is told is decided here: before the reveal nobody is told who
+// wrote what, and only the coordinator is told which definition is the true one.
+//
+// A room is one small JSON in the script's properties. It never touches the spreadsheet: a guest, who has no key,
+// can play, and nothing a guest sends can reach the collection. Making a room does ask for the key.
+
+const BLEFF_PREFIX = 'BLEFF_';
+// So a room always fits in one property (9 kB) and a broken request cannot fill the store.
+const BLEFF_LIMITS = { players: 8, name: 24, word: 60, text: 280, rooms: 12, hours: 30, writeSeconds: 90, toStart: 3, cacheSeconds: 21600 };
+// No I and no O: they read as 1 and 0 when a code is said aloud.
+const BLEFF_LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+
+function bleffRandom(length, alphabet) {
+  let text = '';
+  for (let index = 0; index < length; index++) text += alphabet.charAt(Math.floor(Math.random() * alphabet.length));
+  return text;
+}
+
+function bleffStore() { return PropertiesService.getScriptProperties(); }
+
+// The room as it was last saved. A phone asks for it every couple of seconds, so that question is answered from
+// the cache (quick, and without spending the daily allowance of property reads); a change always starts from the
+// property, which is the one that counts.
+function bleffLoad(code, fromCache) {
+  if (!/^[A-Z]{4}$/.test(code)) return null;
+  let raw = fromCache ? CacheService.getScriptCache().get(BLEFF_PREFIX + code) : null;
+  if (!raw) raw = bleffStore().getProperty(BLEFF_PREFIX + code);
+  if (!raw) return null;
+  try { return JSON.parse(raw); } catch (error) { return null; }
+}
+
+function bleffSave(room) {
+  room.v += 1;
+  room.updated = Date.now();
+  const raw = JSON.stringify(room);
+  bleffStore().setProperty(BLEFF_PREFIX + room.code, raw);
+  CacheService.getScriptCache().put(BLEFF_PREFIX + room.code, raw, BLEFF_LIMITS.cacheSeconds);
+}
+
+function bleffForget(code) {
+  bleffStore().deleteProperty(BLEFF_PREFIX + code);
+  CacheService.getScriptCache().remove(BLEFF_PREFIX + code);
+}
+
+// One change to a room at a time: several people hand in their definition in the same seconds.
+function bleffLocked(action, work) {
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(LOCK_WAIT_MS)) return refusal(action, 'busy', 'Hay otro pedido en curso. Probá de nuevo.');
+  try { return work(); } finally { lock.releaseLock(); }
+}
+
+// Old rooms go when a new one is made: the ones nobody touched in a day, and the oldest beyond a handful.
+function bleffSweep() {
+  const store = bleffStore();
+  const rooms = store.getKeys().filter(function (key) { return key.indexOf(BLEFF_PREFIX) === 0; }).map(function (key) {
+    let updated = 0;
+    try { updated = JSON.parse(store.getProperty(key)).updated || 0; } catch (error) { updated = 0; }
+    return { key: key, updated: updated };
+  }).sort(function (a, b) { return b.updated - a.updated; });
+  const tooOld = Date.now() - BLEFF_LIMITS.hours * 3600 * 1000;
+  rooms.forEach(function (room, index) { if (room.updated < tooOld || index >= BLEFF_LIMITS.rooms - 1) bleffForget(room.key.slice(BLEFF_PREFIX.length)); });
+}
+
+function bleffText(value, limit) {
+  return typeof value === 'string' ? value.replace(/\s+/g, ' ').trim().slice(0, limit) : '';
+}
+
+// A new round: nothing written, nobody has voted, and whoever coordinates has to choose the word.
+function bleffNewRound(room, coord) {
+  room.round += 1;
+  room.phase = 'word';
+  room.coord = coord;
+  // With three or four at the table the coordinator also hands in a definition of their own invention.
+  room.variant = room.order.length <= 4;
+  room.word = '';
+  room.truth = '';
+  room.bluff = '';
+  room.deadline = 0;
+  room.entries = [];
+  room.reading = [];
+  room.votes = {};
+  room.result = null;
+  // Who plays this round: whoever is at the table when it starts. Someone who joins later waits for the next one.
+  room.playing = room.order.slice();
+}
+
+function bleffNext(room, after) {
+  const at = room.order.indexOf(after);
+  return room.order[(at + 1) % room.order.length];
+}
+
+// What the round gave each one, by the rulebook:
+//   1 point for each vote your definition receives; 2 for voting the true meaning; 3 for having written the true
+//   one (it is set aside, and you do not vote); 3 for the coordinator only when nobody chose the true meaning.
+//   Voting your own definition is allowed and gives nothing. With the variant for 3 or 4, the coordinator's invented
+//   definition earns its votes too, unless everyone voted it: then the coordinator gets only the 3.
+//   With more than one true definition handed in, the round is void and those players still get their 3.
+function bleffScore(room) {
+  const gained = {};
+  room.playing.forEach(function (id) { gained[id] = 0; });
+  const aside = room.entries.filter(function (entry) { return entry.correct; });
+  aside.forEach(function (entry) { gained[entry.by] += 3; });
+  if (aside.length > 1) return { gained: gained, isVoid: true };
+
+  const byId = {};
+  room.entries.forEach(function (entry) { byId[entry.id] = entry; });
+  const voters = Object.keys(room.votes).filter(function (id) { return byId[room.votes[id]]; });
+  let onTruth = 0;
+  let onBluff = 0;
+  voters.forEach(function (voter) {
+    const entry = byId[room.votes[voter]];
+    if (entry.by === 'truth') { gained[voter] += 2; onTruth += 1; }
+    else if (entry.by === 'bluff') onBluff += 1;
+    else if (entry.by !== voter) gained[entry.by] += 1;
+  });
+  if (voters.length > 0 && onTruth === 0) gained[room.coord] += 3;
+  if (onBluff > 0 && onBluff < voters.length) gained[room.coord] += onBluff;
+  return { gained: gained, isVoid: false };
+}
+
+// What one phone is told. Before the reveal: no authors, and the true definition only to the coordinator.
+function bleffView(room, me) {
+  const isCoord = me === room.coord;
+  const view = {
+    code: room.code, v: room.v, now: Date.now(), round: room.round, phase: room.phase, me: me, host: room.host, coord: room.coord,
+    variant: room.variant, word: room.phase === 'lobby' || room.phase === 'word' ? '' : room.word, deadline: room.deadline,
+    players: room.order.map(function (id) { return { id: id, name: room.players[id].name, score: room.players[id].score, playing: room.playing.indexOf(id) !== -1 }; }),
+    wrote: room.entries.filter(function (entry) { return entry.by !== 'truth' && entry.by !== 'bluff'; }).map(function (entry) { return entry.by; }),
+    voted: Object.keys(room.votes),
+  };
+  const mine = room.entries.filter(function (entry) { return entry.by === me; })[0];
+  view.mine = mine ? mine.text : '';
+  if (isCoord && room.phase !== 'reveal') { view.truth = room.truth; view.bluff = room.bluff; }
+  // The coordinator checks what was handed in, without names, to set a true definition aside.
+  if (isCoord && room.phase === 'review') {
+    view.review = room.entries.filter(function (entry) { return entry.by !== 'truth' && entry.by !== 'bluff'; }).map(function (entry) { return { id: entry.id, text: entry.text }; });
+  }
+  // The definitions to read aloud, in an order shuffled once: the coordinator's phone first, everyone's to vote.
+  if ((isCoord && room.phase === 'reading') || room.phase === 'voting') {
+    const byId = {};
+    room.entries.forEach(function (entry) { byId[entry.id] = entry; });
+    view.reading = room.reading.map(function (id) { return { id: id, text: byId[id].text }; });
+  }
+  if (room.phase === 'voting') {
+    view.myVote = room.votes[me] || '';
+    view.canVote = !isCoord && room.playing.indexOf(me) !== -1 && !(mine && mine.correct);
+    // How many votes are expected: everyone who plays, but the coordinator and whoever was set aside.
+    view.toVote = room.playing.length - 1 - room.entries.filter(function (entry) { return entry.correct; }).length;
+  }
+  // The reveal: whose each definition was, who voted it, and what the round gave each one.
+  if (room.phase === 'reveal' && room.result) {
+    view.result = {
+      isVoid: room.result.isVoid,
+      truth: room.truth,
+      gained: room.result.gained,
+      entries: room.entries.map(function (entry) {
+        return { id: entry.id, text: entry.text, by: entry.by, aside: entry.correct === true, voters: Object.keys(room.votes).filter(function (id) { return room.votes[id] === entry.id; }) };
+      }),
+    };
+  }
+  return view;
+}
+
+function bleffRefuse(action, code, message) {
+  return jsonResponse(false, null, [createIssue('error', code, message)], { action: action });
+}
+
+// Every BLEFF request. Making a room asks for the key; everything else, for the room's code and the player's token.
+function bleffRoute(action, body) {
+  const payload = body.payload && typeof body.payload === 'object' ? body.payload : {};
+  if (action === 'bleffCreate') {
+    const denied = keyProblem(body.key);
+    if (denied) return jsonResponse(false, null, [denied], { action: action });
+  }
+  // Reading the state changes nothing and takes no lock: it is what every phone asks every few seconds.
+  if (action === 'bleffState') {
+    const room = bleffLoad(String(payload.code || ''), true);
+    const me = room ? bleffWho(room, payload.token) : null;
+    if (!room || !me) return bleffRefuse(action, 'bleff_no_room', 'Esa sala no existe, o no estás en ella.');
+    if (payload.v === room.v) return jsonResponse(true, { same: true, v: room.v, now: Date.now() }, [], { action: action });
+    return jsonResponse(true, bleffView(room, me), [], { action: action });
+  }
+  return bleffLocked(action, function () {
+    if (action === 'bleffCreate') return bleffCreate(action, payload);
+    if (action === 'bleffJoin') return bleffJoin(action, payload);
+    if (action === 'bleffAct') return bleffAct(action, payload);
+    return bleffRefuse(action, 'unsupported_action', 'Acción no soportada: ' + action + '.');
+  });
+}
+
+function bleffWho(room, token) {
+  if (typeof token !== 'string' || token === '') return null;
+  const found = room.order.filter(function (id) { return room.players[id].token === token; });
+  return found.length === 1 ? found[0] : null;
+}
+
+function bleffAdd(room, name) {
+  const id = 'p' + (room.seq += 1);
+  room.players[id] = { name: name, token: bleffRandom(24, 'abcdefghijklmnopqrstuvwxyz0123456789'), score: 0 };
+  room.order.push(id);
+  return id;
+}
+
+function bleffCreate(action, payload) {
+  const name = bleffText(payload.name, BLEFF_LIMITS.name);
+  if (!name) return bleffRefuse(action, 'bleff_name', 'Falta tu nombre.');
+  bleffSweep();
+  let code = bleffRandom(4, BLEFF_LETTERS);
+  for (let tries = 0; tries < 20 && bleffStore().getProperty(BLEFF_PREFIX + code); tries++) code = bleffRandom(4, BLEFF_LETTERS);
+  const room = { code: code, v: 0, updated: 0, seq: 0, host: '', order: [], players: {}, round: 0, phase: 'lobby', coord: '', variant: false, word: '', truth: '', bluff: '', deadline: 0, entries: [], reading: [], votes: {}, result: null, playing: [] };
+  room.host = bleffAdd(room, name);
+  bleffSave(room);
+  return jsonResponse(true, { token: room.players[room.host].token, view: bleffView(room, room.host) }, [], { action: action });
+}
+
+// Joining with a token that is already in the room is coming back: the same player, after a reload.
+function bleffJoin(action, payload) {
+  const room = bleffLoad(bleffText(payload.code, 8).toUpperCase());
+  if (!room) return bleffRefuse(action, 'bleff_no_room', 'Esa sala no existe.');
+  const back = bleffWho(room, payload.token);
+  if (back) return jsonResponse(true, { token: room.players[back].token, view: bleffView(room, back) }, [], { action: action });
+  const name = bleffText(payload.name, BLEFF_LIMITS.name);
+  if (!name) return bleffRefuse(action, 'bleff_name', 'Falta tu nombre.');
+  if (room.order.length >= BLEFF_LIMITS.players) return bleffRefuse(action, 'bleff_full', 'La sala está llena.');
+  if (room.order.some(function (id) { return room.players[id].name.toLowerCase() === name.toLowerCase(); })) return bleffRefuse(action, 'bleff_name_taken', 'Ya hay alguien con ese nombre en la sala.');
+  const id = bleffAdd(room, name);
+  bleffSave(room);
+  return jsonResponse(true, { token: room.players[id].token, view: bleffView(room, id) }, [], { action: action });
+}
+
+// Everything a player does inside a room. A request that arrives twice, or after its moment passed, changes
+// nothing and answers the room as it is: a phone that did not hear the answer can simply send it again.
+function bleffAct(action, payload) {
+  const room = bleffLoad(String(payload.code || ''));
+  const me = room ? bleffWho(room, payload.token) : null;
+  if (!room || !me) return bleffRefuse(action, 'bleff_no_room', 'Esa sala no existe, o no estás en ella.');
+  const act = String(payload.act || '');
+  const isCoord = me === room.coord;
+  const isHost = me === room.host;
+  const sameRound = payload.round === room.round;
+  const done = function () { return jsonResponse(true, bleffView(room, me), [], { action: action }); };
+  const save = function () { bleffSave(room); return done(); };
+
+  if (act === 'start') {
+    if (!isHost || room.phase !== 'lobby') return done();
+    if (room.order.length < BLEFF_LIMITS.toStart) return bleffRefuse(action, 'bleff_few', 'Hacen falta ' + BLEFF_LIMITS.toStart + ' para jugar.');
+    bleffNewRound(room, room.host);
+    return save();
+  }
+  if (act === 'drop') {
+    // Whoever made the room takes someone out; anyone takes themselves out.
+    const target = String(payload.player || '');
+    if ((!isHost && target !== me) || !room.players[target]) return done();
+    const wasCoord = target === room.coord;
+    const follows = room.order.length > 1 ? bleffNext(room, target) : '';
+    room.order = room.order.filter(function (id) { return id !== target; });
+    room.playing = room.playing.filter(function (id) { return id !== target; });
+    delete room.players[target];
+    delete room.votes[target];
+    room.entries = room.entries.filter(function (entry) { return entry.by !== target; });
+    room.reading = room.reading.filter(function (id) { return room.entries.some(function (entry) { return entry.id === id; }); });
+    if (room.order.length === 0) { bleffForget(room.code); return jsonResponse(true, { gone: true }, [], { action: action }); }
+    if (target === room.host) room.host = room.order[0];
+    // Without its coordinator the round cannot go on: a new one starts with whoever was next.
+    if (wasCoord && room.phase !== 'lobby') bleffNewRound(room, follows);
+    return save();
+  }
+  if (act === 'finish') {
+    // The game is over: back to the lobby, with the points at zero, for another one with whoever is here.
+    if (!isHost || room.phase === 'lobby') return done();
+    room.order.forEach(function (id) { room.players[id].score = 0; });
+    bleffNewRound(room, room.host);
+    room.round = 0;
+    room.phase = 'lobby';
+    room.playing = [];
+    return save();
+  }
+  if (!sameRound) return done();
+
+  if (act === 'word') {
+    if (!isCoord || room.phase !== 'word') return done();
+    const word = bleffText(payload.word, BLEFF_LIMITS.word);
+    const truth = bleffText(payload.truth, BLEFF_LIMITS.text);
+    const bluff = bleffText(payload.bluff, BLEFF_LIMITS.text);
+    if (!word || !truth) return bleffRefuse(action, 'bleff_word', 'Falta la palabra o su definición verdadera.');
+    if (room.variant && !bluff) return bleffRefuse(action, 'bleff_bluff', 'Con tres o cuatro jugadores, quien coordina también inventa una definición.');
+    room.word = word;
+    room.truth = truth;
+    room.bluff = room.variant ? bluff : '';
+    room.phase = 'writing';
+    room.deadline = Date.now() + BLEFF_LIMITS.writeSeconds * 1000;
+    return save();
+  }
+  if (act === 'write') {
+    if (isCoord || room.phase !== 'writing' || room.playing.indexOf(me) === -1) return done();
+    const text = bleffText(payload.text, BLEFF_LIMITS.text);
+    room.entries = room.entries.filter(function (entry) { return entry.by !== me; });
+    if (text) room.entries.push({ id: bleffRandom(6, 'abcdefghijklmnopqrstuvwxyz'), by: me, text: text });
+    return save();
+  }
+  if (act === 'close') {
+    if (!isCoord || room.phase !== 'writing') return done();
+    room.phase = 'review';
+    return save();
+  }
+  if (act === 'read') {
+    // The coordinator says which of the definitions handed in are the true one, if any, and reading begins.
+    if (!isCoord || room.phase !== 'review') return done();
+    const correct = Array.isArray(payload.correct) ? payload.correct : [];
+    room.entries.forEach(function (entry) { entry.correct = correct.indexOf(entry.id) !== -1; });
+    room.entries.push({ id: bleffRandom(6, 'abcdefghijklmnopqrstuvwxyz'), by: 'truth', text: room.truth });
+    if (room.variant) room.entries.push({ id: bleffRandom(6, 'abcdefghijklmnopqrstuvwxyz'), by: 'bluff', text: room.bluff });
+    if (room.entries.filter(function (entry) { return entry.correct; }).length > 1) return bleffReveal(room, save);
+    // Read in an order shuffled once, the same on every phone. A true definition handed in is not read.
+    const ids = room.entries.filter(function (entry) { return !entry.correct; }).map(function (entry) { return entry.id; });
+    for (let index = ids.length - 1; index > 0; index--) {
+      const other = Math.floor(Math.random() * (index + 1));
+      const kept = ids[index]; ids[index] = ids[other]; ids[other] = kept;
+    }
+    room.reading = ids;
+    room.phase = 'reading';
+    return save();
+  }
+  if (act === 'openVote') {
+    if (!isCoord || room.phase !== 'reading') return done();
+    room.phase = 'voting';
+    return save();
+  }
+  if (act === 'vote') {
+    const mine = room.entries.filter(function (entry) { return entry.by === me; })[0];
+    if (isCoord || room.phase !== 'voting' || room.playing.indexOf(me) === -1 || (mine && mine.correct)) return done();
+    if (room.reading.indexOf(payload.entry) === -1) return bleffRefuse(action, 'bleff_vote', 'Esa definición no está entre las que se leyeron.');
+    room.votes[me] = payload.entry;
+    return save();
+  }
+  if (act === 'reveal') {
+    if (!isCoord || room.phase !== 'voting') return done();
+    return bleffReveal(room, save);
+  }
+  if (act === 'next') {
+    if ((!isCoord && !isHost) || room.phase !== 'reveal') return done();
+    bleffNewRound(room, bleffNext(room, room.coord));
+    return save();
+  }
+  return bleffRefuse(action, 'unsupported_action', 'BLEFF no sabe hacer eso: ' + act + '.');
+}
+
+// The round is over: the points are counted and added, and everyone is told whose each definition was.
+function bleffReveal(room, save) {
+  const score = bleffScore(room);
+  Object.keys(score.gained).forEach(function (id) { if (room.players[id]) room.players[id].score += score.gained[id]; });
+  room.result = { isVoid: score.isVoid, gained: score.gained };
+  room.phase = 'reveal';
+  return save();
+}

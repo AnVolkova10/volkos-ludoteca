@@ -81,6 +81,10 @@ export function loadBackend({ tabs = {}, properties = { SPREADSHEET_ID: 'sheet-u
   const spreadsheet = { getName: () => 'In memory', getSheetByName: name => sheets.get(name) ?? null };
   const opened = [];
   const locks = { taken: 0, released: 0 };
+  // The script's properties, as text, the way Apps Script keeps them.
+  const store = Object.fromEntries(Object.entries(properties).map(([key, value]) => [key, String(value)]));
+  // The script's cache: quick, and Google may empty it whenever it likes.
+  const cache = {};
   const sandbox = {
     Date,
     console,
@@ -93,7 +97,21 @@ export function loadBackend({ tabs = {}, properties = { SPREADSHEET_ID: 'sheet-u
         return spreadsheet;
       },
     },
-    PropertiesService: { getScriptProperties: () => ({ getProperty: key => properties[key] ?? null }) },
+    PropertiesService: {
+      getScriptProperties: () => ({
+        getProperty: key => store[key] ?? null,
+        setProperty: (key, value) => { if (String(value).length > 9000) throw new Error('Argument too large: value'); store[key] = String(value); },
+        deleteProperty: key => { delete store[key]; },
+        getKeys: () => Object.keys(store),
+      }),
+    },
+    CacheService: {
+      getScriptCache: () => ({
+        get: key => cache[key] ?? null,
+        put: (key, value) => { cache[key] = String(value); },
+        remove: key => { delete cache[key]; },
+      }),
+    },
     ContentService: {
       MimeType: { JSON: 'application/json' },
       createTextOutput: text => ({ text, mime: '', setMimeType(mime) { this.mime = mime; return this; }, getContent() { return this.text; } }),
@@ -109,6 +127,10 @@ export function loadBackend({ tabs = {}, properties = { SPREADSHEET_ID: 'sheet-u
   return {
     opened,
     locks,
+    /** The script's properties as they are now. */
+    properties: () => ({ ...store }),
+    /** Empties the script's cache, as Google does when it likes. */
+    emptyCache: () => { for (const key of Object.keys(cache)) delete cache[key]; },
     /** The rows of a tab as they are now, and what was written to it: [{ row, column, value }]. */
     rows: name => sheets.get(name).rows.map(row => [...row]),
     writes: name => [...sheets.get(name).writes],

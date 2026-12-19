@@ -14,6 +14,7 @@
     "backend:local": "node scripts/local-backend.mjs",
     "backend:release": "node scripts/release-backend.mjs",
     "sheets": "node scripts/sheets.mjs",
+    "bleff:table": "node scripts/bleff-table.mjs",
     "brand": "node scripts/brand.mjs"
   },
   "dependencies": {

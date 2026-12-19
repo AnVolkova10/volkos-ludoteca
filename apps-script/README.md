@@ -15,6 +15,7 @@ Un archivo por responsabilidad. Apps Script los carga en un solo ámbito global.
 - `Values.gs`: cómo se lee una celda: vacío, número, casilla, texto o lista.
 - `Model.gs`: `getBootstrap`, la colección entera en un pedido.
 - `Write.gs`: guardar. Qué valor entra en cada tipo de campo, y la escritura de las celdas.
+- `Bleff.gs`: las salas de la mini app de BLEFF (`bleffCreate`, `bleffJoin`, `bleffState`, `bleffAct`, todas por POST). Viven en las propiedades del script, con copia en la caché, y nunca abren la planilla. Crear una sala pide la clave; lo demás, el código de la sala y la ficha del jugador. El detalle, en [docs/BLEFF.md](../docs/BLEFF.md). Se prueba contra un web app con `npm run bleff:table -- test`.
 
 ## Acciones
 
