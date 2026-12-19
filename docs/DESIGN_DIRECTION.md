@@ -1,4 +1,4 @@
-# Volko's Ludoteca — El estante
+# Volkoteca — El estante
 
 Dirección vigente desde el 18/12/2026. Ángela probó dos direcciones (el estante sobre azul noche y un mazo de cartas sobre papel) y eligió el estante, con los colores claros: el azul no le gustó.
 

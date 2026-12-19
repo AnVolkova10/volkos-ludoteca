@@ -77,7 +77,7 @@ export function App() {
       <Sky />
       <header className={styles.top}>
         <div className={styles.brand}>
-          <h1>Volko’s Ludoteca</h1>
+          <h1>Volkoteca</h1>
           <p aria-live="polite">{!collection ? ' ' : showingArchived ? t.edit.archivedCount(shown.length) : shown.length === total ? t.games(total) : t.ofGames(shown.length, total)}</p>
         </div>
         <div className={styles.tools}>

@@ -1,10 +1,10 @@
-# Pautas para agentes — Volko's Ludoteca
+# Pautas para agentes — Volkoteca
 
 Para cualquier agente que Ángela use en este repo (Claude, Astra, Gemini u otro). Leé esto entero antes de tocar algo.
 
 ## Qué es
 
-La app con la colección de juegos de mesa de Ángela: <https://volkos-ludoteca.vercel.app>. Los datos viven en una planilla de Google; la app los lee y los edita a través de un backend en Apps Script. Hasta el 18/12/2026 la colección estaba en Notion (la base «My Boardgames»). Notion ya no se usa: quedó como archivo.
+La app con la colección de juegos de mesa de Ángela: <https://volkoteca.vercel.app>. Los datos viven en una planilla de Google; la app los lee y los edita a través de un backend en Apps Script. Hasta el 18/12/2026 la colección estaba en Notion (la base «My Boardgames»). Notion ya no se usa: quedó como archivo.
 
 - El plan y lo pendiente: [TODO.md](TODO.md).
 - Cómo está armado: [docs/PROJECT_CONTEXT.md](docs/PROJECT_CONTEXT.md) y [docs/MODELO_DE_DATOS.md](docs/MODELO_DE_DATOS.md).

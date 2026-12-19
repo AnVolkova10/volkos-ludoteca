@@ -1,4 +1,4 @@
-# Project Context - Volko's Ludoteca
+# Project Context - Volkoteca
 
 Estado al 18/12/2026: Sprint 0 cerrado y Sprint 1 casi cerrado. La planilla de Google tiene los 114 juegos, el backend de Apps Script está publicado como web app y la app lo lee. El repo está en GitHub, privado. Falta que Ángela autorice el script y que publique el sitio en Vercel.
 
@@ -6,7 +6,7 @@ Estado al 18/12/2026: Sprint 0 cerrado y Sprint 1 casi cerrado. La planilla de G
 
 Una app web personal con la colección de juegos de mesa de Ángela. Reemplaza a su base de Notion «My Boardgames», que con 113 juegos y 30 columnas se volvió lenta: entrar a un juego, volver y entrar a otro tarda demasiado.
 
-Nombre de trabajo: Volko's Ludoteca. Repo: `volkos-ludoteca`.
+Nombre: Volkoteca, desde el 19/12/2026 (antes, «Volko's Ludoteca»; el nombre lo sugirió la hermana de Ángela). El repo y su carpeta conservan el nombre viejo, `volkos-ludoteca`. Dirección: <https://volkoteca.vercel.app>.
 
 ## Para qué, en orden de importancia
 
@@ -91,7 +91,7 @@ Dichos por Ángela el 11/12/2026:
 - La carpeta `Notion\` es de solo lectura.
 - Los datos raros de la exportación no se corrigen por cuenta propia.
 - Es un proyecto personal: nada sale a Claude web (artifacts, Claude Docs, conectores de claude.ai, agentes en la nube). Notion entra como servidor local.
-- Sus pendientes los anota en Notion, en Personal / Projects / Volko's Ludoteca. Se leen de ahí cuando lo pide y se pasan al TODO. Esa página no se edita, ni ninguna otra parte de Notion, salvo que lo pida; antes de editar algo en Notion se lee su manual «Notion Agent».
+- Sus pendientes los anota en Notion, en Personal / Projects / Volko's Ludoteca (esa página conserva el nombre viejo). Se leen de ahí cuando lo pide y se pasan al TODO. Esa página no se edita, ni ninguna otra parte de Notion, salvo que lo pida; antes de editar algo en Notion se lee su manual «Notion Agent».
 
 ## Documentos
 

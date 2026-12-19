@@ -1,6 +1,6 @@
 # Apps Script
 
-El backend de Volko's Ludoteca: un web app de Google Apps Script que lee la planilla y guarda en ella. Los `.gs` de esta carpeta y `appsscript.json` se suben y se publican con [clasp](https://github.com/google/clasp); no se copia nada a mano en el editor.
+El backend de Volkoteca: un web app de Google Apps Script que lee la planilla y guarda en ella. Los `.gs` de esta carpeta y `appsscript.json` se suben y se publican con [clasp](https://github.com/google/clasp); no se copia nada a mano en el editor.
 
 Leer no pide nada. Guardar pide la clave.
 

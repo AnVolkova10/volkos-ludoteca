@@ -3,7 +3,7 @@ import { postAction } from '@/services/api';
 
 // Anyone with the link reads the collection. Editing asks for the key, once per device: it is kept here and goes
 // with every save. The backend is the one that decides; this only remembers what was typed.
-const KEY = 'volkos-ludoteca:write-key';
+const KEY = 'volkoteca:write-key';
 
 /** Why a key did not work: it is not the key, the backend has none set, or the backend did not answer. */
 export type KeyProblem = 'refused' | 'closed' | 'unreachable';

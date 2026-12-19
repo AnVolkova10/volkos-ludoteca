@@ -2,6 +2,14 @@
 
 Registro de lo ya hecho. El plan vivo está en [TODO.md](../TODO.md), en la raíz.
 
+## El nombre: Volkoteca (19/12/2026)
+
+La hermana de Ángela sugirió el nombre y Ángela lo tomó. Hasta acá la app se llamaba «Volko's Ludoteca», y así figura en todo lo que sigue.
+
+- [x] Cambió el nombre que se ve: la app, la pestaña, la vista previa al compartir con su imagen, la app instalada y los íconos.
+- [x] La dirección pasa a `volkoteca.vercel.app`. El dominio lo suma Ángela en Vercel.
+- [x] El repo, su carpeta, el proyecto de Apps Script y la página de Notion conservan el nombre viejo.
+
 ## Sprint 3 · La biblioteca 3D (empezado el 18/12/2026)
 
 Primera etapa: verla. Mover las cajas viene después de que Ángela la mire.

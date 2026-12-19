@@ -1,7 +1,7 @@
 {
-  "name": "Volko's Ludoteca",
-  "short_name": "Ludoteca",
-  "description": "La ludoteca de Volko: todos sus juegos de mesa, para elegir qué jugar.",
+  "name": "Volkoteca",
+  "short_name": "Volkoteca",
+  "description": "Volkoteca, la ludoteca de Volko: todos sus juegos de mesa, para elegir qué jugar.",
   "lang": "es",
   "start_url": "./",
   "scope": "./",
@@ -10,7 +10,7 @@
   "background_color": "#0a0f26",
   "theme_color": "#0a0f26",
   "icons": [
-    { "src": "icons/ludoteca-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
-    { "src": "icons/ludoteca-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+    { "src": "icons/volkoteca-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icons/volkoteca-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
   ]
 }

@@ -53,7 +53,7 @@ const og = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" vi
   <rect x="60" y="470" width="1080" height="22" rx="4" fill="#2f4a9c"/>
   <rect x="60" y="486" width="1080" height="6" fill="#1a2960"/>
   <g transform="translate(92 520) scale(0.7)"><path d="${MEEPLE}" fill="${RED}"/></g>
-  <text x="180" y="578" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-weight="700" font-size="64" fill="${INK}">Volko's Ludoteca</text>
+  <text x="180" y="578" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-weight="700" font-size="64" fill="${INK}">Volkoteca</text>
 </svg>`;
 
 // An .ico that holds one PNG: every browser that still asks for favicon.ico reads it.
@@ -72,10 +72,10 @@ function icoOf(png, size) {
 }
 
 mkdirSync(join(PUBLIC, 'icons'), { recursive: true });
-writeFileSync(join(PUBLIC, 'icons', 'ludoteca.svg'), tabIcon);
+writeFileSync(join(PUBLIC, 'icons', 'volkoteca.svg'), tabIcon);
 for (const size of [180, 192, 512]) {
-  await sharp(Buffer.from(icon), { density: 600 }).resize(size, size).png().toFile(join(PUBLIC, 'icons', `ludoteca-${size}.png`));
+  await sharp(Buffer.from(icon), { density: 600 }).resize(size, size).png().toFile(join(PUBLIC, 'icons', `volkoteca-${size}.png`));
 }
-writeFileSync(join(PUBLIC, 'icons', 'ludoteca.ico'), icoOf(await sharp(Buffer.from(tabIcon), { density: 300 }).resize(48, 48).png().toBuffer(), 48));
+writeFileSync(join(PUBLIC, 'icons', 'volkoteca.ico'), icoOf(await sharp(Buffer.from(tabIcon), { density: 300 }).resize(48, 48).png().toBuffer(), 48));
 await sharp(Buffer.from(og)).jpeg({ quality: 88 }).toFile(join(PUBLIC, 'og.jpg'));
-console.log('Written: public/icons/ludoteca.{svg,ico}, ludoteca-180/192/512.png and public/og.jpg');
+console.log('Written: public/icons/volkoteca.{svg,ico}, volkoteca-180/192/512.png and public/og.jpg');

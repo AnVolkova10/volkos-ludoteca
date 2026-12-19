@@ -89,7 +89,7 @@ test('how values read: ranges, big numbers whole, halves of complexity, and only
   assert.equal(safeLink('https://example.com/a.pdf'), 'https://example.com/a.pdf');
   assert.equal(safeLink('-'), '');
   assert.equal(safeLink('javascript:alert(1)'), '');
-  assert.equal(pageTitle('CATAN'), "CATAN · Volko's Ludoteca");
+  assert.equal(pageTitle('CATAN'), "CATAN · Volkoteca");
 });
 
 test('a long word shrinks the name a little, never below its floor; a short name stays as it is', () => {

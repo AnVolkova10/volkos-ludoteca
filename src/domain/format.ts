@@ -40,7 +40,7 @@ export function nameFit(name: string, letters: number, least = 0.74): number {
 }
 
 /** What the browser tab says on each page. The format is a proposal: see docs/TITULOS.md. */
-export const SITE_NAME = "Volko's Ludoteca";
+export const SITE_NAME = "Volkoteca";
 export function pageTitle(part?: string): string {
   return part ? `${part} · ${SITE_NAME}` : SITE_NAME;
 }

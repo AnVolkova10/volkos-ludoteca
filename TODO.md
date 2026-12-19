@@ -1,4 +1,4 @@
-# TODO - Volko's Ludoteca
+# TODO - Volkoteca
 
 Tablero vivo de la app: qué se hizo, qué sigue y en qué orden.
 
@@ -43,6 +43,7 @@ Tablero vivo de la app: qué se hizo, qué sigue y en qué orden.
 - [x] Se trabaja directo en `main`, que es el sitio publicado: «ya fue si sigue en vivo total la veo solo yo» (Ángela, 18/12).
 - [x] Guardados: el cambio se ve al instante y se manda por detrás; si falla, un aviso con «reintentar», y otro al cerrar con cambios sin mandar (Ángela, 18/12).
 - [x] El orden entre el estante 3D y el anotador le da igual: «la tenemos que terminar hoy» (Ángela, 18/12). Va primero el estante 3D, porque lo anotó en su «TO DO V1».
+- [x] La app se llama **Volkoteca** (Ángela, 19/12; lo sugirió su hermana). Antes, «Volko's Ludoteca». Su dirección pasa a <https://volkoteca.vercel.app>. El repo, su carpeta y la página de Notion conservan el nombre viejo. Lo anterior de este TODO y del historial nombra la app como se llamaba cuando se escribió.
 - [x] Cartógrafos: «Habilidades 2» y «Map Pack 4» quedan como dos productos, en azul. Ángela cree que no tiene ninguno, que es lo que dice la exportación (14/12).
 
 ## Sprint 0 - Base y pruebas de diseño (hecho)
@@ -184,6 +185,16 @@ Por hacer:
 - [x] Los juegos prestados, un poco más opacos (Ángela, 19/12: «está muy transparente; que se note igual que son diferentes»): de 40 % a 62 %, y siguen casi sin color.
 - [x] El ícono de la app instalada y la imagen para compartir, en el azul de la app, con estrellas (19/12).
 - [x] Hecho el 19/12: una caja que tiene otra persona se ve tenue y casi sin color en la biblioteca 3D, y al pasar por encima dice quién la tiene; en el estante 2D sale tenue y en la lista dice «lo tiene…». Lo pedido: que una caja se vea distinta cuando la tiene otra persona (Ángela, 18/12): «si lo tiene otra persona que aparezca diferente en la biblioteca, tal vez esto para después, pero me sirve para medir si lo tengo ahora o no». Es el campo «Quién lo tiene ahora».
+
+## El nombre nuevo: Volkoteca (19/12)
+
+- [x] El nombre en la app, en la pestaña, en la vista previa al compartir y su imagen, en la app instalada y en los íconos (que ahora se llaman `volkoteca.*`). La descripción lleva el nombre nuevo: «Volkoteca, la ludoteca de Volko: todos sus juegos de mesa, para elegir qué jugar.», como propuesta.
+- [x] La dirección que usa la vista previa pasó a `https://volkoteca.vercel.app`. Estaba libre el 19/12.
+- [x] Lo que guarda cada dispositivo (la copia, la clave, las preferencias) tomó el nombre nuevo. En la dirección nueva todo arranca vacío igual: hay que escribir la clave otra vez.
+- [ ] **Ángela:** en Vercel, sumar el dominio `volkoteca.vercel.app` al proyecto (Settings → Domains). Hasta entonces el sitio sigue en la dirección vieja y la vista previa al compartir apunta a una dirección que todavía no existe.
+- [ ] **Claude,** después: comprobar la dirección nueva, su vista previa y su imagen.
+
+Quedan con el nombre viejo, a propósito: el repo de GitHub y su carpeta, el proyecto de Apps Script, la página de Notion, y los documentos que copian palabras de Ángela o cuentan lo ya hecho.
 
 ## Sprint 4 - Anotador y partidas
 

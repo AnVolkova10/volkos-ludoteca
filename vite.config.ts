@@ -19,7 +19,7 @@ export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, '.', 'VITE_');
   return {
     base: './',
-    plugins: [react(), siteUrl(env.VITE_SITE_URL || 'https://volkos-ludoteca.vercel.app')],
+    plugins: [react(), siteUrl(env.VITE_SITE_URL || 'https://volkoteca.vercel.app')],
     server: { host: '0.0.0.0', port: PORT, strictPort: true, proxy: localBackend },
     preview: { host: '0.0.0.0', port: PORT, strictPort: true, proxy: localBackend },
     resolve: {

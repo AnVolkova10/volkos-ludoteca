@@ -7,7 +7,7 @@ import { useAccess } from './useAccess';
 
 // The collection opens from the copy kept on the device and is brought up to date behind it.
 // v1: the first shape. A change of shape gets a new key, and the old copy is dropped.
-const CACHE_KEY = 'volkos-ludoteca:collection:v1';
+const CACHE_KEY = 'volkoteca:collection:v1';
 
 type Cache = { collection: Collection; updatedAt: string };
 

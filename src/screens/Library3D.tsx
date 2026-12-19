@@ -41,7 +41,10 @@ const TURN_PER_PIXEL = 0.0034;
 const AWAY = 0.62;
 /** How long a box has to be held down before it is picked up. */
 const HOLD_MS = 550;
-/** Where each box was left on this device, from before the layout was saved with the collection. Read once, to carry it over. */
+/**
+ * Where each box was left on this device, from before the layout was saved with the collection. Read once, to carry
+ * it over. It keeps the app's old name on purpose: that is the name it was saved under.
+ */
 const LAYOUT_KEY = 'volkos-ludoteca:space:v1';
 
 const shade = (colour: string, by: number) => `#${new THREE.Color(colour).offsetHSL(0, 0, by).getHexString()}`;

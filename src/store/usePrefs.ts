@@ -3,7 +3,7 @@ import { NO_FILTERS, type Filters, type SortKey } from '@/domain/filters';
 import type { Lang } from '@/types';
 
 // What each device remembers: the language, the view and the order.
-const PREFS_KEY = 'volkos-ludoteca:prefs:v1';
+const PREFS_KEY = 'volkoteca:prefs:v1';
 
 /** space: the library in 3D. visual: the shelf, in 2D. text: the list. */
 export type View = 'space' | 'visual' | 'text';
