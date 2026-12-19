@@ -36,7 +36,6 @@
 .state { display: grid; justify-items: center; gap: 12px; padding: 64px 24px; text-align: center; color: var(--muted); }
 .stateTitle { font-size: 20px; font-weight: 800; font-stretch: 88%; color: var(--ink); }
 .primary { min-height: 46px; padding: 0 20px; border-radius: 14px; background: var(--accent); color: var(--on-accent); font-weight: 800; }
-.skies { display: flex; justify-content: center; padding: 18px 14px 4px; }
 .notice { margin: 0 14px 10px; padding: 8px 12px; border-radius: 10px; background: var(--surface); font-size: 13px; color: var(--muted); }
 
 .dock {

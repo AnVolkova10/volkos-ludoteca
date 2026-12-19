@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { navigate } from '@/app/router';
 import { BOX_HUES, boxHue } from '@/domain/boxes';
-import { SkyPicker } from '@/components/Sky';
 import { textOf } from '@/domain/filters';
 import { arrange, colourOf, extent, inkOn, isLayout, lift, place, restore, sameLayout, sizeOf, snapshot, type BoxSize, type Held, type Placed, type Pose, type Room } from '@/domain/space';
 import { useT } from '@/i18n';
@@ -21,8 +20,12 @@ import styles from './Library3D.module.css';
 // view is opened.
 
 const FONT = '"Bricolage Grotesque Variable", system-ui, sans-serif';
-const WOOD = '#b98852';
-const WOOD_DARK = '#8c6239';
+/** The bookcase is dark blue wood (Ángela, 19/12): the colour of its boards, of its grain, and of its back. */
+const WOOD = '#213473';
+const WOOD_LIGHT = '#3a55a8';
+const WOOD_SHADE = '#141f4d';
+const WOOD_BACK = '#0f1838';
+const GRID = '#9db4ff';
 /** How far a box comes out of the shelf when the pointer is over it, and when it is in the hand, in mm. */
 const PULL = 26;
 const IN_HAND = 190;
@@ -35,7 +38,7 @@ const FOLLOW = 0.42;
 const GLIDE = 0.1;
 const TURN_PER_PIXEL = 0.0034;
 /** How see-through a box is when someone else has the game. */
-const AWAY = 0.4;
+const AWAY = 0.62;
 /** How long a box has to be held down before it is picked up. */
 const HOLD_MS = 550;
 /** Where each box was left on this device, from before the layout was saved with the collection. Read once, to carry it over. */
@@ -79,6 +82,86 @@ function faceTexture(game: Game, long: number, thick: number, main: string, acce
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.anisotropy = 4;
+  return texture;
+}
+
+/** Wood: a blue board with its grain, long streaks that waver a little, and a knot or two. */
+function woodTexture(seed: number): THREE.CanvasTexture {
+  const size = 512;
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const context = canvas.getContext('2d');
+  let state = seed;
+  const roll = () => { state = (state * 1103515245 + 12345) % 2147483648; return state / 2147483648; };
+  if (context) {
+    context.fillStyle = WOOD;
+    context.fillRect(0, 0, size, size);
+    for (let line = 0; line < 170; line += 1) {
+      const y = roll() * size;
+      const wave = 2 + roll() * 7;
+      const phase = roll() * Math.PI * 2;
+      context.strokeStyle = roll() < 0.5 ? WOOD_LIGHT : WOOD_SHADE;
+      context.globalAlpha = 0.1 + roll() * 0.26;
+      context.lineWidth = 0.6 + roll() * 2.6;
+      context.beginPath();
+      for (let x = 0; x <= size; x += 16) context[x === 0 ? 'moveTo' : 'lineTo'](x, y + Math.sin(x / (38 + wave * 9) + phase) * wave);
+      context.stroke();
+    }
+    for (let knot = 0; knot < 3; knot += 1) {
+      const x = roll() * size;
+      const y = roll() * size;
+      for (let ring = 1; ring <= 5; ring += 1) {
+        context.strokeStyle = WOOD_SHADE;
+        context.globalAlpha = 0.34 - ring * 0.05;
+        context.lineWidth = 1.4;
+        context.beginPath();
+        context.ellipse(x, y, ring * 9, ring * 3.2, 0, 0, Math.PI * 2);
+        context.stroke();
+      }
+    }
+    context.globalAlpha = 1;
+  }
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.anisotropy = 4;
+  return texture;
+}
+
+/** The base the library stands on: a grid of pale lines, see-through, that fades out towards its edges. */
+function gridTexture(cells: number): THREE.CanvasTexture {
+  const size = 1024;
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const context = canvas.getContext('2d');
+  if (context) {
+    context.fillStyle = 'rgba(70, 95, 200, 0.07)';
+    context.fillRect(0, 0, size, size);
+    context.strokeStyle = GRID;
+    context.globalAlpha = 0.7;
+    context.lineWidth = 2;
+    context.beginPath();
+    for (let line = 0; line <= cells; line += 1) {
+      const at = Math.round((line / cells) * size);
+      context.moveTo(at, 0); context.lineTo(at, size);
+      context.moveTo(0, at); context.lineTo(size, at);
+    }
+    context.stroke();
+    // Only its middle stays: the edges dissolve into the sky.
+    context.globalAlpha = 1;
+    context.globalCompositeOperation = 'destination-in';
+    const fade = context.createRadialGradient(size / 2, size / 2, size * 0.08, size / 2, size / 2, size / 2);
+    fade.addColorStop(0, 'rgba(0, 0, 0, 1)');
+    fade.addColorStop(0.4, 'rgba(0, 0, 0, 0.7)');
+    fade.addColorStop(0.82, 'rgba(0, 0, 0, 0)');
+    fade.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    context.fillStyle = fade;
+    context.fillRect(0, 0, size, size);
+  }
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.anisotropy = 8;
   return texture;
 }
 
@@ -148,16 +231,24 @@ function build(host: HTMLDivElement, label: HTMLDivElement, games: Game[], palet
   // Every change goes to the collection, whole: the queue of saves sends it behind.
   const remember = () => onArranged(snapshot(world.room, world.placed));
 
-  // The furniture: boards and sides, a dark back and the table beside it. No floor: it floats under the sky.
+  // The furniture: boards and sides of dark blue wood, a darker back, the table beside it, and under everything a
+  // see-through grid for it to stand on.
   const furniture = new THREE.Group();
   scene.add(furniture);
-  const wood = keep(new THREE.MeshLambertMaterial({ color: WOOD }));
-  const back = keep(new THREE.MeshLambertMaterial({ color: WOOD_DARK }));
+  // The grain runs along each board: across for a shelf, up for a side.
+  const along = keep(woodTexture(7));
+  const upright = keep(woodTexture(19));
+  upright.center.set(0.5, 0.5);
+  upright.rotation = Math.PI / 2;
+  const wood = keep(new THREE.MeshLambertMaterial({ map: along }));
+  const woodUp = keep(new THREE.MeshLambertMaterial({ map: upright }));
+  const back = keep(new THREE.MeshLambertMaterial({ color: WOOD_BACK }));
+  const base = keep(new THREE.MeshBasicMaterial({ map: keep(gridTexture(18)), transparent: true, depthWrite: false, side: THREE.DoubleSide }));
   const furnish = () => {
     for (const child of [...furniture.children]) { furniture.remove(child); ((child as THREE.Mesh).geometry as THREE.BufferGeometry).dispose(); }
     const { room } = world;
     for (const board of room.fixed) {
-      const mesh = new THREE.Mesh(new THREE.BoxGeometry(board.w, board.h, board.d), wood);
+      const mesh = new THREE.Mesh(new THREE.BoxGeometry(board.w, board.h, board.d), board.h > board.w ? woodUp : wood);
       mesh.position.set(board.x + board.w / 2, board.y + board.h / 2, -board.d / 2);
       furniture.add(mesh);
     }
@@ -165,6 +256,13 @@ function build(host: HTMLDivElement, label: HTMLDivElement, games: Game[], palet
     const panel = new THREE.Mesh(new THREE.PlaneGeometry(caseWidth, room.height), back);
     panel.position.set(room.inside.x0 + caseWidth / 2, room.height / 2, -room.depth + 1);
     furniture.add(panel);
+    // The base: square, wider than the library, a little forward so it is seen from the front too.
+    const side = room.width * 2.3;
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(side, side), base);
+    floor.rotation.x = -Math.PI / 2;
+    floor.position.set(room.width / 2, -2, -room.depth / 2 + side * 0.1);
+    floor.renderOrder = -1;
+    furniture.add(floor);
   };
   furnish();
 
@@ -575,7 +673,6 @@ export default function Library3D({ games, shown, layout, onArrange }: { games: 
           {!editing && refused && <button type="button" className={styles.tidy} onClick={() => navigate('/', { panel: 'key' })}>{t.space.enterKey}</button>}
           {turned && <button type="button" className={styles.tidy} onClick={() => scene.current?.faceIt()}>{t.space.faceIt}</button>}
           {editing && <button type="button" className={styles.tidy} onClick={() => scene.current?.tidy()}>{t.space.tidy}</button>}
-          {editing && <SkyPicker />}
         </div>
       )}
       {state === 'building' && <p className={styles.note}>{t.space.building}</p>}

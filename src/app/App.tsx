@@ -1,7 +1,7 @@
 import { Suspense, lazy, useEffect, useMemo } from 'react';
 import { Icon } from '@/components/Icon';
 import { SaveNotice } from '@/components/SaveNotice';
-import { Sky, SkyPicker } from '@/components/Sky';
+import { Sky } from '@/components/Sky';
 import { activeFilters, pickRandom, type SortKey } from '@/domain/filters';
 import { pageTitle } from '@/domain/format';
 import { useT } from '@/i18n';
@@ -135,9 +135,6 @@ export function App() {
         {collection && shown.length > 0 && view !== 'space' && (
           view === 'text' ? <TextView games={shown} /> : <ShelfView games={shown} />
         )}
-
-        {/* While a sky is being chosen: the five of them, for whoever edits. In the 3D library it is among its tools. */}
-        {collection && editing && view !== 'space' && <div className={styles.skies}><SkyPicker /></div>}
 
         {/* The library keeps every box in its place: what the filters leave out fades, it does not go away. */}
         {collection && view === 'space' && (

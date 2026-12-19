@@ -30,8 +30,9 @@
   --muted: #a9b1d8;
   --accent: #d8392b;
   --on-accent: #fff;
-  --wood: #b98852;
-  --wood-dark: #8c6239;
+  /* The shelves are dark blue wood, as in the 3D library. */
+  --wood: #2f4a9c;
+  --wood-dark: #1a2960;
   --token: #fffaf0;
   --shadow: 0 8px 22px rgb(0 0 0 / 0.5);
   color-scheme: dark;

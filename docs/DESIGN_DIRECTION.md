@@ -21,7 +21,9 @@ Abrir la app es pararse frente al estante de los juegos. Cada caja está ahí, p
 ## Lenguaje visual
 
 - **Color:** azul muy oscuro de fondo, superficies en azul un poco más claro, letras en blanco cálido, rojo para la acción principal y madera para los estantes.
-- **El cielo:** detrás de todo hay un cielo dibujado por la propia app, sin imágenes (`src/app/sky.ts`). Hay cinco para elegir: Nebulosa, Vía Láctea, Aurora, Constelaciones (con una rueda del zodíaco y constelaciones en dorado) y Eclipse. Quedó aplicado Constelaciones, elegido por Claude; Ángela los prueba con un selector que solo ve quien edita, y cuando elija uno el selector se va. Las cajas y las etiquetas usan la paleta de las piezas de madera: rojo, azul, amarillo, verde, violeta, naranja, rosa, marrón y gris.
+- **El cielo:** detrás de todo está la Vía Láctea, dibujada por la propia app, sin imágenes (`src/app/sky.ts`): una franja de estrellas que cruza el cielo, con el centro cálido. Ángela la eligió entre cinco el 19/12; las otras cuatro (nebulosa, aurora, constelaciones, eclipse) quedaron en el historial del repo.
+- **La biblioteca es de madera azul oscuro,** con sus vetas, y está parada sobre una base cuadriculada medio transparente que se desvanece hacia los bordes. Los estantes de la vista 2D son del mismo azul.
+- **Un juego prestado** se ve en su lugar, casi sin color y algo transparente, y dice quién lo tiene.
 - **Tipografía:** Bricolage Grotesque, variable, que se angosta para los nombres largos. Números tabulares.
 - **Tres maneras de mirar la misma colección:** la biblioteca en 3D, entera en la pantalla y sin scroll, que es la que abre una compu; el estante en 2D, que abre un teléfono; y la lista. En la 3D cada caja tiene el color y el tamaño de la de verdad, con su nombre en el lomo; se agarra manteniéndola apretada, y con el botón derecho se gira una caja (clic) o la cámara (arrastrando).
 - **El teclado nunca tapa lo que se está escribiendo.** El buscador, el panel de la clave y el formulario están pegados abajo, al alcance del pulgar, y suben con el teclado.

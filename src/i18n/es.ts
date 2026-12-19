@@ -79,7 +79,6 @@ export const es: Dictionary = {
     notFound: 'Ese juego no está en la colección.',
     groups: { play: 'En la mesa', personal: 'Para mí', links: 'Links', how: 'Cómo se juega', edition: 'Edición', parts: 'Piezas para reusar', box: 'La caja' },
   },
-  sky: { label: 'Cielo', names: ['Nebulosa', 'Vía Láctea', 'Aurora', 'Constelaciones', 'Eclipse'] },
   space: {
     label: 'La biblioteca en 3D: cada caja de la colección en sus estantes.',
     building: 'Armando la biblioteca…',

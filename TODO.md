@@ -178,7 +178,11 @@ Por hacer:
 - [x] Hecho el 19/12: arrastrando con el botón derecho la cámara gira alrededor de la biblioteca, hacia los costados y hacia arriba, mirando siempre al mismo punto; «De frente» la devuelve. Un clic derecho sin arrastrar sigue girando la caja. Al inclinarse, la cámara se aleja un poco para que todo siga entrando. El ángulo no se guarda. En pantalla táctil no hay forma de moverlo todavía. Lo pedido: mover el ángulo de la cámara (Ángela, 18/12): «las cartas o algunas cosas finitas no se ven bien, se ven como una línea, entonces eventualmente me gustaría poder tener un ángulo, tal vez apretando clic derecho en la pantalla podés mover la cámara, el ángulo; por el momento pienso siempre desde el mismo punto».
 - [x] Movimiento más suave y un poco más lento (Ángela, 19/12): la cámara llega deslizándose a donde se la gira y gira menos por cada píxel; las cajas se corren más despacio; la que va en la mano sigue al puntero sin quedar rígida.
 - [x] La app en azul oscuro con un cielo de fondo (Ángela, 19/12). Cinco cielos dibujados por la app: Nebulosa, Vía Láctea, Aurora, Constelaciones y Eclipse. Quedó aplicado Constelaciones. La biblioteca 3D ya no tiene piso: flota bajo el cielo.
-- [ ] **Ángela:** elegir el cielo. Con la clave aparece un selector «Cielo 1 a 5» (abajo en la 3D, al final de la lista en las otras vistas). Cuando elija, el selector se saca y queda ese para todos. Hoy la elección se guarda solo en ese dispositivo.
+- [x] **Ángela** eligió el cielo: la Vía Láctea, el número 2 (19/12). Quedó para todos; los otros cuatro y el selector se sacaron.
+- [x] La biblioteca en azul oscuro, con vetas de madera (Ángela, 19/12: «un buen azul oscuro lindo; si le podés hacer vetas de madera, mejor»). Los estantes de la vista 2D pasaron al mismo azul.
+- [x] Una base cuadriculada medio transparente bajo la biblioteca (Ángela, 19/12: «un piso medio transparente, como que esté en algo, pero también se vea… una base cuadriculada»). Se desvanece hacia los bordes.
+- [x] Los juegos prestados, un poco más opacos (Ángela, 19/12: «está muy transparente; que se note igual que son diferentes»): de 40 % a 62 %, y siguen casi sin color.
+- [x] El ícono de la app instalada y la imagen para compartir, en el azul de la app, con estrellas (19/12).
 - [x] Hecho el 19/12: una caja que tiene otra persona se ve tenue y casi sin color en la biblioteca 3D, y al pasar por encima dice quién la tiene; en el estante 2D sale tenue y en la lista dice «lo tiene…». Lo pedido: que una caja se vea distinta cuando la tiene otra persona (Ángela, 18/12): «si lo tiene otra persona que aparezca diferente en la biblioteca, tal vez esto para después, pero me sirve para medir si lo tengo ahora o no». Es el campo «Quién lo tiene ahora».
 
 ## Sprint 4 - Anotador y partidas
@@ -233,7 +237,6 @@ Ver [docs/TORNEO.md](docs/TORNEO.md).
 | Título y descripción: la propuesta de [docs/TITULOS.md](docs/TITULOS.md). Del ícono, Ángela ya pidió que vaya sin fondo (18/12, arriba) | Ángela | Quedan como están |
 | El dueño por defecto de cada juego figura como «Ángela» | Ángela | Queda |
 | Snake Papel (21): Ángela no dijo cómo es su caja | Ángela | Una hoja de papel blanca |
-| El ícono de la app instalada y la imagen para compartir siguen sobre papel crema, de cuando la app era clara | Ángela | Quedan así hasta que elija el cielo; después se rehacen en azul oscuro |
 | LetraColor (37) y RAPIGRAMA (38) los tiene Aldi ahora (Ángela, 18/12). En la app es el campo «Quién lo tiene ahora», que hoy está vacío en los dos | Ángela | Lo carga ella desde la app |
 
 ## Backlog
