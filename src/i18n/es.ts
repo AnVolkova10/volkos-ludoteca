@@ -84,6 +84,8 @@ export const es: Dictionary = {
     building: 'Armando la biblioteca…',
     failed: 'Este dispositivo no puede dibujar la biblioteca 3D.',
     useShelf: 'Abrir el estante',
+    howToMove: 'Mantené apretada una caja para agarrarla. Botón derecho: parada o acostada.',
+    tidy: 'Ordenar todo',
   },
   edit: {
     edit: 'Editar',

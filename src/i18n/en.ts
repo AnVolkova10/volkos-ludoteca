@@ -82,6 +82,8 @@ export const en = {
     building: 'Building the library…',
     failed: 'This device cannot draw the 3D library.',
     useShelf: 'Open the shelf',
+    howToMove: 'Hold a box down to pick it up. Right button: upright or lying.',
+    tidy: 'Tidy everything',
   },
   edit: {
     edit: 'Edit',

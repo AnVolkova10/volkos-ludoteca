@@ -33,5 +33,10 @@
 }
 .name[hidden] { display: none; }
 
+/* For whoever can move boxes: how, and a way back to tidy piles. */
+.tools { position: absolute; left: 8px; bottom: 6px; display: flex; align-items: center; gap: 12px; max-width: calc(100% - 16px); }
+.hint { font-size: 12.500px; color: var(--muted); }
+.tidy { min-height: 34px; padding: 0 12px; border-radius: 10px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); font-size: 13px; font-weight: 700; white-space: nowrap; }
+
 .note { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 12px; padding: 24px; text-align: center; color: var(--muted); font-weight: 600; }
 .fallback { min-height: 46px; padding: 0 20px; border-radius: 14px; background: var(--accent); color: var(--on-accent); font-weight: 800; }

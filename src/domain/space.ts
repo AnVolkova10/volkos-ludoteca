@@ -18,7 +18,7 @@ export interface Block { x: number; y: number; w: number; h: number; d: number }
 export interface Placed extends Block { id: number; pose: Pose }
 
 /** The furniture: what cannot move (boards, sides, the table) and how much room the whole of it takes. */
-export interface Room { width: number; height: number; depth: number; fixed: Block[]; shelves: number; inside: { x0: number; x1: number }; table: { x0: number; x1: number; y: number } }
+export interface Room { width: number; height: number; depth: number; fixed: Block[]; shelves: number; inner: number; inside: { x0: number; x1: number }; table: { x0: number; x1: number; y: number } }
 
 /** A single card is 0.3 mm thick. Thinner than this it could not be seen, nor picked up. */
 export const THINNEST = 4;
@@ -79,7 +79,7 @@ export function buildRoom(inner: number, shelves: number): Room {
     { x: caseWidth + TABLE_GAP, y: 0, w: BOARD, h: TABLE_HEIGHT - BOARD, d: SHELF_DEPTH },
     { x: caseWidth + TABLE_GAP + tableWidth - BOARD, y: 0, w: BOARD, h: TABLE_HEIGHT - BOARD, d: SHELF_DEPTH },
   ];
-  return { width: caseWidth + TABLE_GAP + tableWidth, height, depth: SHELF_DEPTH, fixed, shelves, inside: { x0: BOARD, x1: BOARD + inner }, table: { x0: caseWidth + TABLE_GAP, x1: caseWidth + TABLE_GAP + tableWidth, y: TABLE_HEIGHT } };
+  return { width: caseWidth + TABLE_GAP + tableWidth, height, depth: SHELF_DEPTH, fixed, shelves, inner, inside: { x0: BOARD, x1: BOARD + inner }, table: { x0: caseWidth + TABLE_GAP, x1: caseWidth + TABLE_GAP + tableWidth, y: TABLE_HEIGHT } };
 }
 
 interface Sized { id: number; size: BoxSize }
@@ -140,4 +140,163 @@ export function arrange(boxes: Sized[], aspect: number): { room: Room; placed: P
   }
   if (!best) throw new Error('No room could be made.');
   return { room: best.room, placed: best.placed };
+}
+
+// --- Moving boxes ---
+//
+// A box in the hand is out of the world. Letting it go at a point asks one question, answered by `place`: with the
+// box there, where does everything end up? It comes down onto whatever is under it (a board, the table, another box),
+// the boxes in its way slide aside with whatever is piled on them, and what loses its support falls. When something
+// would have to go through a board or out of the room, it does not fit, and nothing moves.
+
+/** How far above a surface the hand may be and still mean that surface. */
+const REACH = 40;
+const sameColumn = (a: Block, b: Block): boolean => a.x < b.x + b.w && b.x < a.x + a.w;
+const top = (block: Block): number => block.y + block.h;
+
+/** Everything comes down until it rests on something. Nothing moves sideways. */
+export function settle(placed: Placed[], fixed: Block[]): Placed[] {
+  const done: Placed[] = [];
+  for (const box of [...placed].sort((a, b) => a.y - b.y || a.x - b.x || a.id - b.id)) {
+    let y = 0;
+    for (const under of fixed) if (sameColumn(box, under) && top(under) <= box.y && top(under) > y) y = top(under);
+    for (const under of done) if (sameColumn(box, under) && top(under) <= box.y && top(under) > y) y = top(under);
+    done.push(y === box.y ? box : { ...box, y });
+  }
+  return done;
+}
+
+/** A box is taken out: what was on it comes down. */
+export function lift(placed: Placed[], fixed: Block[], id: number): Placed[] {
+  return settle(placed.filter(box => box.id !== id), fixed);
+}
+
+/** Nothing overlaps, nothing goes through the furniture, and everything is inside the room. */
+export function sound(placed: Placed[], room: Room): boolean {
+  for (let i = 0; i < placed.length; i += 1) {
+    const box = placed[i];
+    if (box.x < 0 || box.x + box.w > room.width || box.y < 0) return false;
+    if (room.fixed.some(board => overlaps(box, board))) return false;
+    for (let j = i + 1; j < placed.length; j += 1) if (overlaps(box, placed[j])) return false;
+  }
+  return true;
+}
+
+export interface Held { id: number; pose: Pose; w: number; h: number; d: number }
+
+/**
+ * The world with the held box let go at (x, y), its left-bottom corner. `placed` is everything else.
+ * ok: it fits, and `placed` is how everything ends up, the box included. Not ok: `placed` comes back as it was,
+ * without the box, and `spot` is where it was tried.
+ */
+export function place(placed: Placed[], room: Room, held: Held, wantX: number, wantY: number): { ok: boolean; placed: Placed[]; spot: Placed } {
+  const { w, h } = held;
+  const no = (x: number, y: number) => ({ ok: false, placed, spot: { ...held, x, y } });
+  let x = Math.min(Math.max(0, Math.round(wantX)), room.width - w);
+  const landing = (at: number) => {
+    let y = 0;
+    for (const under of [...room.fixed, ...placed]) if (under.x < at + w && at < under.x + under.w && top(under) <= wantY + REACH && top(under) > y) y = top(under);
+    return y;
+  };
+  let y = landing(x);
+
+  // Between which boards the box has to fit, at that height. A board across its middle: it is too tall for there.
+  const centre = x + w / 2;
+  let left = 0;
+  let right = room.width;
+  for (const board of room.fixed) {
+    if (board.y >= y + h || top(board) <= y) continue;
+    if (board.x + board.w <= centre) left = Math.max(left, board.x + board.w);
+    else if (board.x >= centre) right = Math.min(right, board.x);
+    else return no(x, y);
+  }
+  if (right - left < w) return no(x, y);
+  const slid = Math.min(Math.max(x, left), right - w);
+  if (slid !== x) {
+    x = slid;
+    y = landing(x);
+    if (room.fixed.some(board => overlaps({ x, y, w, h, d: held.d }, board))) return no(x, y);
+  }
+  const spot: Placed = { ...held, x, y };
+
+  // What is in the way slides aside, to the side it is already on, taking along what is piled on it.
+  const boxes = placed.map(box => ({ ...box }));
+  let budget = boxes.length * 8 + 50;
+  const riders = (base: Placed): Set<Placed> => {
+    const group = new Set<Placed>([base]);
+    for (let grew = true; grew;) {
+      grew = false;
+      for (const box of boxes) {
+        if (group.has(box)) continue;
+        for (const member of group) if (box.y === top(member) && sameColumn(box, member)) { group.add(box); grew = true; break; }
+      }
+    }
+    return group;
+  };
+  const shove = (start: Placed, by: number): boolean => {
+    if ((budget -= 1) < 0) return false;
+    const group = riders(start);
+    for (const box of group) box.x += by;
+    for (const box of group) {
+      if (box.x < 0 || box.x + box.w > room.width || room.fixed.some(board => overlaps(box, board))) return false;
+    }
+    for (const box of group) {
+      for (const other of boxes) {
+        if (group.has(other) || !overlaps(box, other)) continue;
+        if (!shove(other, by < 0 ? box.x - (other.x + other.w) : box.x + box.w - other.x)) return false;
+      }
+    }
+    return true;
+  };
+  for (;;) {
+    const inTheWay = boxes.find(box => overlaps(box, spot));
+    if (!inTheWay) break;
+    const toTheLeft = inTheWay.x + inTheWay.w / 2 < centre;
+    if (!shove(inTheWay, toTheLeft ? x - (inTheWay.x + inTheWay.w) : x + w - inTheWay.x)) return no(x, y);
+  }
+
+  const after = settle([...boxes, spot], room.fixed);
+  if (!sound(after, room)) return no(x, y);
+  return { ok: true, placed: after, spot: after.find(box => box.id === held.id) ?? spot };
+}
+
+// --- Remembering where everything is ---
+
+/** Where every box was left: the room it was left in, and for each game its corner and whether it stands upright. */
+export interface Layout { inner: number; shelves: number; spots: Record<string, [x: number, y: number, upright: 0 | 1]> }
+
+export function snapshot(room: Room, placed: Placed[]): Layout {
+  return { inner: room.inner, shelves: room.shelves, spots: Object.fromEntries(placed.map(box => [String(box.id), [box.x, box.y, box.pose === 'upright' ? 1 : 0]])) };
+}
+
+/**
+ * The room and the boxes as they were left. Each box is put back from the bottom up, so one whose size was changed
+ * since makes room for itself instead of going through its neighbours. A game with no place yet (a new one), or one
+ * that no longer fits where it was, is left on the table.
+ */
+export function restore(layout: Layout, boxes: Sized[]): { room: Room; placed: Placed[] } {
+  const room = buildRoom(layout.inner, layout.shelves);
+  const spots = boxes.map(box => ({ box, spot: layout.spots[String(box.id)] }));
+  let placed: Placed[] = [];
+  const homeless: Sized[] = [];
+  for (const { box, spot } of spots.filter(item => item.spot).sort((a, b) => a.spot[1] - b.spot[1] || a.spot[0] - b.spot[0])) {
+    const pose: Pose = spot[2] === 1 ? 'upright' : 'lying';
+    const result = place(placed, room, { id: box.id, pose, ...extent(box.size, pose) }, spot[0], spot[1]);
+    if (result.ok) placed = result.placed; else homeless.push(box);
+  }
+  for (const box of [...homeless, ...spots.filter(item => !item.spot).map(item => item.box)]) {
+    // On the table, from above: on top of whatever is already there.
+    const held: Held = { id: box.id, pose: 'lying', ...extent(box.size, 'lying') };
+    const result = place(placed, room, held, room.table.x0 + 30, room.height * 4);
+    placed = result.ok ? result.placed : [...placed, { ...held, x: room.table.x0, y: room.height * 2 }];
+  }
+  return { room, placed };
+}
+
+/** Whether a saved layout can be read at all. */
+export function isLayout(value: unknown): value is Layout {
+  if (!value || typeof value !== 'object') return false;
+  const { inner, shelves, spots } = value as Partial<Layout>;
+  return Number.isInteger(inner) && Number.isInteger(shelves) && (inner as number) >= 300 && (shelves as number) >= 1 && (shelves as number) <= 40 && Boolean(spots) && typeof spots === 'object'
+    && Object.values(spots as object).every(spot => Array.isArray(spot) && spot.length === 3 && Number.isFinite(spot[0]) && Number.isFinite(spot[1]) && (spot[2] === 0 || spot[2] === 1));
 }

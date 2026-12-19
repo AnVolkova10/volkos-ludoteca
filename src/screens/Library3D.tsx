@@ -2,39 +2,52 @@ import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { navigate } from '@/app/router';
 import { BOX_HUES, boxHue } from '@/domain/boxes';
-import { arrange, colourOf, inkOn, sizeOf, type Placed, type Room } from '@/domain/space';
+import { arrange, colourOf, extent, inkOn, isLayout, lift, place, restore, sizeOf, snapshot, type BoxSize, type Held, type Placed, type Pose, type Room } from '@/domain/space';
 import { useT } from '@/i18n';
+import { useEditing } from '@/store/useAccess';
 import { usePrefs } from '@/store/usePrefs';
 import type { Game } from '@/types';
 import styles from './Library3D.module.css';
 
 // The library in 3D: the whole bookcase on the screen, with nothing to scroll. Passing over a box says which game it
-// is, and a click opens it. Where each box stands is worked out in src/domain/space.ts, in millimetres; this file only
-// draws it and finds what is under the pointer. three.js is loaded with this file, only when this view is opened.
+// is, and a click opens it. With the key, holding a box down picks it up: it goes wherever the pointer goes, the boxes
+// in its way make room, and letting go leaves it there. The right button turns it upright or lays it down.
+//
+// Where each box stands, and what happens when one is let go, is worked out in src/domain/space.ts, in millimetres;
+// this file only draws that and finds what is under the pointer. three.js is loaded with this file, only when this
+// view is opened.
 
 const FONT = '"Bricolage Grotesque Variable", system-ui, sans-serif';
 const WOOD = '#b98852';
 const WOOD_DARK = '#8c6239';
-/** How far a box comes out of the shelf when the pointer is over it, in mm. */
+/** How far a box comes out of the shelf when the pointer is over it, and when it is in the hand, in mm. */
 const PULL = 26;
+const IN_HAND = 190;
+/** How long a box has to be held down before it is picked up. */
+const HOLD_MS = 550;
+/** Where each box was left, on this device. A prototype: it will be saved with the collection. */
+const LAYOUT_KEY = 'volkos-ludoteca:space:v1';
 
 const shade = (colour: string, by: number) => `#${new THREE.Color(colour).offsetHSL(0, 0, by).getHexString()}`;
 
 /** The side of a box that faces out: its colour, a stripe of its second colour, its emoji and its name. */
-function faceTexture(game: Game, width: number, height: number, main: string, accent: string): THREE.CanvasTexture {
-  const scale = Math.min(3, 640 / width);
+function faceTexture(game: Game, long: number, thick: number, main: string, accent: string, upright: boolean): THREE.CanvasTexture {
+  const scale = Math.min(3, 640 / long);
+  const w = Math.max(8, Math.round(long * scale));
+  const h = Math.max(8, Math.round(thick * scale));
   const canvas = document.createElement('canvas');
-  canvas.width = Math.max(8, Math.round(width * scale));
-  canvas.height = Math.max(8, Math.round(height * scale));
+  canvas.width = upright ? h : w;
+  canvas.height = upright ? w : h;
   const context = canvas.getContext('2d');
   if (context) {
-    const { width: w, height: h } = canvas;
+    // Upright, the same face is drawn turned: the name reads from the bottom up, like the spine of a book.
+    if (upright) { context.translate(0, canvas.height); context.rotate(-Math.PI / 2); }
     context.fillStyle = main;
     context.fillRect(0, 0, w, h);
     context.fillStyle = accent;
     context.fillRect(0, 0, Math.max(3, h * 0.16), h);
     // A box thinner than a finger has no room for letters: its colour is all it shows.
-    if (height >= 14) {
+    if (thick >= 14) {
       const size = Math.min(h * 0.62, 64);
       const left = Math.max(3, h * 0.16) + size * 0.3;
       context.textBaseline = 'middle';
@@ -56,9 +69,31 @@ function faceTexture(game: Game, width: number, height: number, main: string, ac
   return texture;
 }
 
+function readLayout(): unknown {
+  try { return JSON.parse(localStorage.getItem(LAYOUT_KEY) ?? 'null'); } catch { return null; }
+}
+
 interface Scene {
   dim: (shown: Set<number>) => void;
+  /** Whether boxes can be moved: only with the key. */
+  allowMoving: (allowed: boolean) => void;
+  /** Everything back in tidy piles. */
+  tidy: () => void;
   dispose: () => void;
+}
+
+interface Box {
+  game: Game;
+  size: BoxSize;
+  main: string;
+  accent: string;
+  mesh: THREE.Mesh;
+  side: THREE.MeshLambertMaterial;
+  lid: THREE.MeshLambertMaterial;
+  face: THREE.MeshLambertMaterial;
+  pose: Pose;
+  /** Where it is going: the centre of the box. It gets there in a few frames. */
+  want: THREE.Vector3;
 }
 
 function build(host: HTMLDivElement, label: HTMLDivElement, games: Game[], palette: Record<string, string>): Scene {
@@ -66,6 +101,7 @@ function build(host: HTMLDivElement, label: HTMLDivElement, games: Game[], palet
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.setClearAlpha(0);
   host.append(renderer.domElement);
+  const canvas = renderer.domElement;
 
   const scene = new THREE.Scene();
   scene.add(new THREE.AmbientLight(0xffffff, 2.1));
@@ -73,53 +109,81 @@ function build(host: HTMLDivElement, label: HTMLDivElement, games: Game[], palet
   sun.position.set(-0.5, 0.9, 1.6);
   scene.add(sun);
 
-  const aspect = Math.max(0.3, host.clientWidth / Math.max(1, host.clientHeight));
-  const byId = new Map(games.map(game => [game.id, game]));
-  const { room, placed }: { room: Room; placed: Placed[] } = arrange(games.map(game => ({ id: game.id, size: sizeOf(game) })), aspect);
-
   const disposables: { dispose: () => void }[] = [];
   const keep = <T extends { dispose: () => void }>(thing: T): T => { disposables.push(thing); return thing; };
 
-  // The furniture: boards and sides, a dark back, and the table beside it.
+  // Where everything is: as it was left on this device, or tidy the first time.
+  const sized = games.map(game => ({ id: game.id, size: sizeOf(game) }));
+  const aspect = Math.max(0.3, host.clientWidth / Math.max(1, host.clientHeight));
+  const saved = readLayout();
+  let world: { room: Room; placed: Placed[] } = isLayout(saved) ? restore(saved, sized) : arrange(sized, aspect);
+  const remember = () => { try { localStorage.setItem(LAYOUT_KEY, JSON.stringify(snapshot(world.room, world.placed))); } catch { /* storage unavailable */ } };
+
+  // The furniture: boards and sides, a dark back, the table beside it and the floor under everything.
+  const furniture = new THREE.Group();
+  scene.add(furniture);
   const wood = keep(new THREE.MeshLambertMaterial({ color: WOOD }));
   const back = keep(new THREE.MeshLambertMaterial({ color: WOOD_DARK }));
-  for (const board of room.fixed) {
-    const mesh = new THREE.Mesh(keep(new THREE.BoxGeometry(board.w, board.h, board.d)), wood);
-    mesh.position.set(board.x + board.w / 2, board.y + board.h / 2, -board.d / 2);
-    scene.add(mesh);
-  }
-  const caseWidth = room.inside.x1 - room.inside.x0;
-  const panel = new THREE.Mesh(keep(new THREE.PlaneGeometry(caseWidth, room.height)), back);
-  panel.position.set(room.inside.x0 + caseWidth / 2, room.height / 2, -room.depth + 1);
-  scene.add(panel);
-
-  const floor = new THREE.Mesh(keep(new THREE.PlaneGeometry(room.width * 3, room.depth * 3)), keep(new THREE.MeshLambertMaterial({ color: '#e4d9c1' })));
-  floor.rotation.x = -Math.PI / 2;
-  floor.position.set(room.width / 2, -1, -room.depth / 2);
-  scene.add(floor);
+  const ground = keep(new THREE.MeshLambertMaterial({ color: '#e4d9c1' }));
+  const furnish = () => {
+    for (const child of [...furniture.children]) { furniture.remove(child); ((child as THREE.Mesh).geometry as THREE.BufferGeometry).dispose(); }
+    const { room } = world;
+    for (const board of room.fixed) {
+      const mesh = new THREE.Mesh(new THREE.BoxGeometry(board.w, board.h, board.d), wood);
+      mesh.position.set(board.x + board.w / 2, board.y + board.h / 2, -board.d / 2);
+      furniture.add(mesh);
+    }
+    const caseWidth = room.inside.x1 - room.inside.x0;
+    const panel = new THREE.Mesh(new THREE.PlaneGeometry(caseWidth, room.height), back);
+    panel.position.set(room.inside.x0 + caseWidth / 2, room.height / 2, -room.depth + 1);
+    furniture.add(panel);
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(room.width * 3, room.depth * 3), ground);
+    floor.rotation.x = -Math.PI / 2;
+    floor.position.set(room.width / 2, -1, -room.depth / 2);
+    furniture.add(floor);
+  };
+  furnish();
 
   // The boxes.
-  const boxes = new Map<number, { mesh: THREE.Mesh; materials: THREE.MeshLambertMaterial[]; home: number; want: number }>();
-  for (const spot of placed) {
-    const game = byId.get(spot.id);
-    if (!game) continue;
+  const boxes = new Map<number, Box>();
+  const dress = (box: Box, pose: Pose) => {
+    const { w, h, d } = extent(box.size, pose);
+    box.mesh.geometry.dispose();
+    box.mesh.geometry = new THREE.BoxGeometry(w, h, d);
+    box.face.map?.dispose();
+    box.face.map = faceTexture(box.game, box.size.long, box.size.thick, box.main, box.accent, pose === 'upright');
+    box.face.needsUpdate = true;
+    box.pose = pose;
+  };
+  const centreOf = (spot: { x: number; y: number; w: number; h: number; d: number }, out = 0) => new THREE.Vector3(spot.x + spot.w / 2, spot.y + spot.h / 2, -spot.d / 2 + out);
+  for (const game of games) {
     const main = colourOf(game, 'boxColor') || palette[boxHue(game)] || '#d8392b';
     const accent = colourOf(game, 'boxAccent') || shade(main, -0.18);
     const side = keep(new THREE.MeshLambertMaterial({ color: shade(main, -0.07) }));
     const lid = keep(new THREE.MeshLambertMaterial({ color: shade(main, 0.05) }));
-    const face = keep(new THREE.MeshLambertMaterial({ map: keep(faceTexture(game, spot.w, spot.h, main, accent)) }));
-    const materials = [side, side, lid, side, face, side];
-    const mesh = new THREE.Mesh(keep(new THREE.BoxGeometry(spot.w, spot.h, spot.d)), materials);
-    // Every box comes to the front edge of its shelf, whatever its depth.
-    mesh.position.set(spot.x + spot.w / 2, spot.y + spot.h / 2, -spot.d / 2);
-    mesh.userData.id = spot.id;
+    const face = keep(new THREE.MeshLambertMaterial());
+    const mesh = new THREE.Mesh(new THREE.BufferGeometry(), [side, side, lid, side, face, side]);
+    mesh.userData.id = game.id;
     scene.add(mesh);
-    boxes.set(spot.id, { mesh, materials: [side, lid, face], home: -spot.d / 2, want: -spot.d / 2 });
+    const box: Box = { game, size: sizeOf(game), main, accent, mesh, side, lid, face, pose: 'lying', want: new THREE.Vector3() };
+    boxes.set(game.id, box);
   }
+  /** Every box goes to where the world says it is. `jump`: at once, without sliding there. */
+  const follow = (placed: Placed[], jump = false, except: number | null = null) => {
+    for (const spot of placed) {
+      const box = boxes.get(spot.id);
+      if (!box || spot.id === except) continue;
+      if (box.pose !== spot.pose || !box.face.map) dress(box, spot.pose);
+      box.want.copy(centreOf(spot, spot.id === over ? PULL : 0));
+      if (jump) box.mesh.position.copy(box.want);
+    }
+    invalidate();
+  };
 
   // The camera stands in front and a little above, far enough for the whole of it to fit.
   const camera = new THREE.PerspectiveCamera(26, 1, 10, 60000);
   const frame = () => {
+    const { room } = world;
     const width = Math.max(1, host.clientWidth);
     const height = Math.max(1, host.clientHeight);
     renderer.setSize(width, height);
@@ -132,46 +196,53 @@ function build(host: HTMLDivElement, label: HTMLDivElement, games: Game[], palet
     invalidate();
   };
 
-  // Drawn only when something changed, and while a box is still sliding out or back.
+  // Drawn only when something changed, and while a box is still on its way.
   let raf = 0;
   const render = () => {
     raf = 0;
     let moving = false;
     for (const box of boxes.values()) {
-      const gap = box.want - box.mesh.position.z;
-      if (Math.abs(gap) > 0.3) { box.mesh.position.z += gap * 0.28; moving = true; } else box.mesh.position.z = box.want;
+      const gap = box.mesh.position.distanceTo(box.want);
+      if (gap > 0.4) { box.mesh.position.lerp(box.want, 0.3); moving = true; } else box.mesh.position.copy(box.want);
     }
     renderer.render(scene, camera);
     if (moving) invalidate();
   };
   function invalidate() { if (!raf) raf = requestAnimationFrame(render); }
 
-  // What is under the pointer.
+  // Where a let-go box would land: a pale outline of it.
+  const ghost = new THREE.Mesh(keep(new THREE.BoxGeometry(1, 1, 1)), keep(new THREE.MeshBasicMaterial({ color: '#25211b', transparent: true, opacity: 0.16, depthWrite: false })));
+  ghost.visible = false;
+  scene.add(ghost);
+
+  // --- The pointer ---
   const ray = new THREE.Raycaster();
   const pointer = new THREE.Vector2();
-  let hidden = new Set<number>();
-  let over: number | null = null;
-  let pressed: { id: number | null; x: number; y: number; at: number } | null = null;
-  const pick = (event: PointerEvent): number | null => {
-    const bounds = renderer.domElement.getBoundingClientRect();
+  const front = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
+  const aim = (event: PointerEvent | MouseEvent) => {
+    const bounds = canvas.getBoundingClientRect();
     pointer.set(((event.clientX - bounds.left) / bounds.width) * 2 - 1, -((event.clientY - bounds.top) / bounds.height) * 2 + 1);
     ray.setFromCamera(pointer, camera);
+  };
+  let hidden = new Set<number>();
+  let over: number | null = null;
+  let canMove = false;
+  let pressed: { id: number | null; x: number; y: number; at: number; timer: number } | null = null;
+  /** The box in the hand: what the world was before it was picked up, the world without it, and where it would land. */
+  let hand: { id: number; before: Placed[]; rest: Placed[]; held: Held; grab: { x: number; y: number }; landing: ReturnType<typeof place> | null } | null = null;
+
+  const pick = (event: PointerEvent | MouseEvent): number | null => {
+    aim(event);
     const hit = ray.intersectObjects([...boxes.values()].map(box => box.mesh), false).find(found => !hidden.has(found.object.userData.id as number));
     return hit ? (hit.object.userData.id as number) : null;
   };
-  const hover = (id: number | null, event?: PointerEvent) => {
-    if (id !== over) {
-      const before = over === null ? undefined : boxes.get(over);
-      if (before) before.want = before.home;
-      const now = id === null ? undefined : boxes.get(id);
-      if (now) now.want = now.home + PULL;
-      over = id;
-      renderer.domElement.style.cursor = id === null ? '' : 'pointer';
-      invalidate();
-    }
-    const game = id === null ? undefined : byId.get(id);
-    label.hidden = !game;
-    if (game && event) {
+  /** The point of the shelves' front the pointer is on, in mm. */
+  const onFront = (event: PointerEvent | MouseEvent): THREE.Vector3 | null => { aim(event); return ray.ray.intersectPlane(front, new THREE.Vector3()); };
+
+  const say = (id: number | null, event?: PointerEvent) => {
+    const game = id === null ? undefined : boxes.get(id)?.game;
+    label.hidden = !game || hand !== null;
+    if (game && event && !label.hidden) {
       label.textContent = `${game.emoji} ${game.name}`;
       const bounds = host.getBoundingClientRect();
       const x = Math.min(Math.max(8, event.clientX - bounds.left + 14), bounds.width - label.offsetWidth - 8);
@@ -179,27 +250,129 @@ function build(host: HTMLDivElement, label: HTMLDivElement, games: Game[], palet
       label.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
     }
   };
-  // A finger has nothing to pass over with: the name shows while it presses, and letting go opens the game.
-  const onMove = (event: PointerEvent) => hover(pick(event), event);
-  const onLeave = () => hover(null);
-  const onDown = (event: PointerEvent) => { const id = pick(event); pressed = { id, x: event.clientX, y: event.clientY, at: performance.now() }; hover(id, event); };
+  const hover = (id: number | null, event?: PointerEvent) => {
+    if (id !== over) {
+      const spots = new Map(world.placed.map(spot => [spot.id, spot]));
+      for (const [which, out] of [[over, 0], [id, PULL]] as const) {
+        const box = which === null ? undefined : boxes.get(which);
+        const spot = which === null ? undefined : spots.get(which);
+        if (box && spot) box.want.copy(centreOf(spot, out));
+      }
+      over = id;
+      canvas.style.cursor = id === null ? '' : 'pointer';
+      invalidate();
+    }
+    say(id, event);
+  };
+
+  // --- A box in the hand ---
+  const tint = (box: Box, colour: number) => { for (const material of [box.side, box.lid, box.face]) material.emissive.setHex(colour); };
+  const carry = (event: PointerEvent | MouseEvent) => {
+    if (!hand) return;
+    const point = onFront(event);
+    const box = boxes.get(hand.id);
+    if (!point || !box) return;
+    const x = point.x - hand.grab.x;
+    const y = point.y - hand.grab.y;
+    hand.landing = place(hand.rest, world.room, hand.held, x, y);
+    // The box itself goes with the pointer; the others show where they would end up.
+    box.want.set(x + hand.held.w / 2, y + hand.held.h / 2, -hand.held.d / 2 + IN_HAND);
+    box.mesh.position.copy(box.want);
+    tint(box, hand.landing.ok ? 0x000000 : 0x7a1410);
+    follow(hand.landing.ok ? hand.landing.placed : hand.rest, false, hand.id);
+    ghost.visible = hand.landing.ok;
+    if (hand.landing.ok) { const { spot } = hand.landing; ghost.scale.set(spot.w, spot.h, spot.d); ghost.position.copy(centreOf(spot)); }
+    canvas.style.cursor = hand.landing.ok ? 'grabbing' : 'not-allowed';
+    invalidate();
+  };
+  const grab = (id: number, event: PointerEvent) => {
+    const spot = world.placed.find(item => item.id === id);
+    const point = onFront(event);
+    const box = boxes.get(id);
+    if (!spot || !point || !box) return;
+    hover(null);
+    hand = { id, before: world.placed, rest: lift(world.placed, world.room.fixed, id), held: { id, pose: spot.pose, w: spot.w, h: spot.h, d: spot.d }, grab: { x: Math.min(Math.max(point.x - spot.x, 0), spot.w), y: Math.min(Math.max(point.y - spot.y, 0), spot.h) }, landing: null };
+    label.hidden = true;
+    try { canvas.setPointerCapture(event.pointerId); } catch { /* the pointer is already gone */ }
+    carry(event);
+  };
+  const letGo = () => {
+    if (!hand) return;
+    const box = boxes.get(hand.id);
+    // Where it fits, it stays. Where it does not, everything goes back to how it was.
+    world = { room: world.room, placed: hand.landing?.ok ? hand.landing.placed : hand.before };
+    if (box) tint(box, 0x000000);
+    hand = null;
+    ghost.visible = false;
+    canvas.style.cursor = '';
+    follow(world.placed);
+    remember();
+  };
+  /** Upright or lying. In the hand, the box turns there; on the shelf, it turns where it stands, if it fits. */
+  const turn = (id: number) => {
+    const box = boxes.get(id);
+    if (!box) return;
+    if (hand && hand.id === id) {
+      const pose: Pose = hand.held.pose === 'lying' ? 'upright' : 'lying';
+      hand.held = { id, pose, ...extent(box.size, pose) };
+      hand.grab = { x: hand.held.w / 2, y: hand.held.h / 2 };
+      dress(box, pose);
+      return;
+    }
+    const spot = world.placed.find(item => item.id === id);
+    if (!spot) return;
+    const pose: Pose = spot.pose === 'lying' ? 'upright' : 'lying';
+    const result = place(lift(world.placed, world.room.fixed, id), world.room, { id, pose, ...extent(box.size, pose) }, spot.x, spot.y);
+    if (!result.ok) return;
+    world = { room: world.room, placed: result.placed };
+    follow(world.placed);
+    remember();
+  };
+
+  const onMove = (event: PointerEvent) => {
+    if (hand) { carry(event); return; }
+    // A press that moves away is not a hold: nothing is picked up.
+    if (pressed && Math.hypot(event.clientX - pressed.x, event.clientY - pressed.y) > 8) window.clearTimeout(pressed.timer);
+    hover(pick(event), event);
+  };
+  const onLeave = () => { if (!hand) hover(null); };
+  const onDown = (event: PointerEvent) => {
+    if (event.button === 2) {
+      // The right button turns a box: the one in the hand, or the one under the pointer.
+      if (!canMove) return;
+      if (hand) { turn(hand.id); carry(event); return; }
+      const id = pick(event);
+      if (id !== null) turn(id);
+      return;
+    }
+    if (event.button !== 0 || hand) return;
+    const id = pick(event);
+    const timer = id !== null && canMove ? window.setTimeout(() => { if (pressed && pressed.id === id) { pressed = null; grab(id, event); } }, HOLD_MS) : 0;
+    pressed = { id, x: event.clientX, y: event.clientY, at: performance.now(), timer };
+    hover(id, event);
+  };
   const onUp = (event: PointerEvent) => {
+    if (event.button === 2) return;
+    if (hand) { letGo(); return; }
     const start = pressed;
     pressed = null;
+    if (start) window.clearTimeout(start.timer);
     if (event.pointerType !== 'mouse') hover(null);
     if (!start || start.id === null || event.button !== 0) return;
-    const still = Math.hypot(event.clientX - start.x, event.clientY - start.y) < 8 && performance.now() - start.at < 600;
+    const still = Math.hypot(event.clientX - start.x, event.clientY - start.y) < 8 && performance.now() - start.at < HOLD_MS;
     if (still && pick(event) === start.id) navigate(`/game/${start.id}`);
   };
+  const onCancel = () => { if (pressed) window.clearTimeout(pressed.timer); pressed = null; if (hand) { hand.landing = null; letGo(); } };
   const noMenu = (event: Event) => event.preventDefault();
-  const canvas = renderer.domElement;
   canvas.addEventListener('pointermove', onMove);
   canvas.addEventListener('pointerleave', onLeave);
   canvas.addEventListener('pointerdown', onDown);
   canvas.addEventListener('pointerup', onUp);
+  canvas.addEventListener('pointercancel', onCancel);
   canvas.addEventListener('contextmenu', noMenu);
   const resize = new ResizeObserver(frame);
   resize.observe(host);
+  follow(world.placed, true);
   frame();
 
   return {
@@ -208,7 +381,7 @@ function build(host: HTMLDivElement, label: HTMLDivElement, games: Game[], palet
       hidden = new Set([...boxes.keys()].filter(id => !shown.has(id)));
       for (const [id, box] of boxes) {
         const faded = hidden.has(id);
-        for (const material of box.materials) {
+        for (const material of [box.side, box.lid, box.face]) {
           // Turning see-through on or off changes how the material is drawn, so it has to be told.
           if (material.transparent !== faded) material.needsUpdate = true;
           material.transparent = faded;
@@ -218,14 +391,28 @@ function build(host: HTMLDivElement, label: HTMLDivElement, games: Game[], palet
       }
       invalidate();
     },
+    allowMoving: allowed => { canMove = allowed; },
+    tidy: () => {
+      if (hand) return;
+      const { clientWidth, clientHeight } = host;
+      world = arrange(sized, Math.max(0.3, clientWidth / Math.max(1, clientHeight)));
+      furnish();
+      follow(world.placed);
+      frame();
+      remember();
+    },
     dispose: () => {
       cancelAnimationFrame(raf);
+      if (pressed) window.clearTimeout(pressed.timer);
       resize.disconnect();
       canvas.removeEventListener('pointermove', onMove);
       canvas.removeEventListener('pointerleave', onLeave);
       canvas.removeEventListener('pointerdown', onDown);
       canvas.removeEventListener('pointerup', onUp);
+      canvas.removeEventListener('pointercancel', onCancel);
       canvas.removeEventListener('contextmenu', noMenu);
+      for (const box of boxes.values()) { box.mesh.geometry.dispose(); box.face.map?.dispose(); }
+      for (const child of furniture.children) ((child as THREE.Mesh).geometry as THREE.BufferGeometry).dispose();
       for (const thing of disposables) thing.dispose();
       renderer.dispose();
       canvas.remove();
@@ -237,11 +424,13 @@ function build(host: HTMLDivElement, label: HTMLDivElement, games: Game[], palet
 export default function Library3D({ games, shown }: { games: Game[]; shown: Game[] }) {
   const t = useT();
   const setView = usePrefs(state => state.setView);
+  const editing = useEditing();
   const host = useRef<HTMLDivElement>(null);
   const label = useRef<HTMLDivElement>(null);
   const scene = useRef<Scene | null>(null);
   const [state, setState] = useState<'building' | 'ready' | 'failed'>('building');
   const shownIds = useRef(new Set<number>());
+  const canMove = useRef(editing);
 
   useEffect(() => {
     let alive = true;
@@ -256,6 +445,7 @@ export default function Library3D({ games, shown }: { games: Game[]; shown: Game
         const palette = Object.fromEntries(BOX_HUES.map(hue => [hue, style.getPropertyValue(`--c-${hue}`).trim()]));
         scene.current = build(hostNode, labelNode, games, palette);
         scene.current.dim(shownIds.current);
+        scene.current.allowMoving(canMove.current);
         setState('ready');
       } catch {
         // No WebGL on this device, or it was refused.
@@ -270,10 +460,21 @@ export default function Library3D({ games, shown }: { games: Game[]; shown: Game
     scene.current?.dim(shownIds.current);
   }, [shown]);
 
+  useEffect(() => {
+    canMove.current = editing;
+    scene.current?.allowMoving(editing);
+  }, [editing]);
+
   return (
     <div className={styles.space}>
       <div ref={host} className={styles.canvas} role="img" aria-label={t.space.label} />
       <div ref={label} className={styles.name} hidden />
+      {state === 'ready' && editing && (
+        <div className={styles.tools}>
+          <span className={styles.hint}>{t.space.howToMove}</span>
+          <button type="button" className={styles.tidy} onClick={() => scene.current?.tidy()}>{t.space.tidy}</button>
+        </div>
+      )}
       {state === 'building' && <p className={styles.note}>{t.space.building}</p>}
       {state === 'failed' && (
         <div className={styles.note}>

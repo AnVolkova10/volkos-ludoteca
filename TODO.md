@@ -166,12 +166,15 @@ Por hacer:
 - [x] Girar una caja es ponerla vertical u horizontal, nada más (Ángela, 18/12). Las expansiones no llevan caja; cada juego lleva la suya, también los que comparten una.
 - [x] El tamaño y el color de cada caja, como datos de cada juego en la planilla (18/12): cinco campos nuevos, en milímetros y como `#rrggbb`, cargados con `npm run sheets -- add-fields`, que solo agrega. Ángela los corrige desde el formulario, grupo «La caja».
 - [x] Prototipo con three.js y los 114 juegos (18/12): la biblioteca entera en la pantalla, sin scroll; pasar por encima dice qué juego es y la caja se asoma; un clic abre la ficha. three.js se carga solo al entrar a esa vista. Las cajas están acomodadas solas, en pilas, las grandes abajo; la mesa de al lado está vacía. Lo que la búsqueda o los filtros dejan afuera queda desvanecido en su lugar. Probado en un navegador sin ventana; falta que Ángela lo vea en su compu, que es donde se juzga si es fluido.
-- [ ] Agarrar una caja manteniendo apretado un segundo, moverla, empujar a las otras, y que no entre donde no hay lugar. Un lugar fuera de la biblioteca para dejar cajas.
-- [ ] Girar una caja, con el clic derecho apretado.
-- [ ] Apilar una caja sobre otra.
-- [ ] Guardar dónde quedó cada caja, en un solo pedido.
+- [x] Agarrar una caja manteniéndola apretada (medio segundo), llevarla, y soltarla (19/12). Las que están en el camino se corren, con lo que tengan apilado encima; lo que queda sin apoyo cae. Donde no hay lugar no entra: la caja se pone roja y, al soltarla, todo vuelve a como estaba. La mesa de al lado es el lugar fuera de la biblioteca. Solo con la clave.
+- [x] Girar una caja con el botón derecho: parada o acostada (19/12). En la mano gira ahí; en el estante gira donde está, si entra.
+- [x] Apilar una caja sobre otra (19/12): soltarla encima.
+- [x] «Ordenar todo»: un botón para volver a las pilas prolijas (19/12). No lo pidió Ángela; es para cuando el desorden no tiene arreglo.
+- [ ] Guardar dónde quedó cada caja, en un solo pedido. Hoy se recuerda solo en ese dispositivo: ni su teléfono ni sus amigos ven su acomodo. Falta la acción del backend y su pestaña en la planilla.
 - [x] Tres vistas en el selector: 3D, 2D y lista (18/12). La compu abre en 3D y el celular en la 2D, hasta que alguien elige una vista en ese dispositivo; desde ahí se respeta la elegida.
-- [ ] **Ángela:** mirar el prototipo en su compu y decir si va por ahí, antes de sumar el arrastre.
+- [x] **Ángela** miró el prototipo en su compu (18/12): «está re fluido, está re bien, seguí así». Los tamaños y colores aproximados le parecen bien por ahora.
+- [ ] Mover el ángulo de la cámara (Ángela, 18/12): «las cartas o algunas cosas finitas no se ven bien, se ven como una línea, entonces eventualmente me gustaría poder tener un ángulo, tal vez apretando clic derecho en la pantalla podés mover la cámara, el ángulo; por el momento pienso siempre desde el mismo punto».
+- [ ] Que una caja se vea distinta cuando la tiene otra persona (Ángela, 18/12): «si lo tiene otra persona que aparezca diferente en la biblioteca, tal vez esto para después, pero me sirve para medir si lo tengo ahora o no». Es el campo «Quién lo tiene ahora».
 
 ## Sprint 4 - Anotador y partidas
 

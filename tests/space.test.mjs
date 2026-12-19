@@ -83,3 +83,124 @@ test('the table stands beside the bookcase, on its two legs, with nothing above'
   assert.ok(!room.fixed.some(board => board.x >= room.table.x0 && board.y >= room.table.y), 'no board over the table');
   assert.equal(room.width, room.table.x1);
 });
+
+// --- Moving boxes ---
+
+const { lift, place, restore, settle, snapshot, sound, isLayout } = await import('../src/domain/space.ts');
+const ROOM = buildRoom(1000, 2); // boards at y 0–18, 358–376, 716–734; inside x 18–1018; table from 1176
+const box = (id, x, y, w, h, pose = 'lying') => ({ id, pose, x, y, w, h, d: 100 });
+const held = (id, w, h, pose = 'lying') => ({ id, pose, w, h, d: 100 });
+const at = (placed, id) => placed.find(item => item.id === id);
+
+test('a box let go in the air comes down onto the board under it', () => {
+  const result = place([], ROOM, held(1, 200, 50), 100, 300);
+  assert.equal(result.ok, true);
+  assert.deepEqual([result.spot.x, result.spot.y], [100, 18]);
+});
+
+test('let go over another box, it stacks on it; let go lower than its top, it pushes it aside', () => {
+  const world = [box(1, 100, 18, 200, 50)];
+  const stacked = place(world, ROOM, held(2, 150, 40), 120, 90);
+  assert.equal(stacked.ok, true);
+  assert.deepEqual([at(stacked.placed, 2).x, at(stacked.placed, 2).y], [120, 68], 'on top');
+  assert.deepEqual([at(stacked.placed, 1).x, at(stacked.placed, 1).y], [100, 18], 'the one under does not move');
+
+  const pushed = place(world, ROOM, held(2, 150, 40), 220, 18);
+  assert.equal(pushed.ok, true);
+  assert.equal(at(pushed.placed, 2).y, 18, 'on the board');
+  assert.equal(at(pushed.placed, 1).x + 200, at(pushed.placed, 2).x, 'the other one slid left, just enough');
+  assert.ok(sound(pushed.placed, ROOM));
+});
+
+test('a pushed box takes along what is piled on it, and pushes its neighbours in turn', () => {
+  const world = [box(1, 300, 18, 200, 50), box(2, 320, 68, 150, 40), box(3, 520, 18, 200, 50)];
+  const result = place(world, ROOM, held(9, 100, 60), 250, 18);
+  assert.equal(result.ok, true);
+  const [one, two, three, nine] = [1, 2, 3, 9].map(id => at(result.placed, id));
+  assert.equal(nine.x + nine.w, one.x, 'box 1 moved right of the new one');
+  assert.equal(two.x - one.x, 20, 'what was on it went along');
+  assert.equal(two.y, 68);
+  assert.equal(three.x, one.x + one.w, 'and its neighbour made room');
+  assert.ok(sound(result.placed, ROOM));
+});
+
+test('where there is no room, it does not fit and nothing moves', () => {
+  // A shelf full from side to side.
+  const full = [box(1, 18, 18, 500, 50), box(2, 518, 18, 500, 50)];
+  const result = place(full, ROOM, held(9, 100, 60), 400, 18);
+  assert.equal(result.ok, false);
+  assert.equal(result.placed, full, 'the world comes back as it was');
+  // Too tall for the room between two boards.
+  assert.equal(place([], ROOM, held(9, 60, 400, 'upright'), 300, 18).ok, false);
+  // On top of a full shelf it does fit.
+  assert.equal(place(full, ROOM, held(9, 100, 60), 400, 120).ok, true);
+});
+
+test('the sides of the bookcase and the legs of the table are walls: the box slides in beside them', () => {
+  const inside = place([], ROOM, held(1, 200, 50), 0, 100);
+  assert.equal(inside.spot.x, 18, 'not through the side board');
+  const onTable = place([], ROOM, held(2, 200, 50), ROOM.table.x0 + 50, 800);
+  assert.equal(onTable.ok, true);
+  assert.equal(onTable.spot.y, ROOM.table.y, 'on the table top');
+  const under = place([], ROOM, held(3, 200, 50), ROOM.table.x0 - 5, 100);
+  assert.equal(under.ok, true);
+  assert.equal(under.spot.x, ROOM.table.x0 + 18, 'between the legs, under the table');
+  assert.equal(under.spot.y, 0, 'on the floor');
+  const beyond = place([], ROOM, held(4, 200, 50), 99999, 800);
+  assert.equal(beyond.spot.x + 200, ROOM.width, 'never out of the room');
+});
+
+test('taking a box out lets what was on it come down', () => {
+  const world = [box(1, 100, 18, 200, 50), box(2, 120, 68, 150, 40), box(3, 130, 108, 100, 30)];
+  const after = lift(world, ROOM.fixed, 1);
+  assert.deepEqual(after.map(item => [item.id, item.y]), [[2, 18], [3, 58]]);
+  assert.deepEqual(settle(world, ROOM.fixed), world, 'what already rests does not move');
+});
+
+test('after any run of moves nothing overlaps and everything rests on something', () => {
+  let seed = 7;
+  const random = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+  const sizes = boxes(2).map(item => item.size);
+  let { room, placed } = arrange(boxes(2), 16 / 9);
+  let moved = 0;
+  for (let step = 0; step < 400; step += 1) {
+    const pick = placed[Math.floor(random() * placed.length)];
+    const size = sizes[pick.id - 1];
+    const pose = random() < 0.3 ? 'upright' : 'lying';
+    const rest = lift(placed, room.fixed, pick.id);
+    const result = place(rest, room, { id: pick.id, pose, ...extent(size, pose) }, Math.floor(random() * room.width), Math.floor(random() * room.height));
+    // What does not fit goes back: the world stays as it was before the box was taken out.
+    if (result.ok) { placed = result.placed; moved += 1; }
+    assert.ok(sound(placed, room), `step ${step}: nothing overlaps`);
+    assert.equal(placed.length, boxes(2).length);
+    for (const item of placed) {
+      const rests = item.y === 0 || [...room.fixed, ...placed].some(under => under !== item && under.y + under.h === item.y && under.x < item.x + item.w && item.x < under.x + under.w);
+      assert.ok(rests, `step ${step}: box ${item.id} rests on something`);
+    }
+  }
+  assert.ok(moved > 150, `enough moves fitted: ${moved}`);
+});
+
+test('a layout is put back as it was left; a new game waits on the table; a box that grew makes room for itself', () => {
+  const all = boxes(2);
+  const first = arrange(all, 16 / 9);
+  const moved = place(lift(first.placed, first.room.fixed, 1), first.room, { id: 1, pose: 'upright', ...extent(all[0].size, 'upright') }, first.room.table.x0 + 40, 900);
+  assert.equal(moved.ok, true);
+  const saved = JSON.parse(JSON.stringify(snapshot(first.room, moved.placed)));
+  assert.equal(isLayout(saved), true);
+  const again = restore(saved, all);
+  assert.deepEqual([...again.placed].sort((a, b) => a.id - b.id), [...moved.placed].sort((a, b) => a.id - b.id));
+  assert.equal(at(again.placed, 1).pose, 'upright');
+
+  const withNew = restore(saved, [...all, { id: 999, size: { long: 200, deep: 140, thick: 45 } }]);
+  const fresh = at(withNew.placed, 999);
+  assert.ok(fresh.x >= withNew.room.table.x0 && fresh.y >= withNew.room.table.y, 'the new game is on the table');
+  assert.ok(sound(withNew.placed, withNew.room));
+
+  const grown = all.map(item => (item.id === 2 ? { ...item, size: { ...item.size, thick: item.size.thick + 60 } } : item));
+  const after = restore(saved, grown);
+  assert.equal(after.placed.length, all.length);
+  assert.ok(sound(after.placed, after.room), 'nothing goes through its neighbours');
+
+  for (const bad of [null, {}, { inner: 1000, shelves: 2 }, { inner: 1000, shelves: 2, spots: { 1: [0, 0] } }, { inner: 'x', shelves: 2, spots: {} }]) assert.equal(isLayout(bad), false);
+});
