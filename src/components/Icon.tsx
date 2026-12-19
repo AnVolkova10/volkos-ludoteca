@@ -23,6 +23,7 @@ const PATHS = {
   cube: <path d="M12 2.800l8 4.400v9.600l-8 4.400-8-4.400V7.200l8-4.400ZM4 7.200l8 4.400 8-4.400M12 11.600v9.600" fill="none" stroke="currentColor" strokeWidth="1.800" strokeLinecap="round" strokeLinejoin="round" />,
   pencil: <path d="M4 20l1-4.500L16.500 4a2.100 2.100 0 0 1 3 0l.500.500a2.100 2.100 0 0 1 0 3L8.500 19 4 20ZM14.500 6l3.500 3.500" fill="none" stroke="currentColor" strokeWidth="1.900" strokeLinecap="round" strokeLinejoin="round" />,
   archive: <path d="M4 8.500h16v10a1.500 1.500 0 0 1-1.500 1.500h-13A1.500 1.500 0 0 1 4 18.500v-10ZM3 4.500h18v4H3v-4ZM9.500 12.500h5" fill="none" stroke="currentColor" strokeWidth="1.800" strokeLinecap="round" strokeLinejoin="round" />,
+  enter: <path d="M10 16.500 14.500 12 10 7.500M14.500 12H3.500M13.500 4h4.500a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4.500" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />,
   external: <path d="M13.500 5H19v5.500M19 5l-8 8M10 6.500H6.500A1.500 1.500 0 0 0 5 8v9.500A1.500 1.500 0 0 0 6.500 19H16a1.500 1.500 0 0 0 1.500-1.500V14" fill="none" stroke="currentColor" strokeWidth="1.800" strokeLinecap="round" strokeLinejoin="round" />,
 } as const;
 

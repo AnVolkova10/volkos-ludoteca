@@ -2,6 +2,12 @@
 
 Registro de lo ya hecho. El plan vivo está en [TODO.md](../TODO.md), en la raíz.
 
+## BLEFF: el orden de la mesa, la sala cerrada y volver a entrar (19/12/2026)
+
+- [x] Quien creó la sala ordena la mesa antes de empezar; el primero de la lista coordina primero. Al empezar no entra nadie más. Quien perdió su lugar vuelve a entrar con su nombre cuando quien creó la sala lo deja. Backend en la versión 8.
+- [x] 140 tests, lint y build. La mesa de cuatro en navegadores, con los casos nuevos: 33 comprobaciones.
+- [x] El control del acomodo 3D de la publicación pasó a correr solo con `--layout`: chocó con Ángela moviendo cajas.
+
 ## Los anotadores de FLIP 7 y TORITO (19/12/2026)
 
 - [x] `#/anotador/flip7` calcula solo con el reglamento; `#/anotador/torito` es de carga libre, porque su puntaje no está escrito en ningún lugar que se pueda leer. El detalle, en [ANOTADOR.md](ANOTADOR.md).

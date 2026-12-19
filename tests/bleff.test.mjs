@@ -315,20 +315,85 @@ test('whoever made the room ends the game: back to the lobby with the points at 
   assert.deepEqual([game.state('B').phase, game.state('B').round], ['word', 1]);
 });
 
-test('someone who joins in the middle of a round waits for the next one', () => {
+test('once the game starts the room is closed, until the game is ended', () => {
   const game = table(['A', 'B', 'C']);
   game.act('A', 'start');
+  assert.deepEqual(codes(game.server.post('bleffJoin', { code: game.code, name: 'D' })), ['bleff_started']);
+  assert.deepEqual(codes(game.server.post('bleffJoin', { code: game.code, name: 'B' })), ['bleff_started'], 'not even with the name of someone who plays');
+  assert.equal(game.server.post('bleffJoin', { code: game.code, token: game.tokens.B }).data.view.me, game.idOf('B'), 'whoever was in comes back with their token');
+  assert.equal(game.state('A').players.length, 3);
   game.act('A', 'word', { word: 'W', truth: 'T', bluff: 'X' });
-  game.tokens.D = game.server.post('bleffJoin', { code: game.code, name: 'D' }).data.token;
-  game.act('D', 'write', { text: 'from D' });
-  assert.deepEqual(game.state('A').wrote, []);
-  game.act('A', 'close');
-  game.act('A', 'read');
-  game.act('A', 'openVote');
-  assert.equal(game.state('D').canVote, false);
+  game.act('A', 'finish');
+  assert.equal(game.server.post('bleffJoin', { code: game.code, name: 'D' }).ok, true, 'back in the lobby the room is open again');
+});
+
+test('whoever made the room puts the players in order, and the first one coordinates first', () => {
+  const game = table(['A', 'B', 'C', 'D']);
+  const ids = Object.fromEntries(['A', 'B', 'C', 'D'].map(name => [name, game.idOf(name)]));
+  const names = () => game.state('B').players.map(player => player.name).join('');
+  game.act('B', 'order', { order: [ids.D, ids.C, ids.B, ids.A] });
+  assert.equal(names(), 'ABCD', 'a guest does not order the table');
+  for (const order of [[ids.C, ids.A], [ids.C, ids.C, ids.A, ids.B], [ids.C, ids.A, ids.B, 'p99'], 'CABD', undefined]) game.act('A', 'order', { order });
+  assert.equal(names(), 'ABCD', 'an order that is not everyone, once each, is not taken');
+  game.act('A', 'order', { order: [ids.C, ids.A, ids.D, ids.B] });
+  game.act('A', 'order', { order: [ids.C, ids.A, ids.D, ids.B] });
+  assert.equal(names(), 'CADB');
+  game.act('A', 'start');
+  assert.equal(game.state('A').coord, ids.C, 'the first of the list coordinates, not whoever made the room');
+  game.act('A', 'order', { order: [ids.A, ids.B, ids.C, ids.D] });
+  assert.equal(names(), 'CADB', 'once started the order is settled');
+  // Round the table in that order: C, A, D, B, and C again.
+  for (const next of ['A', 'D', 'B', 'C']) {
+    const coord = game.state('A').players.find(player => player.id === game.state('A').coord).name;
+    game.act(coord, 'word', { word: 'W', truth: 'T', bluff: 'X' });
+    game.act(coord, 'close');
+    game.act(coord, 'read');
+    game.act(coord, 'openVote');
+    game.act(coord, 'reveal');
+    game.act(coord, 'next');
+    assert.equal(game.state('A').coord, ids[next]);
+  }
+  game.act('A', 'finish');
+  game.act('A', 'start');
+  assert.equal(game.state('A').coord, ids.C, 'another game starts with the first of the list again');
+});
+
+test('whoever made the room lets a player who lost their place come back in, with their points', () => {
+  const game = table(['A', 'B', 'C']);
+  game.act('A', 'start');
+  upToVote(game, 'A', { B: 'from B', C: 'from C' });
+  game.act('B', 'vote', { entry: entryWith(game, 'B', 'the true meaning') });
+  game.act('C', 'vote', { entry: entryWith(game, 'C', 'from B') });
   game.act('A', 'reveal');
-  game.act('A', 'next');
-  assert.equal(game.state('D').players.find(player => player.name === 'D').playing, true);
+  const seat = game.idOf('B');
+  game.act('C', 'readmit', { player: seat });
+  assert.deepEqual(codes(game.server.post('bleffJoin', { code: game.code, name: 'B' })), ['bleff_started'], 'a guest lets nobody in');
+  game.act('A', 'readmit', { player: seat });
+  assert.equal(game.state('A').readmit.player, seat);
+  assert.equal(game.state('C').readmit, undefined, 'only whoever made the room is told');
+  assert.deepEqual(codes(game.server.post('bleffJoin', { code: game.code, name: 'C' })), ['bleff_started'], 'only the player who was let in');
+  assert.deepEqual(codes(game.server.post('bleffJoin', { code: game.code, name: 'Z' })), ['bleff_started']);
+  const back = game.server.post('bleffJoin', { code: game.code, name: ' b ', nonce: 'abcdefghij0123456789' });
+  assert.equal(back.ok, true);
+  assert.equal(back.data.view.me, seat, 'the same seat');
+  assert.equal(back.data.view.players.find(player => player.id === seat).score, 3, 'with its points');
+  assert.equal(back.data.view.players.length, 3);
+  assert.notEqual(back.data.token, game.tokens.B);
+  assert.deepEqual(codes(game.server.post('bleffState', { code: game.code, token: game.tokens.B })), ['bleff_no_room'], 'the old phone is out');
+  assert.equal(game.server.post('bleffJoin', { code: game.code, name: 'B', nonce: 'abcdefghij0123456789' }).data.token, back.data.token, 'the join sent again is the same player');
+  assert.deepEqual(codes(game.server.post('bleffJoin', { code: game.code, name: 'B' })), ['bleff_started'], 'the door closes once used');
+  assert.equal(game.state('A').readmit, undefined);
+  // Opened and closed by hand, and closed by itself after two minutes.
+  game.act('A', 'readmit', { player: game.idOf('C') });
+  game.act('A', 'readmit', { player: game.idOf('C'), open: false });
+  assert.deepEqual(codes(game.server.post('bleffJoin', { code: game.code, name: 'C' })), ['bleff_started']);
+  game.act('A', 'readmit', { player: game.idOf('C') });
+  const now = Date.now;
+  try {
+    Date.now = () => now() + 121_000;
+    assert.deepEqual(codes(game.server.post('bleffJoin', { code: game.code, name: 'C' })), ['bleff_started'], 'after two minutes the door is closed');
+  } finally { Date.now = now; }
+  assert.equal(game.server.post('bleffJoin', { code: game.code, name: 'C' }).ok, true, 'within them it is open');
 });
 
 test('taking a player out: only whoever made the room, or the player themselves; a round without its coordinator starts again', () => {

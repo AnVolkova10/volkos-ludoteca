@@ -8,7 +8,7 @@
 
 const BLEFF_PREFIX = 'BLEFF_';
 // So a room always fits in one property (9 kB) and a broken request cannot fill the store.
-const BLEFF_LIMITS = { players: 8, name: 24, word: 60, text: 280, rooms: 12, hours: 30, writeSeconds: 90, toStart: 3, cacheSeconds: 21600 };
+const BLEFF_LIMITS = { readmitSeconds: 120, players: 8, name: 24, word: 60, text: 280, rooms: 12, hours: 30, writeSeconds: 90, toStart: 3, cacheSeconds: 21600 };
 // No I and no O: they read as 1 and 0 when a code is said aloud.
 const BLEFF_LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
 
@@ -87,8 +87,6 @@ function bleffNewRound(room, coord) {
   room.reading = [];
   room.votes = {};
   room.result = null;
-  // Who plays this round: whoever is at the table when it starts. Someone who joins later waits for the next one.
-  room.playing = room.order.slice();
 }
 
 function bleffNext(room, after) {
@@ -104,7 +102,7 @@ function bleffNext(room, after) {
 //   With more than one true definition handed in, the round is void and those players still get their 3.
 function bleffScore(room) {
   const gained = {};
-  room.playing.forEach(function (id) { gained[id] = 0; });
+  room.order.forEach(function (id) { gained[id] = 0; });
   const aside = room.entries.filter(function (entry) { return entry.correct; });
   aside.forEach(function (entry) { gained[entry.by] += 3; });
   if (aside.length > 1) return { gained: gained, isVoid: true };
@@ -131,7 +129,7 @@ function bleffView(room, me) {
   const view = {
     code: room.code, v: room.v, now: Date.now(), round: room.round, phase: room.phase, me: me, host: room.host, coord: room.coord,
     variant: room.variant, word: room.phase === 'lobby' || room.phase === 'word' ? '' : room.word, deadline: room.deadline,
-    players: room.order.map(function (id) { return { id: id, name: room.players[id].name, score: room.players[id].score, playing: room.playing.indexOf(id) !== -1 }; }),
+    players: room.order.map(function (id) { return { id: id, name: room.players[id].name, score: room.players[id].score }; }),
     wrote: room.entries.filter(function (entry) { return entry.by !== 'truth' && entry.by !== 'bluff'; }).map(function (entry) { return entry.by; }),
     voted: Object.keys(room.votes),
   };
@@ -148,11 +146,13 @@ function bleffView(room, me) {
     room.entries.forEach(function (entry) { byId[entry.id] = entry; });
     view.reading = room.reading.map(function (id) { return { id: id, text: byId[id].text }; });
   }
+  // Whoever made the room is told whom they are letting back in, and until when.
+  if (me === room.host && bleffReadmitted(room)) view.readmit = { player: room.readmit.player, until: room.readmit.until };
   if (room.phase === 'voting') {
     view.myVote = room.votes[me] || '';
-    view.canVote = !isCoord && room.playing.indexOf(me) !== -1 && !(mine && mine.correct);
+    view.canVote = !isCoord && !(mine && mine.correct);
     // How many votes are expected: everyone who plays, but the coordinator and whoever was set aside.
-    view.toVote = room.playing.length - 1 - room.entries.filter(function (entry) { return entry.correct; }).length;
+    view.toVote = room.order.length - 1 - room.entries.filter(function (entry) { return entry.correct; }).length;
   }
   // The reveal: whose each definition was, who voted it, and what the round gave each one.
   if (room.phase === 'reveal' && room.result) {
@@ -201,6 +201,11 @@ function bleffWho(room, token) {
   return found.length === 1 ? found[0] : null;
 }
 
+// The player whom whoever made the room is letting back in right now, or '' when nobody.
+function bleffReadmitted(room) {
+  return room.readmit && room.readmit.until > Date.now() && room.players[room.readmit.player] ? room.readmit.player : '';
+}
+
 function bleffAdd(room, name, nonce) {
   const id = 'p' + (room.seq += 1);
   room.players[id] = { name: name, token: bleffRandom(24, 'abcdefghijklmnopqrstuvwxyz0123456789'), score: 0, nonce: nonce };
@@ -214,7 +219,7 @@ function bleffCreate(action, payload) {
   bleffSweep();
   let code = bleffRandom(4, BLEFF_LETTERS);
   for (let tries = 0; tries < 20 && bleffStore().getProperty(BLEFF_PREFIX + code); tries++) code = bleffRandom(4, BLEFF_LETTERS);
-  const room = { code: code, v: 0, updated: 0, seq: 0, host: '', order: [], players: {}, round: 0, phase: 'lobby', coord: '', variant: false, word: '', truth: '', bluff: '', deadline: 0, entries: [], reading: [], votes: {}, result: null, playing: [] };
+  const room = { code: code, v: 0, updated: 0, seq: 0, host: '', order: [], players: {}, round: 0, phase: 'lobby', coord: '', variant: false, word: '', truth: '', bluff: '', deadline: 0, entries: [], reading: [], votes: {}, result: null, readmit: null };
   room.host = bleffAdd(room, name, '');
   bleffSave(room);
   return jsonResponse(true, { token: room.players[room.host].token, view: bleffView(room, room.host) }, [], { action: action });
@@ -232,6 +237,18 @@ function bleffJoin(action, payload) {
   if (back) return jsonResponse(true, { token: room.players[back].token, view: bleffView(room, back) }, [], { action: action });
   const name = bleffText(payload.name, BLEFF_LIMITS.name);
   if (!name) return bleffRefuse(action, 'bleff_name', 'Falta tu nombre.');
+  // Someone who lost their place (another browser, another phone) takes it again, with its points, when whoever
+  // made the room has just let them: they come in with the name they had, and the old phone is out.
+  const seat = bleffReadmitted(room);
+  if (seat && room.players[seat].name.toLowerCase() === name.toLowerCase()) {
+    room.players[seat].token = bleffRandom(24, 'abcdefghijklmnopqrstuvwxyz0123456789');
+    room.players[seat].nonce = nonce;
+    room.readmit = null;
+    bleffSave(room);
+    return jsonResponse(true, { token: room.players[seat].token, view: bleffView(room, seat) }, [], { action: action });
+  }
+  // Once the game starts the room is closed: who plays, and in what order, is settled.
+  if (room.phase !== 'lobby') return bleffRefuse(action, 'bleff_started', 'La partida ya empezó. Si ya estabas jugando, pedile a quien creó la sala que te deje volver a entrar.');
   if (room.order.length >= BLEFF_LIMITS.players) return bleffRefuse(action, 'bleff_full', 'La sala está llena.');
   if (room.order.some(function (id) { return room.players[id].name.toLowerCase() === name.toLowerCase(); })) return bleffRefuse(action, 'bleff_name_taken', 'Ya hay alguien con ese nombre en la sala.');
   const id = bleffAdd(room, name, nonce);
@@ -255,7 +272,24 @@ function bleffAct(action, payload) {
   if (act === 'start') {
     if (!isHost || room.phase !== 'lobby') return done();
     if (room.order.length < BLEFF_LIMITS.toStart) return bleffRefuse(action, 'bleff_few', 'Hacen falta ' + BLEFF_LIMITS.toStart + ' para jugar.');
-    bleffNewRound(room, room.host);
+    // The first of the list coordinates the first round; then the next one down, and round again.
+    bleffNewRound(room, room.order[0]);
+    return save();
+  }
+  if (act === 'order') {
+    // Whoever made the room puts the players in order, before starting: the order they sit in. The whole order
+    // is sent, so a request that arrives twice leaves it the same.
+    const wanted = Array.isArray(payload.order) ? payload.order : [];
+    const same = wanted.length === room.order.length && room.order.every(function (id) { return wanted.indexOf(id) !== -1; });
+    if (!isHost || room.phase !== 'lobby' || !same) return done();
+    room.order = wanted.slice();
+    return save();
+  }
+  if (act === 'readmit') {
+    // Whoever made the room lets one player come back in, for a couple of minutes, or stops letting them.
+    const target = String(payload.player || '');
+    if (!isHost || target === me || !room.players[target]) return done();
+    room.readmit = payload.open === false ? null : { player: target, until: Date.now() + BLEFF_LIMITS.readmitSeconds * 1000 };
     return save();
   }
   if (act === 'drop') {
@@ -265,7 +299,7 @@ function bleffAct(action, payload) {
     const wasCoord = target === room.coord;
     const follows = room.order.length > 1 ? bleffNext(room, target) : '';
     room.order = room.order.filter(function (id) { return id !== target; });
-    room.playing = room.playing.filter(function (id) { return id !== target; });
+    if (room.readmit && room.readmit.player === target) room.readmit = null;
     delete room.players[target];
     delete room.votes[target];
     room.entries = room.entries.filter(function (entry) { return entry.by !== target; });
@@ -280,10 +314,9 @@ function bleffAct(action, payload) {
     // The game is over: back to the lobby, with the points at zero, for another one with whoever is here.
     if (!isHost || room.phase === 'lobby') return done();
     room.order.forEach(function (id) { room.players[id].score = 0; });
-    bleffNewRound(room, room.host);
+    bleffNewRound(room, room.order[0]);
     room.round = 0;
     room.phase = 'lobby';
-    room.playing = [];
     return save();
   }
   if (!sameRound) return done();
@@ -303,7 +336,7 @@ function bleffAct(action, payload) {
     return save();
   }
   if (act === 'write') {
-    if (isCoord || room.phase !== 'writing' || room.playing.indexOf(me) === -1) return done();
+    if (isCoord || room.phase !== 'writing') return done();
     const text = bleffText(payload.text, BLEFF_LIMITS.text);
     room.entries = room.entries.filter(function (entry) { return entry.by !== me; });
     if (text) room.entries.push({ id: bleffRandom(6, 'abcdefghijklmnopqrstuvwxyz'), by: me, text: text });
@@ -339,7 +372,7 @@ function bleffAct(action, payload) {
   }
   if (act === 'vote') {
     const mine = room.entries.filter(function (entry) { return entry.by === me; })[0];
-    if (isCoord || room.phase !== 'voting' || room.playing.indexOf(me) === -1 || (mine && mine.correct)) return done();
+    if (isCoord || room.phase !== 'voting' || (mine && mine.correct)) return done();
     if (room.reading.indexOf(payload.entry) === -1) return bleffRefuse(action, 'bleff_vote', 'Esa definición no está entre las que se leyeron.');
     room.votes[me] = payload.entry;
     return save();

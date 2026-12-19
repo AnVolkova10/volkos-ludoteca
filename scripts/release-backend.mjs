@@ -4,6 +4,9 @@
 //   npm run backend:release -- version "what"     makes an immutable version of what was pushed and says its number
 //   npm run backend:release -- test-deploy <n>    puts version n on a temporary web app and runs `checks test` on it
 //   npm run backend:release -- checks [test|live] reads, refusals and, with the key, a save on a throwaway row
+//                                   … --layout    also saves a layout and puts the tab back as it was. ONLY when nobody
+//                                                 is moving boxes in the 3D library: the tab is the real one, and a move
+//                                                 made meanwhile is undone on the sheet (it happened on 19/12)
 //   npm run backend:release -- promote <n> "what" moves the live web app to version n. Its address does not change
 //   npm run backend:release -- undeploy-test      removes the temporary web app
 //   npm run backend:release -- check              asks the live web app for the collection, compares it with the
@@ -35,6 +38,7 @@ const URL_NAME = 'VITE_APPS_SCRIPT_URL';
 const KEY_NAME = 'BACKEND_WRITE_KEY';
 // CHECK_ID is the row the save check works on. It is added before and removed after: no real game is touched.
 
+const WITH_LAYOUT = process.argv.includes('--layout');
 const fail = message => { console.error(message); process.exit(1); };
 // After a request: ending the process at once trips Node on Windows, so the code is set and the function returns.
 const miss = message => { console.error(message); process.exitCode = 1; };
@@ -179,7 +183,10 @@ async function checks(target) {
     expect('a game that does not exist is refused', (await ask(url, { action: 'updateGame', payload: { id: CHECK_ID + 1, changes: { score: 1 } }, key })).answer?.errors?.[0]?.code === 'game_not_found');
 
     // The layout of the 3D library: saved whole in one request. What the tab held is put back afterwards.
-    if (sheet.tabs[LAYOUT_TAB]) {
+    // Only when asked for: the tab is the one the app saves to, so it must not be in use.
+    if (!WITH_LAYOUT) {
+      console.log('  ---- saving a layout was NOT tried: pass --layout, and only when nobody is moving boxes.');
+    } else if (sheet.tabs[LAYOUT_TAB]) {
       const wanted = { inner: 1000, shelves: 2, spots: { [String(before.games[0].id)]: [10, 18, 1], [String(CHECK_ID)]: [300, 18, 0] } };
       const savedLayout = await ask(url, { action: 'saveLayout', payload: wanted, key });
       expect('a layout is saved in one request', savedLayout.answer?.ok === true && isDeepStrictEqual(savedLayout.answer.data?.layout, wanted), `${codesOf(savedLayout)}, ${savedLayout.took} ms`);
@@ -198,7 +205,7 @@ async function checks(target) {
     }
   } finally {
     // The layout tab goes back to exactly what it held.
-    if (sheet.tabs[LAYOUT_TAB]) {
+    if (WITH_LAYOUT && sheet.tabs[LAYOUT_TAB]) {
       const writer = await openSheet({ write: true });
       await writer.api.clear([LAYOUT_TAB]);
       await writer.api.write({ [LAYOUT_TAB]: sheet.tabs[LAYOUT_TAB] });

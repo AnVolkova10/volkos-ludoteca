@@ -11,12 +11,20 @@ La app reemplaza los papelitos, la lectura de letras ajenas, la votación y la c
 ## Cómo va una partida
 
 1. **La sala.** Alguien con la clave de la colección crea la sala y recibe un código de cuatro letras. Los demás entran con el código o con el link que se comparte desde la sala; solo ponen su nombre. Hacen falta tres para empezar y entran hasta ocho.
+   - **El orden** lo pone quien creó la sala, con las flechas, antes de empezar: como están sentados. El primero de la lista coordina la primera ronda, aunque no sea quien creó la sala; después, el que le sigue, y da la vuelta.
+   - **Al empezar, la sala se cierra:** ese orden vale para toda la partida y no entra nadie más. Para sumar a alguien hay que terminar la partida, que vuelve a la sala de espera con los puntos en cero.
 2. **La palabra.** Quien coordina escribe la palabra y su definición verdadera, que solo ve esa persona. Con tres o cuatro en la mesa también inventa una definición propia (la variante del reglamento).
 3. **Escribir.** Cada uno escribe su definición en su teléfono. Corre un reloj de un minuto y medio, como el de arena: avisa, pero no corta. Quien coordina ve quién entregó y cierra cuando quiere. Hasta que cierra, cada uno puede cambiar la suya.
 4. **Revisar.** Quien coordina ve las definiciones sin nombre. Si alguien escribió el significado verdadero, la marca: se aparta, esa persona gana 3 puntos y no vota. Si marca más de una, la ronda se anula, cada una gana sus 3 y se saca otra tarjeta.
 5. **Leer.** Las definiciones aparecen numeradas en el teléfono de quien coordina, mezcladas una sola vez, con la verdadera entre ellas. Las lee en voz alta las veces que haga falta. Los demás no ven nada todavía.
 6. **Votar.** Quien coordina abre la votación y todos ven la misma lista, en el mismo orden. Cada uno toca la que cree verdadera y puede cambiar hasta que se revela. Se ve quién ya votó, no qué votó. Quien coordina no vota.
 7. **Revelar.** Se ve de quién era cada una, quién la votó, lo que ganó cada uno en la ronda y el total. Coordina el siguiente de la mesa.
+
+## Volver a entrar
+
+- **El mismo navegador:** recargar la página, bloquear el teléfono, cerrar la pestaña y volver a abrir la app: se sigue como el mismo jugador, con sus puntos. La ficha que lo identifica queda guardada en ese navegador.
+- **Otro navegador u otro teléfono** (se abrió el link dentro de WhatsApp y después en Chrome, una ventana de incógnito que se cerró, un teléfono sin batería): la ficha no está ahí. Quien creó la sala toca la puerta al lado de ese nombre, «Dejar volver a entrar», y durante dos minutos quien entre con el código y **ese mismo nombre** ocupa ese lugar, con sus puntos. El teléfono viejo queda afuera.
+- **Si no vuelve:** quien creó la sala lo saca con la cruz. Si era quien coordinaba, arranca una ronda nueva con el siguiente.
 
 ## Los puntos
 
@@ -28,6 +36,12 @@ Los del reglamento de Ruibal:
 - 3 puntos para quien coordina, solo si nadie eligió la verdadera.
 - Votar la propia se puede y no da nada.
 - Con tres o cuatro jugadores, la definición inventada por quien coordina gana 1 punto por voto, salvo que todos la voten: ahí gana solo los 3.
+
+## Lo que decidió Ángela (19/12)
+
+- Quien crea la sala ordena a los jugadores, y ese orden es «el total desde el principio y listo».
+- «No se puede entrar tarde. Una vez que se mandó la partida ya está», como en Jackbox.
+- «Dejar volver a entrar», para quien perdió su lugar.
 
 ## Lo que decidió Claude y Ángela puede cambiar
 
@@ -49,6 +63,7 @@ Los del reglamento de Ruibal:
 - **Sin tiempo real:** cada teléfono le pregunta al backend cada dos segundos, mientras la página está a la vista. Un cambio tarda en verse entre 1 y 4 segundos. Si nada cambia y nadie toca la pantalla, pregunta más espaciado (a los 3 minutos, cada 4 segundos; a los 12, cada 15) y a la hora deja de preguntar hasta que alguien la toca: un teléfono olvidado en la mesa no gasta los pedidos que Google permite por día.
 - **La pantalla no se apaga** durante una ronda, en los navegadores que lo permiten: quien lee en voz alta no tiene que estar tocando el teléfono.
 - **Repetir no rompe:** un pedido que llega dos veces, o tarde, no cambia nada. Un «Entrar» repetido es el mismo jugador, no un nombre ya ocupado. Si el backend no contesta, el teléfono lo manda de nuevo solo. Recargar la página vuelve a la misma sala, como el mismo jugador, con lo que estaba escribiendo.
+- **Tres acciones de quien creó la sala:** `order` (el orden, solo antes de empezar), `readmit` (dejar volver a entrar a uno, dos minutos) y `drop` (sacar a alguien).
 - **Límites:** 8 jugadores, 280 caracteres por definición, 24 por nombre. Al crear una sala se borran las que nadie tocó en 30 horas.
 
 ## Cómo se probó
@@ -59,6 +74,8 @@ Los del reglamento de Ruibal:
 - El 19/12, cuatro teléfonos simulados en navegadores de verdad contra el backend publicado: dos rondas enteras con recargas en el medio, un cambio de definición, uno que no entrega, una definición apartada, sacar a un jugador y terminar la partida.
 
 - El 19/12, una partida del largo de una de verdad contra el backend publicado (`npm run bleff:table -- live 5 --minutes=35`): 35 minutos, 13 rondas, cinco teléfonos preguntando por la sala todo el tiempo. De 4.140 preguntas no falló ninguna; lo usual fue 0,9 s y una sola tardó más de 5 s (11 s). Todo lo entregado y votado llegó, y nada hubo que mandarlo de nuevo. Mientras tanto se jugó otra sala desde navegadores, también sin fallas.
+
+- El 19/12, con la versión 8: la misma mesa de cuatro en navegadores, más ordenar la mesa, probar entrar con la sala cerrada, volver a entrar desde otro teléfono y cerrar la pestaña y volver a abrir.
 
 ## Lo que falta
 

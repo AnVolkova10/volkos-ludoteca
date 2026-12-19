@@ -136,6 +136,15 @@
 .who i { font-size: 12.500px; font-style: normal; font-weight: 600; color: var(--muted); }
 .who i[data-coord='true'] { color: var(--accent); }
 .board li > b { min-width: 28px; font-size: 19px; font-weight: 800; text-align: right; }
+.seat { min-width: 18px; font-size: 14px; font-weight: 750; color: var(--muted); }
+/* Up and down the table: the same arrow, turned. */
+.order { display: inline-flex; gap: 4px; }
+.order button { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 10px; color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
+.order button:first-child svg { transform: rotate(90deg); }
+.order button:last-child svg { transform: rotate(90deg); }
+.order button:disabled { opacity: 0.3; cursor: default; }
+.notice { padding: 10px 14px; border-radius: 12px; background: var(--chosen); font-size: 14.500px; font-weight: 600; }
+.remove[aria-pressed='true'] { background: var(--accent); color: var(--on-accent); }
 .remove { display: grid; place-items: center; min-width: 36px; height: 36px; padding: 0 8px; border-radius: 10px; font-size: 13px; font-weight: 700; color: var(--muted); }
 .remove[data-armed='true'] { background: var(--c-red); color: var(--k-red); }
 

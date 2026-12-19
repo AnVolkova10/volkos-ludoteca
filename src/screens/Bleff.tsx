@@ -170,8 +170,14 @@ function Room({ view }: { view: RoomView }) {
   const isHost = view.me === view.host;
   const nameOf = (id: string) => view.players.find(player => player.id === id)?.name ?? '—';
   const coordName = nameOf(view.coord);
-  const playing = view.players.find(player => player.id === view.me)?.playing ?? false;
-  const writers = view.players.filter(player => player.playing && player.id !== view.coord);
+  const writers = view.players.filter(player => player.id !== view.coord);
+  // Whom whoever made the room is letting back in right now, by the backend's clock.
+  const readmitted = view.readmit && view.readmit.until > Date.now() + skew ? view.readmit.player : '';
+  const move = (index: number, by: number) => {
+    const order = view.players.map(player => player.id);
+    [order[index], order[index + by]] = [order[index + by], order[index]];
+    void act('order', { order });
+  };
   const draftKey = `bleff:${view.code}:${view.round}`;
   const busy = sending !== '';
 
@@ -215,6 +221,7 @@ function Room({ view }: { view: RoomView }) {
           <>
             <button type="button" className={styles.primary} disabled={view.players.length < 3 || busy} onClick={() => void act('start')}>{t.start}</button>
             {view.players.length < 3 && <p className={styles.small} data-center="true">{t.needThree}</p>}
+            <p className={styles.small}>{t.orderHelp}</p>
           </>
         ) : <Waiting>{t.waitingStart(nameOf(view.host))}</Waiting>}
       </>
@@ -252,13 +259,13 @@ function Room({ view }: { view: RoomView }) {
             </ul>
             <Sure className={styles.primary} disabled={busy} ask={missing > 0 && !timeUp} onSure={() => void act('close')}>{missing > 0 ? t.closeAnyway(missing) : t.closeWriting}</Sure>
           </section>
-        ) : playing ? (
+        ) : (
           <form className={styles.card} onSubmit={event => { event.preventDefault(); void act('write', { text: mine }); }}>
             <Field label={t.yourDefinition}>{id => <textarea id={id} value={mine} maxLength={TEXT_MAX} rows={4} autoCapitalize="sentences" placeholder={t.writeHelp} onFocus={showButton} onChange={event => setMine(event.target.value)} />}</Field>
             <button type="submit" className={styles.primary} disabled={busy || mine.trim() === '' || sameText(mine, view.mine)}>{sending === 'write' ? t.sending : view.mine ? t.change : t.handIn}</button>
             {view.mine && <p className={styles.small} data-done="true"><Icon name="check" size={15} />{t.handedIn}</p>}
           </form>
-        ) : <Waiting>{t.nextRound}</Waiting>}
+        )}
       </>
     );
   } else if (view.phase === 'review') {
@@ -308,7 +315,7 @@ function Room({ view }: { view: RoomView }) {
     body = (
       <section className={styles.card}>
         <p className={styles.word} data-small="true">{view.word}</p>
-        <p className={styles.small}>{isCoord ? t.coordVoteHelp : view.canVote ? t.voteHelp : playing ? t.asideHelp : t.nextRound}</p>
+        <p className={styles.small}>{isCoord ? t.coordVoteHelp : view.canVote ? t.voteHelp : t.asideHelp}</p>
         <Numbered entries={entries} render={entry => view.canVote ? (
           <button type="button" className={styles.entry} data-vote="true" aria-pressed={(picked || view.myVote) === entry.id} disabled={busy} onClick={() => { setPicked(entry.id); void act('vote', { entry: entry.id }).then(() => setPicked('')); }}>
             <p>{entry.text}</p>
@@ -382,14 +389,27 @@ function Room({ view }: { view: RoomView }) {
       <section className={styles.board}>
         <h2>{view.round > 0 ? t.points : t.players}</h2>
         <ul>
-          {ranked.map(player => (
+          {ranked.map((player, index) => (
             <li key={player.id} data-me={player.id === view.me}>
+              {inLobby && <span className={styles.seat}>{index + 1}</span>}
               <span className={styles.who}>
                 {player.name}
+                {inLobby && index === 0 && <i data-coord="true">{t.first}</i>}
                 {player.id === view.me && <i>{t.you}</i>}
                 {view.phase !== 'lobby' && player.id === view.coord && <i data-coord="true">{t.coordinating}</i>}
               </span>
               {view.round > 0 && <b>{player.score}</b>}
+              {/* Before starting, whoever made the room puts the table in order. */}
+              {isHost && inLobby && (
+                <span className={styles.order}>
+                  <button type="button" disabled={busy || index === 0} onClick={() => move(index, -1)} aria-label={t.moveUp(player.name)}><Icon name="back" size={18} /></button>
+                  <button type="button" disabled={busy || index === ranked.length - 1} onClick={() => move(index, 1)} aria-label={t.moveDown(player.name)}><Icon name="next" size={18} /></button>
+                </span>
+              )}
+              {/* During a game: someone who lost their place (another browser, another phone) is let back in. */}
+              {isHost && !inLobby && player.id !== view.me && (
+                <button type="button" className={styles.remove} aria-pressed={readmitted === player.id} disabled={busy} onClick={() => void act('readmit', { player: player.id, open: readmitted !== player.id })} aria-label={t.readmit(player.name)} title={t.readmit(player.name)}><Icon name="enter" size={18} /></button>
+              )}
               {isHost && player.id !== view.me && (
                 <Sure className={styles.remove} disabled={busy} onSure={() => void act('drop', { player: player.id })}><span className="visually-hidden">{t.remove(player.name)}</span><Icon name="close" size={16} /></Sure>
               )}
@@ -397,6 +417,7 @@ function Room({ view }: { view: RoomView }) {
           ))}
         </ul>
       </section>
+      {readmitted && <p className={styles.notice} role="status">{t.readmitOpen(nameOf(readmitted))}</p>}
       <div className={styles.exits}>
         {isHost && view.phase !== 'lobby' && <Sure className={styles.quiet} disabled={busy} onSure={() => void act('finish')}>{t.finish}</Sure>}
         <Sure className={styles.quiet} disabled={busy} onSure={() => void leave()}>{t.leave}</Sure>
