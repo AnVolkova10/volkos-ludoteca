@@ -33,6 +33,33 @@ function forgetDrafts(code: string) {
   } catch { /* storage unavailable: there is nothing kept */ }
 }
 
+/**
+ * The screen stays on while a round is being played: a phone that locks while its owner reads the definitions aloud,
+ * or listens to them, would stop the table. Where the browser cannot do it, nothing happens.
+ */
+function useAwake(on: boolean) {
+  useEffect(() => {
+    if (!on || !('wakeLock' in navigator)) return undefined;
+    let lock: WakeLockSentinel | null = null;
+    let stopped = false;
+    const hold = () => {
+      if (document.visibilityState !== 'visible') return;
+      navigator.wakeLock.request('screen').then(held => { if (stopped) void held.release(); else lock = held; }, () => { /* not allowed now: the screen sleeps as usual */ });
+    };
+    hold();
+    // The browser lets go of it when the page is hidden: it is asked for again when the page is looked at.
+    document.addEventListener('visibilitychange', hold);
+    return () => { stopped = true; document.removeEventListener('visibilitychange', hold); void lock?.release(); };
+  }, [on]);
+}
+
+/** With the keyboard open, what is under the field being typed in may be hidden: the form's button is brought into view. */
+function showButton(event: { currentTarget: HTMLElement }) {
+  const button = event.currentTarget.closest('form')?.querySelector('button[type="submit"]');
+  // Once the keyboard has finished coming up.
+  window.setTimeout(() => button?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 350);
+}
+
 /** The time, ticking, while something on screen counts down. */
 function useNow(ticking: boolean): number {
   const [now, setNow] = useState(() => Date.now());
@@ -166,6 +193,7 @@ function Room({ view }: { view: RoomView }) {
   // The vote shows as chosen at the touch, before the backend answers.
   const [picked, setPicked] = useState('');
   const inLobby = view.phase === 'lobby';
+  useAwake(!inLobby);
   useEffect(() => { if (inLobby) forgetDrafts(view.code); }, [inLobby, view.code]);
   const now = useNow(view.phase === 'writing') + skew;
   const left = Math.max(0, Math.ceil((view.deadline - now) / 1000));
@@ -226,7 +254,7 @@ function Room({ view }: { view: RoomView }) {
           </section>
         ) : playing ? (
           <form className={styles.card} onSubmit={event => { event.preventDefault(); void act('write', { text: mine }); }}>
-            <Field label={t.yourDefinition}>{id => <textarea id={id} value={mine} maxLength={TEXT_MAX} rows={4} autoCapitalize="sentences" placeholder={t.writeHelp} onChange={event => setMine(event.target.value)} />}</Field>
+            <Field label={t.yourDefinition}>{id => <textarea id={id} value={mine} maxLength={TEXT_MAX} rows={4} autoCapitalize="sentences" placeholder={t.writeHelp} onFocus={showButton} onChange={event => setMine(event.target.value)} />}</Field>
             <button type="submit" className={styles.primary} disabled={busy || mine.trim() === '' || sameText(mine, view.mine)}>{sending === 'write' ? t.sending : view.mine ? t.change : t.handIn}</button>
             {view.mine && <p className={styles.small} data-done="true"><Icon name="check" size={15} />{t.handedIn}</p>}
           </form>
