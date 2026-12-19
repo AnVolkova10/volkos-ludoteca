@@ -1,4 +1,5 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useState, type CSSProperties, type FormEvent } from 'react';
+import { useTheme } from '@/app/theme';
 import { Icon } from '@/components/Icon';
 import { Sky } from '@/components/Sky';
 import { Sure } from '@/components/Sure';
@@ -11,6 +12,12 @@ import styles from './Scorer.module.css';
 
 // The scorekeeper of a game (#/anotador/flip7): one phone keeps the points, round by round, and remembers them on
 // the device. Nothing goes to the backend. The rules of the counting are in src/domain/score.ts.
+
+// The colour of each FLIP 7 number, as on Ángela's cards (her photos of 19/12): whoever scores finds a card by its
+// colour before reading its number. The modifiers are all orange.
+const FLIP7_TONES = ['#e2406c', '#b39a88', '#c2cf2c', '#e23b55', '#2bb3ac', '#41ad43', '#a9347f', '#e0675c', '#98c94f', '#f08a2c', '#e53a34', '#6e93dc', '#8f6c57'];
+const FLIP7_MODIFIER_TONE = '#f08a1e';
+const tone = (colour: string) => ({ '--tone': colour }) as CSSProperties;
 
 const keyOf = (game: ScoredGame) => `volkoteca:score:${game.key}`;
 
@@ -30,15 +37,15 @@ function Flip7Entry({ hand, onChange }: { hand: Flip7Hand; onChange: (hand: Flip
       <p className={shell.label}>{t.numbers}</p>
       <div className={styles.cards}>
         {FLIP7_NUMBERS.map(card => (
-          <button key={card} type="button" className={styles.cardButton} aria-pressed={hand.numbers.includes(card)} disabled={hand.bust || (hand.numbers.length >= 7 && !hand.numbers.includes(card))} onClick={() => onChange(toggleNumber(hand, card))}>{card}</button>
+          <button key={card} type="button" className={styles.cardButton} style={tone(FLIP7_TONES[card])} aria-pressed={hand.numbers.includes(card)} disabled={hand.bust || (hand.numbers.length >= 7 && !hand.numbers.includes(card))} onClick={() => onChange(toggleNumber(hand, card))}>{card}</button>
         ))}
       </div>
       <p className={shell.label}>{t.modifiers}</p>
       <div className={styles.cards}>
         {FLIP7_PLUS.map(card => (
-          <button key={card} type="button" className={styles.cardButton} data-kind="plus" aria-pressed={hand.plus.includes(card)} disabled={hand.bust} onClick={() => onChange({ ...hand, plus: hand.plus.includes(card) ? hand.plus.filter(other => other !== card) : [...hand.plus, card] })}>+{card}</button>
+          <button key={card} type="button" className={styles.cardButton} data-kind="plus" style={tone(FLIP7_MODIFIER_TONE)} aria-pressed={hand.plus.includes(card)} disabled={hand.bust} onClick={() => onChange({ ...hand, plus: hand.plus.includes(card) ? hand.plus.filter(other => other !== card) : [...hand.plus, card] })}>+{card}</button>
         ))}
-        <button type="button" className={styles.cardButton} data-kind="plus" aria-pressed={hand.double} disabled={hand.bust} onClick={() => onChange({ ...hand, double: !hand.double })}>×2</button>
+        <button type="button" className={styles.cardButton} data-kind="plus" style={tone(FLIP7_MODIFIER_TONE)} aria-pressed={hand.double} disabled={hand.bust} onClick={() => onChange({ ...hand, double: !hand.double })}>×2</button>
       </div>
       <button type="button" className={styles.bust} aria-pressed={hand.bust} onClick={() => onChange({ ...hand, bust: !hand.bust })}>{t.bust}</button>
     </div>
@@ -58,6 +65,9 @@ export default function Scorer({ game }: { game: ScoredGame }) {
 
   useEffect(() => { document.title = pageTitle(t.pageTitle(game.title)); }, [t, game.title]);
   useEffect(() => { document.documentElement.lang = lang; }, [lang]);
+  // FLIP 7 wears its colours; a game without a theme of its own keeps the app's night sky.
+  const themed = game.key === 'flip7';
+  useTheme(themed ? 'flip7' : null, '#0f9c99');
   const keep = (next: Sheet) => {
     setSheet(next);
     try { localStorage.setItem(keyOf(game), JSON.stringify(next)); } catch { /* storage unavailable: it lasts while the page is open */ }
@@ -88,7 +98,7 @@ export default function Scorer({ game }: { game: ScoredGame }) {
 
   return (
     <div className={shell.page}>
-      <Sky />
+      {!themed && <Sky />}
       <nav className={shell.nav}>
         <a href="#/" className={shell.back}><Icon name="back" size={18} />{t.home}</a>
         <div className={shell.switch} role="group" aria-label={all.language}>
@@ -110,7 +120,7 @@ export default function Scorer({ game }: { game: ScoredGame }) {
 
         {/* The round being scored. FLIP 7 goes player by player; any other game, everyone on one screen. */}
         {hands && (
-          <section className={shell.card}>
+          <section className={`${shell.card} surface`}>
             <div className={styles.turn}>
               <h2>{sheet.players[seat]}</h2>
               <p>{t.of(seat + 1, sheet.players.length)}</p>
@@ -129,7 +139,7 @@ export default function Scorer({ game }: { game: ScoredGame }) {
           </section>
         )}
         {typed && (
-          <form className={shell.card} onSubmit={event => { event.preventDefault(); save(typed.map(numberOf)); }}>
+          <form className={`${shell.card} surface`} onSubmit={event => { event.preventDefault(); save(typed.map(numberOf)); }}>
             <h2 className={shell.turn}>{t.round(sheet.rounds.length + 1)}</h2>
             {sheet.players.map((player, index) => (
               <div key={player} className={styles.typedRow}>
@@ -147,7 +157,7 @@ export default function Scorer({ game }: { game: ScoredGame }) {
 
         {/* Before the first round: who plays and, when the game does not say, to how many points. */}
         {!started && !scoring && (
-          <section className={shell.card}>
+          <section className={`${shell.card} surface`}>
             <p className={shell.small}>{t.onThisDevice}</p>
             {sheet.players.length > 0 && (
               <ul className={styles.setup}>
@@ -180,7 +190,7 @@ export default function Scorer({ game }: { game: ScoredGame }) {
           <section className={styles.board}>
             <ul>
               {sheet.players.map((player, index) => (
-                <li key={player} data-ahead={ahead.includes(index)}>
+                <li key={player} className="surface" data-ahead={ahead.includes(index)}>
                   <span className={styles.player}>{player}{last && <i>{last[index] >= 0 ? `+${last[index]}` : last[index]}</i>}</span>
                   {sheet.target !== null && !over && <small>{t.toGo(Math.max(0, sheet.target - points[index]))}</small>}
                   <b>{points[index]}</b>

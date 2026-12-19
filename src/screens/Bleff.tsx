@@ -3,11 +3,12 @@ import { navigate, useRoute } from '@/app/router';
 import { pollWait, sameText } from '@/bleff/pace';
 import { idleFor, stir, useRoom, type Entry, type RoomView } from '@/bleff/room';
 import { Icon } from '@/components/Icon';
-import { Sky } from '@/components/Sky';
 import { Sure } from '@/components/Sure';
 import { pageTitle } from '@/domain/format';
 import { useT } from '@/i18n';
+import { useTheme } from '@/app/theme';
 import { useAccess } from '@/store/useAccess';
+import '@fontsource-variable/caveat/wght.css';
 import { usePrefs } from '@/store/usePrefs';
 import styles from './Bleff.module.css';
 
@@ -231,14 +232,30 @@ function Room({ view }: { view: RoomView }) {
     );
   } else if (view.phase === 'word') {
     body = isCoord ? (
-      <form className={styles.card} onSubmit={event => { event.preventDefault(); void act('word', { word, truth, bluff }); }}>
+      <form className={styles.stack} onSubmit={event => { event.preventDefault(); void act('word', { word, truth, bluff }); }}>
         <h2 className={styles.turn}>{t.youCoordinate}</h2>
         <p className={styles.small}>{t.wordHelp}</p>
-        <Field label={t.word}>{id => <input id={id} type="text" value={word} maxLength={60} autoComplete="off" autoCapitalize="characters" spellCheck={false} onChange={event => setWord(event.target.value)} />}</Field>
-        <Field label={t.truth}>{id => <textarea id={id} value={truth} maxLength={TEXT_MAX} rows={3} autoCapitalize="sentences" onChange={event => setTruth(event.target.value)} />}</Field>
-        {view.variant && (
-          <Field label={t.bluff} help={t.bluffHelp}>{id => <textarea id={id} value={bluff} maxLength={TEXT_MAX} rows={3} autoCapitalize="sentences" aria-describedby={`${id}-help`} onChange={event => setBluff(event.target.value)} />}</Field>
-        )}
+        {/* The coordinator's slip: what the card says, copied by hand. */}
+        <div className={styles.slip}>
+          <p className={styles.slipHead} aria-hidden="true">{t.title}</p>
+          <div className={styles.slipTable}>
+            <div className={styles.slipRow}>
+              <label htmlFor="slip-word">{t.word}</label>
+              <input id="slip-word" className={styles.hand} type="text" value={word} maxLength={60} autoComplete="off" autoCapitalize="characters" spellCheck={false} onChange={event => setWord(event.target.value)} />
+            </div>
+            <div className={styles.slipRow} data-tall="true">
+              <label htmlFor="slip-truth">{t.truth}</label>
+              <textarea id="slip-truth" className={styles.hand} value={truth} maxLength={TEXT_MAX} rows={3} autoCapitalize="sentences" onChange={event => setTruth(event.target.value)} />
+            </div>
+            {view.variant && (
+              <div className={styles.slipRow} data-tall="true">
+                <label htmlFor="slip-bluff">{t.bluff}</label>
+                <textarea id="slip-bluff" className={styles.hand} value={bluff} maxLength={TEXT_MAX} rows={3} autoCapitalize="sentences" aria-describedby="slip-bluff-help" onFocus={showButton} onChange={event => setBluff(event.target.value)} />
+              </div>
+            )}
+          </div>
+        </div>
+        {view.variant && <p id="slip-bluff-help" className={styles.small}>{t.bluffHelp}</p>}
         <button type="submit" className={styles.primary} disabled={busy || word.trim() === '' || truth.trim() === '' || (view.variant && bluff.trim() === '')}>{t.sayWord}</button>
       </form>
     ) : <Waiting>{t.choosing(coordName)}</Waiting>;
@@ -248,7 +265,7 @@ function Room({ view }: { view: RoomView }) {
       <>
         <section className={styles.card} data-center="true">
           <p className={styles.word}>{view.word}</p>
-          <p className={styles.clock} data-up={timeUp} role="timer">{timeUp ? t.timeUp : clock}</p>
+          <p className={styles.clock} data-up={timeUp} role="timer"><Icon name="hourglass" size={22} />{timeUp ? t.timeUp : clock}</p>
         </section>
         {isCoord ? (
           <section className={styles.card}>
@@ -263,8 +280,25 @@ function Room({ view }: { view: RoomView }) {
             <Sure className={styles.primary} disabled={busy} ask={missing > 0 && !timeUp} onSure={() => void act('close')}>{missing > 0 ? t.closeAnyway(missing) : t.closeWriting}</Sure>
           </section>
         ) : (
-          <form className={styles.card} onSubmit={event => { event.preventDefault(); void act('write', { text: mine }); }}>
-            <Field label={t.yourDefinition}>{id => <textarea id={id} value={mine} maxLength={TEXT_MAX} rows={4} autoCapitalize="sentences" placeholder={t.writeHelp} onFocus={showButton} onChange={event => setMine(event.target.value)} />}</Field>
+          <form className={styles.stack} onSubmit={event => { event.preventDefault(); void act('write', { text: mine }); }}>
+            {/* The player's slip, as the paper one of the box is filled in: the word, the definition, the name. */}
+            <div className={styles.slip}>
+              <p className={styles.slipHead} aria-hidden="true">{t.title}</p>
+              <div className={styles.slipTable}>
+                <div className={styles.slipRow}>
+                  <span className={styles.slipKey}>{t.word}</span>
+                  <span className={styles.hand}>{view.word}</span>
+                </div>
+                <div className={styles.slipRow} data-tall="true">
+                  <label htmlFor="slip-mine">{t.yourDefinition}</label>
+                  <textarea id="slip-mine" className={styles.hand} value={mine} maxLength={TEXT_MAX} rows={4} autoCapitalize="sentences" placeholder={t.writeHelp} onFocus={showButton} onChange={event => setMine(event.target.value)} />
+                </div>
+                <div className={styles.slipFoot}>
+                  <div><span className={styles.slipKey}>{t.points}</span><span className={styles.hand}>{view.players.find(player => player.id === view.me)?.score ?? 0}</span></div>
+                  <div><span className={styles.slipKey}>{t.nameLabel}</span><span className={styles.hand}>{nameOf(view.me)}</span></div>
+                </div>
+              </div>
+            </div>
             <button type="submit" className={styles.primary} disabled={busy || mine.trim() === '' || sameText(mine, view.mine)}>{sending === 'write' ? t.sending : view.mine ? t.change : t.handIn}</button>
             {view.mine && <p className={styles.small} data-done="true"><Icon name="check" size={15} />{t.handedIn}</p>}
           </form>
@@ -441,6 +475,7 @@ export default function Bleff() {
   const code = session?.code ?? '';
 
   useEffect(() => { document.title = pageTitle('BLEFF'); }, []);
+  useTheme('bleff', '#e7e0ce');
   useEffect(() => { document.documentElement.lang = lang; }, [lang]);
 
   // A link to another room than the one this phone was in: the link wins. Otherwise the address names the room,
@@ -490,8 +525,7 @@ export default function Bleff() {
   }, [code, poll]);
 
   return (
-    <div className={styles.page}>
-      <Sky />
+    <div className={styles.page} data-framed="true">
       <nav className={styles.nav}>
         <a href="#/" className={styles.back}><Icon name="back" size={18} />{t.bleff.home}</a>
         <div className={styles.switch} role="group" aria-label={t.language}>

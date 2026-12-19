@@ -8,6 +8,15 @@ La pidió Ángela el 19/12 para el 20/12. En sus palabras: «Todos escribimos co
 
 La app reemplaza los papelitos, la lectura de letras ajenas, la votación y la cuenta de puntos. Las tarjetas, el tablero y los peones siguen siendo los de la caja: quien coordina saca una tarjeta de verdad y copia la palabra y su definición, y al final de cada ronda cada uno avanza su peón lo que dice la app.
 
+## Cómo se ve
+
+Como el juego, sin copiarlo (Ángela, 19/12: «que se sienta como jugar el juego, que no se sienta tan aplicación»):
+
+- Papel de diario, tinta negra y un rojo, con el borde rojo de un tablero alrededor de la pantalla. Letra de diccionario.
+- **El papelito:** cada uno escribe su definición en un papel con su tabla (Palabra, Definición, Puntos, Nombre), con letra manuscrita. Quien coordina copia la palabra y la definición de la tarjeta en otro igual.
+- Lo que se lee en voz alta y lo que se vota va en letra de imprenta, grande: la app existe para que nadie tenga que descifrar una letra.
+- No se copió el logo, ni los dibujos de la caja ni el tablero: los colores y las formas son propios. Las fotos de Ángela del juego están en su escritorio, no en el repo.
+
 ## Cómo va una partida
 
 1. **La sala.** Alguien con la clave de la colección crea la sala y recibe un código de cuatro letras. Los demás entran con el código o con el link que se comparte desde la sala; solo ponen su nombre. Hacen falta tres para empezar y entran hasta ocho.

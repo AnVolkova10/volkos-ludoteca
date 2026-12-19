@@ -24,7 +24,7 @@
   display: grid;
   gap: 12px;
   padding: 18px 16px;
-  border-radius: 20px;
+  border-radius: var(--card-radius, 20px);
   background: color-mix(in srgb, var(--surface) 76%, transparent);
   box-shadow: inset 0 0 0 1px var(--line);
   backdrop-filter: blur(16px);
@@ -49,7 +49,7 @@
   min-height: 50px;
   padding: 10px 14px;
   border: 0;
-  border-radius: 12px;
+  border-radius: var(--field-radius, 12px);
   background: var(--bg);
   color: var(--ink);
   /* 17px: under 16 an iPhone zooms the page when the field is touched. */
@@ -61,7 +61,7 @@
 .field input::placeholder, .field textarea::placeholder { color: color-mix(in srgb, var(--muted) 60%, transparent); }
 .field .codeInput { font-size: 24px; font-weight: 800; letter-spacing: 0.24em; text-transform: uppercase; }
 
-.primary, .secondary { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 54px; padding: 8px 18px; border-radius: 16px; font-size: 17px; font-weight: 800; line-height: 1.15; text-align: center; }
+.primary, .secondary { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 54px; padding: 8px 18px; border-radius: var(--button-radius, 16px); font-size: 17px; font-weight: 800; line-height: 1.15; text-align: center; }
 .primary { background: var(--accent); color: var(--on-accent); }
 .secondary { background: var(--surface-2); color: var(--ink); box-shadow: inset 0 0 0 1.500px var(--line); }
 .primary:disabled, .secondary:disabled { opacity: 0.4; cursor: default; }
@@ -151,3 +151,32 @@
 .exits { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 18px; padding-top: 4px; }
 .quiet { min-height: 44px; padding: 0 10px; font-size: 14px; font-weight: 650; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
 .quiet[data-armed='true'] { color: var(--k-red); }
+
+/* ---- BLEFF's own look: a slip of paper to write on, and the red edge of a board around the page ---------------- */
+.page[data-framed='true']::before { content: ''; position: fixed; inset: 0; z-index: 5; border: 5px solid var(--accent); box-shadow: inset 0 0 0 1.500px var(--ink); pointer-events: none; }
+.page[data-framed='true'] .nav { padding-top: calc(16px + env(safe-area-inset-top, 0px)); }
+.page[data-framed='true'] .main { padding-left: 20px; padding-right: 20px; }
+.hero h1, .bar h1 { font-family: var(--font); }
+.clock { display: inline-flex; align-items: center; gap: 6px; }
+
+/* The slip: white paper, a ruled table, and what is written on it in a hand. It lies a little crooked on the table. */
+.slip { padding: 10px 12px 12px; border-radius: 2px; background: #fffdf6; color: #1b1917; box-shadow: 0 1px 0 rgb(0 0 0 / 0.25), 0 10px 22px rgb(0 0 0 / 0.2); transform: rotate(-0.500deg); }
+.slipHead { margin: 0 2px 6px; font-family: Georgia, 'Times New Roman', serif; font-size: 22px; font-weight: 700; font-style: italic; letter-spacing: 0.01em; text-align: right; }
+.slipTable { border: 1.500px solid #1b1917; }
+.slipRow { display: grid; grid-template-columns: auto 1fr; align-items: baseline; gap: 4px 12px; padding: 7px 10px; border-bottom: 1.500px solid #1b1917; }
+.slipRow[data-tall='true'] { grid-template-columns: 1fr; }
+.slipRow label, .slipKey { font-family: Georgia, 'Times New Roman', serif; font-size: 13.500px; color: #2b2823; }
+.slipFoot { display: grid; grid-template-columns: 1fr 1.500fr; }
+.slipFoot > div { display: flex; align-items: baseline; gap: 10px; min-width: 0; padding: 7px 10px; }
+.slipFoot > div + div { border-left: 1.500px solid #1b1917; }
+/* Written by hand, in pen. Large enough to read, and never under 16px: a smaller field makes an iPhone zoom in. */
+.hand { min-width: 0; font-family: var(--font-hand, cursive); font-size: 27px; font-weight: 600; line-height: 1.12; color: #1c2452; overflow-wrap: anywhere; }
+input.hand, textarea.hand { display: block; width: 100%; padding: 0; border: 0; border-radius: 0; background: transparent; resize: none; }
+textarea.hand { min-height: 3.400em; }
+.hand::placeholder { color: rgb(28 36 82 / 0.32); }
+/* A serif is wider than the app's own type: the headword is set a little smaller so it stays on one line. */
+:global(:root[data-theme='bleff']) .word { font-size: clamp(22px, 7.400vw, 38px); letter-spacing: 0; }
+:global(:root[data-theme='bleff']) .word[data-small='true'] { font-size: 24px; }
+:global(:root[data-theme='bleff']) .code { font-size: 56px; }
+/* Printed boxes have square corners. */
+:global(:root[data-theme='bleff']) :is(.entry, .revealed li, .own, .problem, .notice, .mark, .order button, .remove) { border-radius: 3px; }

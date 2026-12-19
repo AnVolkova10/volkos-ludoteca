@@ -2,6 +2,11 @@
 
 Registro de lo ya hecho. El plan vivo está en [TODO.md](../TODO.md), en la raíz.
 
+## La impronta de BLEFF y de FLIP 7 (19/12/2026)
+
+- [x] Un tema por mini app (`src/app/theme.ts` y el final de `src/styles/global.css`): BLEFF en papel de diario, con su papelito para escribir a mano; FLIP 7 con los colores de su caja y cada número con el color de su carta.
+- [x] Sin copiar logos, dibujos ni cartas. 141 tests, lint y build; los dos recorridos en navegador, sin cambios de comportamiento.
+
 ## BLEFF: el orden de la mesa, la sala cerrada y volver a entrar (19/12/2026)
 
 - [x] Quien creó la sala ordena la mesa antes de empezar; el primero de la lista coordina primero. Al empezar no entra nadie más. Quien perdió su lugar vuelve a entrar con su nombre cuando quien creó la sala lo deja. Backend en la versión 8.

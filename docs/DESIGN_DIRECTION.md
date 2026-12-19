@@ -44,6 +44,14 @@ Son 114 y se hacen por tandas. La primera son los cinco juegos del Torneo I: BLE
 - **El tipo de caja** (chica y alta, mediana, grande y cuadrada) se adivina por el formato del juego: solo cartas, chica; con tablero, grande. Tiene que pasar a ser un dato de cada juego.
 - **Cómo se hacen las de verdad** está por definir. En volkos-food los dibujos salen de fotos de los productos de la casa, con una indicación fija para que todos combinen, y un script los recorta y arma un atlas. Acá hace falta la foto de cada caja, de frente y de lomo.
 
+## Las mini apps llevan los colores de su juego (19/12)
+
+Una mini app puede dejar el cielo de la app y vestirse como su juego: es un nombre de tema en la raíz de la página, que cambia las variables de color, las esquinas y la letra (`src/app/theme.ts`, y el final de `src/styles/global.css`).
+
+- **BLEFF:** papel de diario `#e7e0ce`, tinta `#1b1917`, rojo `#b5261e`. Letra de diccionario (Georgia) y, para lo que se escribe a mano, Caveat.
+- **FLIP 7:** turquesa `#0f9c99`, crema `#f6ead6`, amarillo `#ffd23f`, rojo `#dd3b27`, azul oscuro `#2a2466`. Un color por número, del 0 al 12, tomado de las cartas.
+- **Regla:** se toman colores y se arman formas propias. No se copia el logo, ni un dibujo, ni una carta ni un tablero.
+
 ## Lo que se descartó
 
 - **El fondo azul noche** del primer estante.

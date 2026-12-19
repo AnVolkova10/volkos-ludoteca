@@ -94,3 +94,70 @@ input[type='search']:focus-visible, input[type='text']:focus-visible, input[type
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
+
+/* ---- The colours of a game, for its mini app (src/app/theme.ts) -------------------------------------------------
+   Only colours, shapes and type of our own: no logo, drawing or card of the game is copied. */
+
+/* BLEFF: a dictionary on newsprint. Paper, black ink and one red, like the edge of its board. */
+:root[data-theme='bleff'] {
+  --bg: #e7e0ce;
+  --bg-deep: #d9d1bc;
+  --surface: #f8f3e7;
+  --surface-2: #efe8d6;
+  --line: #2b2823;
+  --ink: #1b1917;
+  --muted: #5e584c;
+  --accent: #b5261e;
+  --on-accent: #fff7ea;
+  --chosen: rgb(27 25 23 / 0.1);
+  --c-red: #f1cfc8;
+  --k-red: #7a160f;
+  --card-radius: 4px;
+  --button-radius: 6px;
+  --field-radius: 3px;
+  --font: Georgia, 'Times New Roman', 'Noto Serif', serif;
+  --font-hand: 'Caveat Variable', 'Segoe Print', 'Bradley Hand', cursive;
+  --shadow: 0 8px 20px rgb(0 0 0 / 0.2);
+  color-scheme: light;
+}
+:root[data-theme='bleff'] body {
+  /* Paper with a little grain. */
+  background:
+    repeating-linear-gradient(0deg, rgb(0 0 0 / 0.014) 0 1px, transparent 1px 4px),
+    radial-gradient(120% 80% at 50% 0%, #efe9d9, var(--bg) 70%);
+  background-color: var(--bg);
+  background-attachment: fixed;
+}
+
+/* FLIP 7: the teal of its box, the cream of its cards, yellow and red, and a dark blue for letters. */
+:root[data-theme='flip7'] {
+  --bg: #0f9c99;
+  --bg-deep: #0b807e;
+  --surface: #f6ead6;
+  --surface-2: #fff7e8;
+  --line: #2a2466;
+  --ink: #fffaf0;
+  --muted: #d3f2ef;
+  --accent: #ffd23f;
+  --on-accent: #2a2466;
+  --chosen: rgb(255 255 255 / 0.22);
+  --c-red: #e63a35;
+  --k-red: #fff7ea;
+  --shadow: 0 8px 18px rgb(8 60 60 / 0.35);
+  color-scheme: light;
+}
+:root[data-theme='flip7'] body { background: linear-gradient(170deg, #17aaa6, var(--bg) 55%, #0c8a88); background-attachment: fixed; }
+/* What sits on a cream card reads in dark blue, with red for what stands out. */
+:root[data-theme='flip7'] .surface {
+  --ink: #2a2466;
+  --muted: #6b6591;
+  --bg: #fffaf0;
+  --accent: #dd3b27;
+  --on-accent: #fff7ea;
+  --chosen: rgb(42 36 102 / 0.1);
+  color: var(--ink);
+  backdrop-filter: none;
+}
+:root[data-theme='flip7'] .surface { background: var(--surface); box-shadow: 0 0 0 2px #2a2466, 0 6px 0 rgb(8 60 60 / 0.25); }
+/* Georgia's own figures hang below the line and its zero reads as an «o»: points are set in lining figures. */
+:root[data-theme='bleff'] body { font-variant-numeric: lining-nums tabular-nums; }

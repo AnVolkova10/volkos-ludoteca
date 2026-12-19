@@ -30,6 +30,10 @@ Con el reglamento de The Op (2024):
 - Quien se pasó no suma nada, tenga lo que tenga.
 - La partida termina al final de la ronda en que alguien llega a 200.
 
+### Cómo se ve
+
+Con los colores del juego (Ángela, 19/12: «me interesa muchísimo que tengan los colores los números; así es más fácil identificarlos»): el turquesa de la caja, el crema de las cartas, amarillo, rojo y azul oscuro. Cada número lleva el color de su carta, tomado de las fotos de Ángela, y los modificadores van en naranja. Una carta elegida se llena de su color. No se copiaron el logo ni el dibujo de las cartas.
+
 ## TORITO
 
 El puntaje de TORITO (Neptuno Games, 2025) no está escrito en ningún lugar que se pueda leer: ni en la página de la editorial ni en las tiendas, y el link de la ficha es un video. Por eso no calcula: se anotan los puntos que dice el reglamento de la caja. La meta se escribe al cargar los jugadores; vacía, la mesa decide cuándo termina.
