@@ -1,4 +1,4 @@
-/* Volko's Ludoteca: the shelf, on paper colours (docs/DESIGN_DIRECTION.md). */
+/* Volko's Ludoteca: the library under a night sky, in deep blue (docs/DESIGN_DIRECTION.md). */
 
 :root {
   --font: 'Bricolage Grotesque Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
@@ -21,20 +21,20 @@
   /* How much of the bottom the on-screen keyboard covers (src/app/keyboard.ts). What is pinned there moves up by it. */
   --keyboard: 0px;
 
-  --bg: #efe6d3;
-  --bg-deep: #e4d9c1;
-  --surface: #fffaf0;
-  --surface-2: #f6eedd;
-  --line: #d8ccb3;
-  --ink: #25211b;
-  --muted: #74695a;
+  --bg: #0a0f26;
+  --bg-deep: #060a1a;
+  --surface: #161d42;
+  --surface-2: #1f2858;
+  --line: #36417e;
+  --ink: #f4f0e4;
+  --muted: #a9b1d8;
   --accent: #d8392b;
   --on-accent: #fff;
   --wood: #b98852;
   --wood-dark: #8c6239;
   --token: #fffaf0;
-  --shadow: 0 6px 18px rgb(60 40 10 / 0.18);
-  color-scheme: light;
+  --shadow: 0 8px 22px rgb(0 0 0 / 0.5);
+  color-scheme: dark;
 }
 
 *, *::before, *::after { box-sizing: border-box; }

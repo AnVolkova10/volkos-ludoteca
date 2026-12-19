@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { navigate } from '@/app/router';
 import { BOX_HUES, boxHue } from '@/domain/boxes';
+import { SkyPicker } from '@/components/Sky';
+import { textOf } from '@/domain/filters';
 import { arrange, colourOf, extent, inkOn, isLayout, lift, place, restore, sameLayout, sizeOf, snapshot, type BoxSize, type Held, type Placed, type Pose, type Room } from '@/domain/space';
 import { useT } from '@/i18n';
 import { useEditing } from '@/store/useAccess';
@@ -26,6 +28,14 @@ const PULL = 26;
 const IN_HAND = 190;
 /** How far the camera may go round the library, to each side and from level to above, in radians. */
 const SWING = { side: 0.8, low: -0.04, high: 1.1 };
+/** How much of the way to its place a box covers in each frame: sliding on the shelf, and following the hand. */
+const SLIDE = 0.16;
+const FOLLOW = 0.42;
+/** How much of the way to where it was turned the camera covers in each frame, and how far a pixel of drag turns it. */
+const GLIDE = 0.1;
+const TURN_PER_PIXEL = 0.0034;
+/** How see-through a box is when someone else has the game. */
+const AWAY = 0.4;
 /** How long a box has to be held down before it is picked up. */
 const HOLD_MS = 550;
 /** Where each box was left on this device, from before the layout was saved with the collection. Read once, to carry it over. */
@@ -105,12 +115,16 @@ interface Box {
   side: THREE.MeshLambertMaterial;
   lid: THREE.MeshLambertMaterial;
   face: THREE.MeshLambertMaterial;
+  /** Who has the game now, when it is not at home: its box is there, faint, as a reminder of the gap. */
+  away: string;
   pose: Pose;
   /** Where it is going: the centre of the box. It gets there in a few frames. */
   want: THREE.Vector3;
+  /** How much of the way it covers in each frame. */
+  ease: number;
 }
 
-function build(host: HTMLDivElement, label: HTMLDivElement, games: Game[], palette: Record<string, string>, given: Layout | null, onArranged: (layout: Layout) => void, onRefused: () => void, onAngle: (turned: boolean) => void): Scene {
+function build(host: HTMLDivElement, label: HTMLDivElement, games: Game[], palette: Record<string, string>, given: Layout | null, onArranged: (layout: Layout) => void, onRefused: () => void, onAngle: (turned: boolean) => void, heldBy: (who: string) => string): Scene {
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.setClearAlpha(0);
@@ -134,13 +148,11 @@ function build(host: HTMLDivElement, label: HTMLDivElement, games: Game[], palet
   // Every change goes to the collection, whole: the queue of saves sends it behind.
   const remember = () => onArranged(snapshot(world.room, world.placed));
 
-  // The furniture: boards and sides, a dark back, the table beside it and the floor under everything.
+  // The furniture: boards and sides, a dark back and the table beside it. No floor: it floats under the sky.
   const furniture = new THREE.Group();
   scene.add(furniture);
   const wood = keep(new THREE.MeshLambertMaterial({ color: WOOD }));
   const back = keep(new THREE.MeshLambertMaterial({ color: WOOD_DARK }));
-  // The floor has the colour of the stage behind it (--bg-deep) and takes no light, so from any angle it is one surface.
-  const ground = keep(new THREE.MeshBasicMaterial({ color: '#e4d9c1' }));
   const furnish = () => {
     for (const child of [...furniture.children]) { furniture.remove(child); ((child as THREE.Mesh).geometry as THREE.BufferGeometry).dispose(); }
     const { room } = world;
@@ -153,11 +165,6 @@ function build(host: HTMLDivElement, label: HTMLDivElement, games: Game[], palet
     const panel = new THREE.Mesh(new THREE.PlaneGeometry(caseWidth, room.height), back);
     panel.position.set(room.inside.x0 + caseWidth / 2, room.height / 2, -room.depth + 1);
     furniture.add(panel);
-    // Big enough for its edges never to show, from whatever angle.
-    const floor = new THREE.Mesh(new THREE.PlaneGeometry(room.width * 12, room.width * 12), ground);
-    floor.rotation.x = -Math.PI / 2;
-    floor.position.set(room.width / 2, -1, -room.depth / 2);
-    furniture.add(floor);
   };
   furnish();
 
@@ -174,15 +181,19 @@ function build(host: HTMLDivElement, label: HTMLDivElement, games: Game[], palet
   };
   const centreOf = (spot: { x: number; y: number; w: number; h: number; d: number }, out = 0) => new THREE.Vector3(spot.x + spot.w / 2, spot.y + spot.h / 2, -spot.d / 2 + out);
   for (const game of games) {
-    const main = colourOf(game, 'boxColor') || palette[boxHue(game)] || '#d8392b';
-    const accent = colourOf(game, 'boxAccent') || shade(main, -0.18);
+    const away = textOf(game, 'heldBy').trim();
+    const own = colourOf(game, 'boxColor') || palette[boxHue(game)] || '#d8392b';
+    // Lent out, the box loses most of its colour.
+    const main = away ? `#${new THREE.Color(own).lerp(new THREE.Color('#8e94b3'), 0.7).getHexString()}` : own;
+    const accent = away ? shade(main, -0.12) : colourOf(game, 'boxAccent') || shade(main, -0.18);
     const side = keep(new THREE.MeshLambertMaterial({ color: shade(main, -0.07) }));
     const lid = keep(new THREE.MeshLambertMaterial({ color: shade(main, 0.05) }));
     const face = keep(new THREE.MeshLambertMaterial());
     const mesh = new THREE.Mesh(new THREE.BufferGeometry(), [side, side, lid, side, face, side]);
     mesh.userData.id = game.id;
     scene.add(mesh);
-    const box: Box = { game, size: sizeOf(game), main, accent, mesh, side, lid, face, pose: 'lying', want: new THREE.Vector3() };
+    const box: Box = { game, size: sizeOf(game), main, accent, mesh, side, lid, face, away, pose: 'lying', want: new THREE.Vector3(), ease: SLIDE };
+    for (const material of [side, lid, face]) { material.transparent = away !== ''; material.opacity = away ? AWAY : 1; }
     boxes.set(game.id, box);
   }
   /** Every box goes to where the world says it is. `jump`: at once, without sliding there. */
@@ -202,7 +213,9 @@ function build(host: HTMLDivElement, label: HTMLDivElement, games: Game[], palet
   const camera = new THREE.PerspectiveCamera(26, 1, 10, 60000);
   const FRONT = { side: 0, up: 0.043 };
   const angle = { ...FRONT };
-  const look = () => {
+  /** Where the camera is being turned to. It glides there. */
+  const wanted = { ...FRONT };
+  const place3d = () => {
     const { room } = world;
     const half = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
     // Seen at an angle the library takes more of the screen, so the camera steps back a little to keep all of it in.
@@ -212,8 +225,8 @@ function build(host: HTMLDivElement, label: HTMLDivElement, games: Game[], palet
     camera.position.set(centre.x + distance * Math.sin(angle.side) * Math.cos(angle.up), centre.y + distance * Math.sin(angle.up), centre.z + distance * Math.cos(angle.side) * Math.cos(angle.up));
     camera.lookAt(centre);
     camera.updateProjectionMatrix();
-    invalidate();
   };
+  const look = () => { place3d(); invalidate(); };
   const frame = () => {
     const width = Math.max(1, host.clientWidth);
     const height = Math.max(1, host.clientHeight);
@@ -229,7 +242,13 @@ function build(host: HTMLDivElement, label: HTMLDivElement, games: Game[], palet
     let moving = false;
     for (const box of boxes.values()) {
       const gap = box.mesh.position.distanceTo(box.want);
-      if (gap > 0.4) { box.mesh.position.lerp(box.want, 0.3); moving = true; } else box.mesh.position.copy(box.want);
+      if (gap > 0.4) { box.mesh.position.lerp(box.want, box.ease); moving = true; } else box.mesh.position.copy(box.want);
+    }
+    if (Math.abs(wanted.side - angle.side) > 0.0004 || Math.abs(wanted.up - angle.up) > 0.0004) {
+      angle.side += (wanted.side - angle.side) * GLIDE;
+      angle.up += (wanted.up - angle.up) * GLIDE;
+      place3d();
+      moving = true;
     }
     renderer.render(scene, camera);
     if (moving) invalidate();
@@ -271,7 +290,8 @@ function build(host: HTMLDivElement, label: HTMLDivElement, games: Game[], palet
     const game = id === null ? undefined : boxes.get(id)?.game;
     label.hidden = !game || hand !== null;
     if (game && event && !label.hidden) {
-      label.textContent = `${game.emoji} ${game.name}`;
+      const away = id === null ? '' : boxes.get(id)?.away ?? '';
+      label.textContent = away ? `${game.emoji} ${game.name} · ${heldBy(away)}` : `${game.emoji} ${game.name}`;
       const bounds = host.getBoundingClientRect();
       const x = Math.min(Math.max(8, event.clientX - bounds.left + 14), bounds.width - label.offsetWidth - 8);
       const y = Math.max(8, event.clientY - bounds.top - label.offsetHeight - 12);
@@ -308,7 +328,7 @@ function build(host: HTMLDivElement, label: HTMLDivElement, games: Game[], palet
     const atHome = !hand.landing.ok && Math.hypot(x - hand.home.x, y - hand.home.y) < 25;
     // The box itself goes with the pointer; the others show where they would end up.
     box.want.set(x + hand.held.w / 2, y + hand.held.h / 2, -hand.held.d / 2 + IN_HAND);
-    box.mesh.position.copy(box.want);
+    box.ease = FOLLOW;
     tint(box, hand.landing.ok || atHome ? 0x000000 : 0x7a1410);
     follow(hand.landing.ok ? hand.landing.placed : atHome ? hand.before : hand.rest, false, hand.id);
     ghost.visible = hand.landing.ok;
@@ -332,7 +352,7 @@ function build(host: HTMLDivElement, label: HTMLDivElement, games: Game[], palet
     const box = boxes.get(hand.id);
     // Where it fits, it stays. Where it does not, everything goes back to how it was.
     world = { room: world.room, placed: hand.landing?.ok ? hand.landing.placed : hand.before };
-    if (box) tint(box, 0x000000);
+    if (box) { tint(box, 0x000000); box.ease = SLIDE; }
     hand = null;
     ghost.visible = false;
     canvas.style.cursor = '';
@@ -367,10 +387,10 @@ function build(host: HTMLDivElement, label: HTMLDivElement, games: Game[], palet
       if (!swing.dragged && Math.hypot(dx, dy) < 6) return;
       if (!swing.dragged) { swing.dragged = true; hover(null); canvas.style.cursor = 'move'; }
       // Dragging right brings the right side of the library closer, as if turning it by hand; dragging down looks from above.
-      angle.side = Math.min(SWING.side, Math.max(-SWING.side, swing.side - dx * 0.005));
-      angle.up = Math.min(SWING.high, Math.max(SWING.low, swing.up + dy * 0.005));
-      onAngle(Math.abs(angle.side - FRONT.side) > 0.01 || Math.abs(angle.up - FRONT.up) > 0.01);
-      look();
+      wanted.side = Math.min(SWING.side, Math.max(-SWING.side, swing.side - dx * TURN_PER_PIXEL));
+      wanted.up = Math.min(SWING.high, Math.max(SWING.low, swing.up + dy * TURN_PER_PIXEL));
+      onAngle(Math.abs(wanted.side - FRONT.side) > 0.01 || Math.abs(wanted.up - FRONT.up) > 0.01);
+      invalidate();
       return;
     }
     if (hand) { carry(event); return; }
@@ -384,7 +404,7 @@ function build(host: HTMLDivElement, label: HTMLDivElement, games: Game[], palet
       // With a box in the hand, the right button turns it there and then.
       if (hand) { if (canMove) { turn(hand.id); carry(event); } return; }
       // Otherwise it waits: dragged, it moves the camera; let go where it went down, it turns the box under it.
-      swing = { id: pick(event), x: event.clientX, y: event.clientY, side: angle.side, up: angle.up, dragged: false };
+      swing = { id: pick(event), x: event.clientX, y: event.clientY, side: wanted.side, up: wanted.up, dragged: false };
       try { canvas.setPointerCapture(event.pointerId); } catch { /* the pointer is already gone */ }
       return;
     }
@@ -438,16 +458,16 @@ function build(host: HTMLDivElement, label: HTMLDivElement, games: Game[], palet
         const faded = hidden.has(id);
         for (const material of [box.side, box.lid, box.face]) {
           // Turning see-through on or off changes how the material is drawn, so it has to be told.
-          if (material.transparent !== faded) material.needsUpdate = true;
-          material.transparent = faded;
-          material.opacity = faded ? 0.14 : 1;
+          if (material.transparent !== (faded || box.away !== '')) material.needsUpdate = true;
+          material.transparent = faded || box.away !== '';
+          material.opacity = faded ? 0.14 : box.away ? AWAY : 1;
           material.depthWrite = !faded;
         }
       }
       invalidate();
     },
     allowMoving: allowed => { canMove = allowed; },
-    faceIt: () => { angle.side = FRONT.side; angle.up = FRONT.up; onAngle(false); look(); },
+    faceIt: () => { wanted.side = FRONT.side; wanted.up = FRONT.up; onAngle(false); invalidate(); },
     layout: () => snapshot(world.room, world.placed),
     carriedOver: old !== null,
     adopt: layout => {
@@ -515,7 +535,7 @@ export default function Library3D({ games, shown, layout, onArrange }: { games: 
       try {
         const style = getComputedStyle(document.documentElement);
         const palette = Object.fromEntries(BOX_HUES.map(hue => [hue, style.getPropertyValue(`--c-${hue}`).trim()]));
-        scene.current = build(hostNode, labelNode, games, palette, latest.current.layout, arranged => latest.current.onArrange(arranged), () => setRefused(true), setTurned);
+        scene.current = build(hostNode, labelNode, games, palette, latest.current.layout, arranged => latest.current.onArrange(arranged), () => setRefused(true), setTurned, who => t.space.heldBy(who));
         scene.current.dim(shownIds.current);
         scene.current.allowMoving(canMove.current);
         // What was arranged on this device before layouts were saved goes up with the collection, once.
@@ -555,6 +575,7 @@ export default function Library3D({ games, shown, layout, onArrange }: { games: 
           {!editing && refused && <button type="button" className={styles.tidy} onClick={() => navigate('/', { panel: 'key' })}>{t.space.enterKey}</button>}
           {turned && <button type="button" className={styles.tidy} onClick={() => scene.current?.faceIt()}>{t.space.faceIt}</button>}
           {editing && <button type="button" className={styles.tidy} onClick={() => scene.current?.tidy()}>{t.space.tidy}</button>}
+          {editing && <SkyPicker />}
         </div>
       )}
       {state === 'building' && <p className={styles.note}>{t.space.building}</p>}

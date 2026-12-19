@@ -10,7 +10,7 @@ Abrir la app es pararse frente al estante de los juegos. Cada caja está ahí, p
 
 - **Todo a la vista.** Los 114 juegos entran en poco más de tres pantallas de teléfono, cada caja en su estante de madera, en el orden de la colección.
 - **Cada juego, su caja.** Ángela quiere que cada juego tenga su caja dibujada, parecida a la real. Mientras no la tenga, muestra su emoji sobre una caja lisa. Así se ve la app el primer día.
-- **Colores claros.** Fondo de papel crema, tinta oscura y rojo para la acción principal. Nada de azul noche.
+- **Azul oscuro, bajo un cielo** (Ángela, 19/12: «al final volví al azul oscuro, pero me gustaría un fondo re esotérico, galaxiano, universo»). El 18/12 había elegido los colores claros, sobre papel crema; un día después pidió la app en azul oscuro con una galaxia de fondo. El azul noche plano del Sprint 0 sigue descartado: este lleva cielo.
 - **Dos vistas.** La de entrada es el estante. La otra es una lista de texto, una línea por juego, con número, emoji, nombre, jugadores, minutos y complejidad.
 - **Lo visual no le saca rapidez.** La lista aparece con lo guardado en el dispositivo y ninguna vista espera a la red.
 - **Los nombres no se transforman.** Nunca se pasan a mayúsculas: las de cada nombre son parte del dato. Un nombre largo se achica un poco para entrar en su caja antes de cortarse.
@@ -20,7 +20,8 @@ Abrir la app es pararse frente al estante de los juegos. Cada caja está ahí, p
 
 ## Lenguaje visual
 
-- **Color:** papel crema de fondo, superficies marfil, tinta marrón oscura, rojo para la acción principal y madera para los estantes. Las cajas y las etiquetas usan la paleta de las piezas de madera: rojo, azul, amarillo, verde, violeta, naranja, rosa, marrón y gris.
+- **Color:** azul muy oscuro de fondo, superficies en azul un poco más claro, letras en blanco cálido, rojo para la acción principal y madera para los estantes.
+- **El cielo:** detrás de todo hay un cielo dibujado por la propia app, sin imágenes (`src/app/sky.ts`). Hay cinco para elegir: Nebulosa, Vía Láctea, Aurora, Constelaciones (con una rueda del zodíaco y constelaciones en dorado) y Eclipse. Quedó aplicado Constelaciones, elegido por Claude; Ángela los prueba con un selector que solo ve quien edita, y cuando elija uno el selector se va. Las cajas y las etiquetas usan la paleta de las piezas de madera: rojo, azul, amarillo, verde, violeta, naranja, rosa, marrón y gris.
 - **Tipografía:** Bricolage Grotesque, variable, que se angosta para los nombres largos. Números tabulares.
 - **Tres maneras de mirar la misma colección:** la biblioteca en 3D, entera en la pantalla y sin scroll, que es la que abre una compu; el estante en 2D, que abre un teléfono; y la lista. En la 3D cada caja tiene el color y el tamaño de la de verdad, con su nombre en el lomo; se agarra manteniéndola apretada, y con el botón derecho se gira una caja (clic) o la cámara (arrastrando).
 - **El teclado nunca tapa lo que se está escribiendo.** El buscador, el panel de la clave y el formulario están pegados abajo, al alcance del pulgar, y suben con el teclado.

@@ -33,7 +33,7 @@ Tablero vivo de la app: qué se hizo, qué sigue y en qué orden.
 - [x] Correcciones de la exportación: las de [docs/IMPORTACION.md](docs/IMPORTACION.md) (14/12).
 - [x] El torneo no cambia el orden: la prioridad es la app como estaba pensada. El Torneo I, que todavía no tiene día (Ángela calcula 5 a 7 días), se anota con papel y lápiz si la app no llega (14/12).
 - [x] Los cinco juegos del Torneo I van primero en las pruebas, pero conservan su número y su lugar en la colección: BLEFF 39, TORITO 60, Wingspan 102, FLIP 7 103 y 5 TORRES 111 (14/12).
-- [x] Diseño: el estante, con los colores claros. El azul noche y el mazo quedaron descartados (18/12). Ver [docs/DESIGN_DIRECTION.md](docs/DESIGN_DIRECTION.md).
+- [x] Diseño: el estante. El 18/12 Ángela eligió los colores claros; el 19/12 pidió la app en azul oscuro con un cielo de galaxia de fondo («al final volví al azul oscuro»). El mazo quedó descartado. Ver [docs/DESIGN_DIRECTION.md](docs/DESIGN_DIRECTION.md).
 - [x] Jardines de Bolsillo, que Ángela sumó en Notion el 15/12, es el juego 114 (18/12).
 - [x] Las notas del torneo del 17/12 pasaron de Notion a [docs/TORNEO_NOTAS_2026-12-17.md](docs/TORNEO_NOTAS_2026-12-17.md); desde ahora esa es la referencia, también para Astra (18/12).
 - [x] El repo de GitHub es privado (18/12).
@@ -176,7 +176,10 @@ Por hacer:
 - [x] Tres vistas en el selector: 3D, 2D y lista (18/12). La compu abre en 3D y el celular en la 2D, hasta que alguien elige una vista en ese dispositivo; desde ahí se respeta la elegida.
 - [x] **Ángela** miró el prototipo en su compu (18/12): «está re fluido, está re bien, seguí así». Los tamaños y colores aproximados le parecen bien por ahora.
 - [x] Hecho el 19/12: arrastrando con el botón derecho la cámara gira alrededor de la biblioteca, hacia los costados y hacia arriba, mirando siempre al mismo punto; «De frente» la devuelve. Un clic derecho sin arrastrar sigue girando la caja. Al inclinarse, la cámara se aleja un poco para que todo siga entrando. El ángulo no se guarda. En pantalla táctil no hay forma de moverlo todavía. Lo pedido: mover el ángulo de la cámara (Ángela, 18/12): «las cartas o algunas cosas finitas no se ven bien, se ven como una línea, entonces eventualmente me gustaría poder tener un ángulo, tal vez apretando clic derecho en la pantalla podés mover la cámara, el ángulo; por el momento pienso siempre desde el mismo punto».
-- [ ] Que una caja se vea distinta cuando la tiene otra persona (Ángela, 18/12): «si lo tiene otra persona que aparezca diferente en la biblioteca, tal vez esto para después, pero me sirve para medir si lo tengo ahora o no». Es el campo «Quién lo tiene ahora».
+- [x] Movimiento más suave y un poco más lento (Ángela, 19/12): la cámara llega deslizándose a donde se la gira y gira menos por cada píxel; las cajas se corren más despacio; la que va en la mano sigue al puntero sin quedar rígida.
+- [x] La app en azul oscuro con un cielo de fondo (Ángela, 19/12). Cinco cielos dibujados por la app: Nebulosa, Vía Láctea, Aurora, Constelaciones y Eclipse. Quedó aplicado Constelaciones. La biblioteca 3D ya no tiene piso: flota bajo el cielo.
+- [ ] **Ángela:** elegir el cielo. Con la clave aparece un selector «Cielo 1 a 5» (abajo en la 3D, al final de la lista en las otras vistas). Cuando elija, el selector se saca y queda ese para todos. Hoy la elección se guarda solo en ese dispositivo.
+- [x] Hecho el 19/12: una caja que tiene otra persona se ve tenue y casi sin color en la biblioteca 3D, y al pasar por encima dice quién la tiene; en el estante 2D sale tenue y en la lista dice «lo tiene…». Lo pedido: que una caja se vea distinta cuando la tiene otra persona (Ángela, 18/12): «si lo tiene otra persona que aparezca diferente en la biblioteca, tal vez esto para después, pero me sirve para medir si lo tengo ahora o no». Es el campo «Quién lo tiene ahora».
 
 ## Sprint 4 - Anotador y partidas
 
@@ -230,6 +233,7 @@ Ver [docs/TORNEO.md](docs/TORNEO.md).
 | Título y descripción: la propuesta de [docs/TITULOS.md](docs/TITULOS.md). Del ícono, Ángela ya pidió que vaya sin fondo (18/12, arriba) | Ángela | Quedan como están |
 | El dueño por defecto de cada juego figura como «Ángela» | Ángela | Queda |
 | Snake Papel (21): Ángela no dijo cómo es su caja | Ángela | Una hoja de papel blanca |
+| El ícono de la app instalada y la imagen para compartir siguen sobre papel crema, de cuando la app era clara | Ángela | Quedan así hasta que elija el cielo; después se rehacen en azul oscuro |
 | LetraColor (37) y RAPIGRAMA (38) los tiene Aldi ahora (Ángela, 18/12). En la app es el campo «Quién lo tiene ahora», que hoy está vacío en los dos | Ángela | Lo carga ella desde la app |
 
 ## Backlog

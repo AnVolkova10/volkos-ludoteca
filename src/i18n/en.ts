@@ -77,6 +77,7 @@ export const en = {
     notFound: 'That game is not in the collection.',
     groups: { play: 'At the table', personal: 'For me', links: 'Links', how: 'How it plays', edition: 'Edition', parts: 'Spare parts', box: 'The box' },
   },
+  sky: { label: 'Sky', names: ['Nebula', 'Milky Way', 'Aurora', 'Constellations', 'Eclipse'] },
   space: {
     label: 'The library in 3D: every box of the collection on its shelves.',
     building: 'Building the library…',
@@ -85,6 +86,7 @@ export const en = {
     howToMove: 'Hold a box down to pick it up. Right click: upright or lying. Right drag: another angle.',
     howToLook: 'Drag with the right button to look from another angle.',
     faceIt: 'From the front',
+    heldBy: (who: string) => `${who} has it`,
     tidy: 'Tidy everything',
     needKey: 'Moving boxes needs the key on this device.',
     enterKey: 'Enter the key',

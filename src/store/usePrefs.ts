@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { DEFAULT_SKY, SKIES, type Sky } from '@/app/sky';
 import { NO_FILTERS, type Filters, type SortKey } from '@/domain/filters';
 import type { Lang } from '@/types';
 
@@ -10,7 +11,7 @@ export type View = 'space' | 'visual' | 'text';
 const VIEWS: View[] = ['space', 'visual', 'text'];
 
 /** `viewChosen`: someone picked the view on this device. Until then each device opens the one that suits it. */
-type Saved = { lang: Lang; view: View; viewChosen: boolean; sort: SortKey };
+type Saved = { lang: Lang; view: View; viewChosen: boolean; sort: SortKey; sky: Sky };
 
 /** A computer (a mouse, something to pass over a box with) opens in 3D; a phone, on the shelf. */
 export function suitedView(): View {
@@ -40,7 +41,7 @@ function readPrefs(): Saved {
 }
 
 function readSaved(): Saved {
-  const fallback: Saved = { lang: deviceLang(), view: suitedView(), viewChosen: false, sort: 'number' };
+  const fallback: Saved = { lang: deviceLang(), view: suitedView(), viewChosen: false, sort: 'number', sky: DEFAULT_SKY };
   try {
     const parsed = JSON.parse(localStorage.getItem(PREFS_KEY) ?? 'null') as Partial<Saved> | null;
     if (!parsed || typeof parsed !== 'object') return fallback;
@@ -49,6 +50,7 @@ function readSaved(): Saved {
       // A view saved before the 3D library existed was never a choice: it was the only way to open.
       view: parsed.viewChosen === true && VIEWS.includes(parsed.view as View) ? (parsed.view as View) : fallback.view,
       viewChosen: parsed.viewChosen === true,
+      sky: SKIES.includes(parsed.sky as Sky) ? (parsed.sky as Sky) : fallback.sky,
       sort: SORTS.includes(parsed.sort as SortKey) ? (parsed.sort as SortKey) : 'number',
     };
   } catch {
@@ -61,6 +63,7 @@ interface PrefsStore extends Saved {
   /** The archived games instead of the shelf. Only while editing, and never remembered. */
   archived: boolean;
   setArchived: (archived: boolean) => void;
+  setSky: (sky: Sky) => void;
   setLang: (lang: Lang) => void;
   setView: (view: View) => void;
   setSort: (sort: SortKey) => void;
@@ -73,6 +76,7 @@ export const usePrefs = create<PrefsStore>(set => ({
   filters: NO_FILTERS,
   archived: false,
   setArchived: archived => set({ archived }),
+  setSky: sky => set({ sky }),
   setLang: lang => set({ lang }),
   setView: view => set({ view, viewChosen: true }),
   setSort: sort => set({ sort }),
@@ -81,6 +85,6 @@ export const usePrefs = create<PrefsStore>(set => ({
   clearFilters: () => set(state => ({ filters: { ...NO_FILTERS, query: state.filters.query } })),
 }));
 
-usePrefs.subscribe(({ lang, view, viewChosen, sort }) => {
-  try { localStorage.setItem(PREFS_KEY, JSON.stringify({ lang, view, viewChosen, sort } satisfies Saved)); } catch { /* storage unavailable */ }
+usePrefs.subscribe(({ lang, view, viewChosen, sort, sky }) => {
+  try { localStorage.setItem(PREFS_KEY, JSON.stringify({ lang, view, viewChosen, sort, sky } satisfies Saved)); } catch { /* storage unavailable */ }
 });

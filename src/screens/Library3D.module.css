@@ -4,9 +4,6 @@
   height: calc(100dvh - 164px - var(--safe-bottom) - env(safe-area-inset-top, 0px));
   min-height: 280px;
   margin: 0 8px;
-  /* A stage: the floor of the scene and the wall behind it are this one colour. */
-  border-radius: 18px;
-  background: var(--bg-deep);
   overflow: hidden;
   user-select: none;
   -webkit-user-select: none;
@@ -37,7 +34,7 @@
 .name[hidden] { display: none; }
 
 /* For whoever can move boxes: how, and a way back to tidy piles. */
-.tools { position: absolute; left: 8px; bottom: 6px; display: flex; align-items: center; gap: 12px; max-width: calc(100% - 16px); }
+.tools { position: absolute; left: 8px; bottom: 6px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; max-width: calc(100% - 16px); }
 .hint { font-size: 13px; font-weight: 600; color: var(--ink); }
 @media not ((hover: hover) and (pointer: fine)) { .hint { display: none; } .tools[role='status'] .hint { display: inline; } }
 .tidy { min-height: 34px; padding: 0 12px; border-radius: 10px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); font-size: 13px; font-weight: 700; white-space: nowrap; }

@@ -1,6 +1,7 @@
 import { Suspense, lazy, useEffect, useMemo } from 'react';
 import { Icon } from '@/components/Icon';
 import { SaveNotice } from '@/components/SaveNotice';
+import { Sky, SkyPicker } from '@/components/Sky';
 import { activeFilters, pickRandom, type SortKey } from '@/domain/filters';
 import { pageTitle } from '@/domain/format';
 import { useT } from '@/i18n';
@@ -37,7 +38,7 @@ export function App() {
 
   // The 3D library is built once and kept: it is built again only when what it draws changed (a game added or
   // archived, a name, a box's size or colour), not on every read of the collection nor on every keystroke.
-  const drawn = JSON.stringify((collection?.games ?? []).filter(game => game.active).map(game => [game.id, game.name, game.emoji, game.values.boxLong, game.values.boxDeep, game.values.boxThick, game.values.boxColor, game.values.boxAccent, game.values.format]));
+  const drawn = JSON.stringify((collection?.games ?? []).filter(game => game.active).map(game => [game.id, game.name, game.emoji, game.values.boxLong, game.values.boxDeep, game.values.boxThick, game.values.boxColor, game.values.boxAccent, game.values.format, game.values.heldBy]));
   // The list depends on `drawn` on purpose: it says when the games on the shelf changed in something that is drawn.
   const onShelf = useMemo(() => (collection?.games ?? []).filter(game => game.active), [drawn]);
   const saveLayout = useCollection(state => state.saveLayout);
@@ -73,6 +74,7 @@ export function App() {
 
   return (
     <div className={styles.app}>
+      <Sky />
       <header className={styles.top}>
         <div className={styles.brand}>
           <h1>Volko’s Ludoteca</h1>
@@ -133,6 +135,9 @@ export function App() {
         {collection && shown.length > 0 && view !== 'space' && (
           view === 'text' ? <TextView games={shown} /> : <ShelfView games={shown} />
         )}
+
+        {/* While a sky is being chosen: the five of them, for whoever edits. In the 3D library it is among its tools. */}
+        {collection && editing && view !== 'space' && <div className={styles.skies}><SkyPicker /></div>}
 
         {/* The library keeps every box in its place: what the filters leave out fades, it does not go away. */}
         {collection && view === 'space' && (

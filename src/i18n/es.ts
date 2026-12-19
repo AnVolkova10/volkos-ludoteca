@@ -79,6 +79,7 @@ export const es: Dictionary = {
     notFound: 'Ese juego no está en la colección.',
     groups: { play: 'En la mesa', personal: 'Para mí', links: 'Links', how: 'Cómo se juega', edition: 'Edición', parts: 'Piezas para reusar', box: 'La caja' },
   },
+  sky: { label: 'Cielo', names: ['Nebulosa', 'Vía Láctea', 'Aurora', 'Constelaciones', 'Eclipse'] },
   space: {
     label: 'La biblioteca en 3D: cada caja de la colección en sus estantes.',
     building: 'Armando la biblioteca…',
@@ -87,6 +88,7 @@ export const es: Dictionary = {
     howToMove: 'Mantené apretada una caja para agarrarla. Clic derecho: parada o acostada. Arrastrando con el derecho: otro ángulo.',
     howToLook: 'Arrastrá con el botón derecho para mirar desde otro ángulo.',
     faceIt: 'De frente',
+    heldBy: who => `lo tiene ${who}`,
     tidy: 'Ordenar todo',
     needKey: 'Para mover las cajas hace falta la clave en este dispositivo.',
     enterKey: 'Poner la clave',
