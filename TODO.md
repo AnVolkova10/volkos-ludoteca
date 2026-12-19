@@ -145,13 +145,31 @@ Pasó para atrás:
 - `migrateSchema` en el backend: al Backlog. Con el acceso directo a la planilla (`npm run sheets`), una columna nueva la agrega Claude sin pasar por el backend.
 - Guardar en el dispositivo los cambios pendientes, para editar sin señal: al Backlog (Ángela, 18/12: alcanza con el aviso y «reintentar»).
 
-## Sprint 3 - El estante 3D
+## Sprint 3 - La biblioteca 3D
 
-De la nota de Ángela del 18/12. Empieza con un prototipo navegable en el teléfono, como se hizo con el estante.
+Lo que quiere Ángela, como lo dijo el 18/12:
 
-- [ ] Prototipo de la vista 3D, con los juegos reales, para probar en el teléfono.
-- [ ] Tres vistas: 3D, 2D (la de ahora) y lista.
-- [ ] Sacar y poner los juegos donde ella quiera: el lugar de cada juego se guarda.
+> «Mi idea es, tipo, como a modo libre, poder agarrar una caja y ponerla en un lugar. Que haya un lugar donde dejar cajas por fuera de la biblioteca. Que se guarde en la memoria donde quedaron guardadas esas cajas. Tipo, algo libre 3D donde pueda poner, sacar en un mismo lugar. Y depende del tamaño de las cajas. Puede no ser mi biblioteca real, porque mi biblioteca real es una mierda. Pero la idea es, así como volkos food, que entra en toda mi pantalla, que la biblioteca entre en toda mi pantalla, que yo no tenga que scrollear. Puede que algunos juegos queden chicos, sí. Y pasás la mano por la caja y que te diga qué juego es. Si mantenés el clic, lo agarrás después de, no sé, un segundo, y lo podés mover donde quieras. Podés empujar a los otros. Hay lugares donde no vas a poder, donde no tenés espacio. Me imagino que se pueda girar la caja con el clic derecho, manteniendo apretado. Ahora, si hacés un clic, ahí sí te abre el juego.»
+
+Decidido por Ángela (18/12):
+
+- [x] Con three.js desde el arranque: «es muy importante ya empezar con eso». Se empieza por un prototipo.
+- [x] En la compu la app abre en 3D; en el celular abre en la 2D de ahora. El celular también tiene el ícono de la 3D, aunque ahí pueda andar mal.
+- [x] Mueve las cajas solo quien tiene la clave. Sin clave, un clic abre el juego y nada más.
+- [x] Las cajas se apilan, si es posible. Para el prototipo alcanza con apoyarlas; apilar le «re gustaría».
+- [x] No tiene que ser su mueble real, ni su escritorio. Mejor con más espacio, para apilar y apoyar.
+- [x] El color y el tamaño de cada caja salen de sus fotos (escritorio, carpeta «Volko's Ludoteca»: una general y tres por sector). Lo leído está en `.data/boxes-from-photos.json`, que git ignora: 99 cajas. De las que no se ven, Claude le dice cuáles son y ella contesta «es igual a tal, de tal color»; no hay que buscarlas.
+
+Por hacer:
+
+- [ ] Ángela: decir cómo es la caja de los 15 juegos que no aparecen en las fotos, y confirmar las 4 dudosas (lista en el chat del 18/12).
+- [ ] El tamaño y el color de cada caja, como datos de cada juego en la planilla.
+- [ ] Prototipo con three.js y los 114 juegos: la biblioteca entera en la pantalla, sin scroll; pasar por encima dice qué juego es; un clic abre la ficha. Se carga solo al entrar a esa vista.
+- [ ] Agarrar una caja manteniendo apretado un segundo, moverla, empujar a las otras, y que no entre donde no hay lugar. Un lugar fuera de la biblioteca para dejar cajas.
+- [ ] Girar una caja, con el clic derecho apretado.
+- [ ] Apilar una caja sobre otra.
+- [ ] Guardar dónde quedó cada caja, en un solo pedido.
+- [ ] Tres vistas en el selector: 3D, 2D y lista. La 3D por defecto en la compu.
 
 ## Sprint 4 - Anotador y partidas
 
@@ -204,7 +222,9 @@ Ver [docs/TORNEO.md](docs/TORNEO.md).
 | Cómo se hacen las 114 cajas: fotos de Ángela o tapas oficiales como referencia | Ángela | Por tandas, empezando por los cinco del torneo |
 | Título y descripción: la propuesta de [docs/TITULOS.md](docs/TITULOS.md). Del ícono, Ángela ya pidió que vaya sin fondo (18/12, arriba) | Ángela | Quedan como están |
 | El dueño por defecto de cada juego figura como «Ángela» | Ángela | Queda |
-| Qué tipo de caja tiene cada juego (chica, mediana, grande): hoy se adivina por el formato | Ángela | Pasa a ser un dato de cada juego cuando se hagan las cajas |
+| Girar una caja: ¿de a cuartos de vuelta (de lomo, de tapa, acostada) o libre? Ángela no contestó (18/12) | Ángela | De a cuartos de vuelta |
+| Las expansiones que tiene (CLANK! Tesoros sumergidos, Wingspan Expansión Europea) son cajas de verdad en su mueble, pero no son juegos de la lista | Ángela | No tienen caja en la 3D por ahora |
+| NAIPES ESPAÑOLES y UNO comparten una caja de cartón (que también dice The Mind) | Ángela | Cada juego tiene su caja en la 3D |
 
 ## Backlog
 
