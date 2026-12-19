@@ -50,6 +50,7 @@ export const bleffEs: BleffDictionary = {
   writeHelp: 'Inventá una definición que suene verdadera.',
   yourDefinition: 'Definición',
   nameLabel: 'Nombre',
+  writeTip: 'Si es corta, hacé que seguís escribiendo: que nadie te tome el tiempo ;)',
   handIn: 'Entregar',
   sending: 'Enviando…',
   change: 'Cambiarla',

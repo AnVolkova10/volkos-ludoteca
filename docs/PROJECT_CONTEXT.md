@@ -50,6 +50,8 @@ Sigue abierto qué ve quien entra sin clave cuando haya partidas con nombres.
 
 ## Idiomas
 
+Desde el 19/12 la app habla el idioma del navegador: el primero de sus idiomas que sea castellano o inglés y, si no hay ninguno, castellano. Deja de seguirlo cuando alguien toca EN o ES en ese dispositivo.
+
 - La interfaz va en inglés y en castellano rioplatense, con un interruptor, como el portfolio de Ángela y como armaduki. Ella la usa en inglés; sus amigos, probablemente en castellano.
 - El código va solo en inglés.
 - Estos documentos y las conversaciones, en castellano.

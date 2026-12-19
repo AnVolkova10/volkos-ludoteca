@@ -299,6 +299,7 @@ function Room({ view }: { view: RoomView }) {
                 </div>
               </div>
             </div>
+            <p className={styles.tip}>{t.writeTip}</p>
             <button type="submit" className={styles.primary} disabled={busy || mine.trim() === '' || sameText(mine, view.mine)}>{sending === 'write' ? t.sending : view.mine ? t.change : t.handIn}</button>
             {view.mine && <p className={styles.small} data-done="true"><Icon name="check" size={15} />{t.handedIn}</p>}
           </form>

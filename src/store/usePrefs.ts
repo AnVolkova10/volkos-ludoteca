@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { NO_FILTERS, type Filters, type SortKey } from '@/domain/filters';
+import { browserLang } from '@/domain/lang';
 import type { Lang } from '@/types';
 
 // What each device remembers: the language, the view and the order.
@@ -9,8 +10,11 @@ const PREFS_KEY = 'volkoteca:prefs:v1';
 export type View = 'space' | 'visual' | 'text';
 const VIEWS: View[] = ['space', 'visual', 'text'];
 
-/** `viewChosen`: someone picked the view on this device. Until then each device opens the one that suits it. */
-type Saved = { lang: Lang; view: View; viewChosen: boolean; sort: SortKey };
+/**
+ * `viewChosen`: someone picked the view on this device. Until then each device opens the one that suits it.
+ * `langChosen`: someone touched EN or ES on this device. Until then the app speaks the browser's language.
+ */
+type Saved = { lang: Lang; langChosen: boolean; view: View; viewChosen: boolean; sort: SortKey };
 
 /** A computer (a mouse, something to pass over a box with) opens in 3D; a phone, on the shelf. */
 export function suitedView(): View {
@@ -20,7 +24,8 @@ export function suitedView(): View {
 const SORTS: SortKey[] = ['number', 'name', 'score', 'replay', 'minutes', 'complexity'];
 
 function deviceLang(): Lang {
-  return typeof navigator !== 'undefined' && navigator.language.toLowerCase().startsWith('es') ? 'es' : 'en';
+  if (typeof navigator === 'undefined') return 'es';
+  return browserLang(navigator.languages?.length ? navigator.languages : [navigator.language]);
 }
 
 // A link can say how to open: ?view=text&lang=es.
@@ -31,6 +36,7 @@ function fromAddress(saved: Saved): Saved {
   return {
     ...saved,
     view: VIEWS.includes(view as View) ? (view as View) : saved.view,
+    // A link that names a language opens in it, without making it this device's choice.
     lang: lang === 'en' || lang === 'es' ? lang : saved.lang,
   };
 }
@@ -40,12 +46,14 @@ function readPrefs(): Saved {
 }
 
 function readSaved(): Saved {
-  const fallback: Saved = { lang: deviceLang(), view: suitedView(), viewChosen: false, sort: 'number' };
+  const fallback: Saved = { lang: deviceLang(), langChosen: false, view: suitedView(), viewChosen: false, sort: 'number' };
   try {
     const parsed = JSON.parse(localStorage.getItem(PREFS_KEY) ?? 'null') as Partial<Saved> | null;
     if (!parsed || typeof parsed !== 'object') return fallback;
     return {
-      lang: parsed.lang === 'en' || parsed.lang === 'es' ? parsed.lang : fallback.lang,
+      // A language saved before it could be chosen was only the one of the first visit: the browser's is used.
+      lang: parsed.langChosen === true && (parsed.lang === 'en' || parsed.lang === 'es') ? parsed.lang : fallback.lang,
+      langChosen: parsed.langChosen === true,
       // A view saved before the 3D library existed was never a choice: it was the only way to open.
       view: parsed.viewChosen === true && VIEWS.includes(parsed.view as View) ? (parsed.view as View) : fallback.view,
       viewChosen: parsed.viewChosen === true,
@@ -73,7 +81,7 @@ export const usePrefs = create<PrefsStore>(set => ({
   filters: NO_FILTERS,
   archived: false,
   setArchived: archived => set({ archived }),
-  setLang: lang => set({ lang }),
+  setLang: lang => set({ lang, langChosen: true }),
   setView: view => set({ view, viewChosen: true }),
   setSort: sort => set({ sort }),
   setFilters: patch => set(state => ({ filters: { ...state.filters, ...patch } })),
@@ -81,6 +89,6 @@ export const usePrefs = create<PrefsStore>(set => ({
   clearFilters: () => set(state => ({ filters: { ...NO_FILTERS, query: state.filters.query } })),
 }));
 
-usePrefs.subscribe(({ lang, view, viewChosen, sort }) => {
-  try { localStorage.setItem(PREFS_KEY, JSON.stringify({ lang, view, viewChosen, sort } satisfies Saved)); } catch { /* storage unavailable */ }
+usePrefs.subscribe(({ lang, langChosen, view, viewChosen, sort }) => {
+  try { localStorage.setItem(PREFS_KEY, JSON.stringify({ lang, langChosen, view, viewChosen, sort } satisfies Saved)); } catch { /* storage unavailable */ }
 });

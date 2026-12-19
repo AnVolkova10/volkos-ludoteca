@@ -48,6 +48,7 @@ export const bleffEn = {
   writeHelp: 'Invent a definition that sounds real.',
   yourDefinition: 'Definition',
   nameLabel: 'Name',
+  writeTip: 'Short one? Pretend you are still writing, so nobody times you ;)',
   handIn: 'Hand in',
   sending: 'Sending…',
   change: 'Change it',

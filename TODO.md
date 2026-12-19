@@ -221,6 +221,8 @@ En su orden de importancia:
   - [x] BLEFF: papel de diario, tinta negra y un rojo, con el borde rojo de un tablero alrededor de la pantalla y letra de diccionario. Cada uno escribe en un papelito con su tabla (Palabra, Definición, Puntos, Nombre), con letra manuscrita; quien coordina copia la tarjeta en otro igual. El reloj lleva su reloj de arena. Lo que se lee en voz alta sigue en letra de imprenta: para eso se hizo la app.
   - [x] FLIP 7: el turquesa de la caja, el crema de las cartas, amarillo, rojo y azul oscuro. Cada número lleva el color de su carta (sacados de las fotos de Ángela) y los modificadores van en naranja.
   - [x] Sin copiar: ni el logo, ni los dibujos, ni las cartas ni el tablero de ninguno de los dos. Son colores, formas y letra propios. TORITO sigue con el cielo de la app: no hay fotos suyas.
+- [x] Una pista debajo del papelito de BLEFF (Ángela, 19/12: «una pista muy corta que diga: si es una palabra corta, hacé que escribís para que nadie te tome el tiempo ;) o algo así»). Quedó: «Si es corta, hacé que seguís escribiendo: que nadie te tome el tiempo ;)».
+- [x] La app toma el idioma del navegador (Ángela, 19/12). Antes quedaba fijo el de la primera visita. Ahora sigue al navegador (el primero de sus idiomas que la app hable; si no habla ninguno, castellano) hasta que alguien toca EN o ES en ese dispositivo, y ahí queda el elegido.
 
 ## Sprint 4 - Anotador y partidas
 
