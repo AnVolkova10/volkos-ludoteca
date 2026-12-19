@@ -84,6 +84,8 @@ export const en = {
     useShelf: 'Open the shelf',
     howToMove: 'Hold a box down to pick it up. Right button: upright or lying.',
     tidy: 'Tidy everything',
+    needKey: 'Moving boxes needs the key on this device.',
+    enterKey: 'Enter the key',
   },
   edit: {
     edit: 'Edit',

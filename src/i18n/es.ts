@@ -86,6 +86,8 @@ export const es: Dictionary = {
     useShelf: 'Abrir el estante',
     howToMove: 'Mantené apretada una caja para agarrarla. Botón derecho: parada o acostada.',
     tidy: 'Ordenar todo',
+    needKey: 'Para mover las cajas hace falta la clave en este dispositivo.',
+    enterKey: 'Poner la clave',
   },
   edit: {
     edit: 'Editar',

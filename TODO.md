@@ -169,6 +169,8 @@ Por hacer:
 - [x] Agarrar una caja manteniéndola apretada (medio segundo), llevarla, y soltarla (19/12). Las que están en el camino se corren, con lo que tengan apilado encima; lo que queda sin apoyo cae. Donde no hay lugar no entra: la caja se pone roja y, al soltarla, todo vuelve a como estaba. La mesa de al lado es el lugar fuera de la biblioteca. Solo con la clave.
 - [x] Girar una caja con el botón derecho: parada o acostada (19/12). En la mano gira ahí; en el estante gira donde está, si entra.
 - [x] Apilar una caja sobre otra (19/12): soltarla encima.
+- [x] Sin la clave, mantener apretada una caja ya no queda en silencio (19/12): dice que para moverlas hace falta la clave en ese dispositivo y ofrece ponerla. A Ángela le pasó en su compu: la clave la había escrito en el teléfono.
+- [x] Una caja recién agarrada, todavía sobre su lugar, ya no se muestra en rojo como si no entrara (19/12).
 - [x] «Ordenar todo»: un botón para volver a las pilas prolijas (19/12). No lo pidió Ángela; es para cuando el desorden no tiene arreglo.
 - [ ] Guardar dónde quedó cada caja, en un solo pedido. Hoy se recuerda solo en ese dispositivo: ni su teléfono ni sus amigos ven su acomodo. Falta la acción del backend y su pestaña en la planilla.
 - [x] Tres vistas en el selector: 3D, 2D y lista (18/12). La compu abre en 3D y el celular en la 2D, hasta que alguien elige una vista en ese dispositivo; desde ahí se respeta la elegida.

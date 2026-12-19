@@ -96,7 +96,7 @@ interface Box {
   want: THREE.Vector3;
 }
 
-function build(host: HTMLDivElement, label: HTMLDivElement, games: Game[], palette: Record<string, string>): Scene {
+function build(host: HTMLDivElement, label: HTMLDivElement, games: Game[], palette: Record<string, string>, onRefused: () => void): Scene {
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.setClearAlpha(0);
@@ -229,7 +229,7 @@ function build(host: HTMLDivElement, label: HTMLDivElement, games: Game[], palet
   let canMove = false;
   let pressed: { id: number | null; x: number; y: number; at: number; timer: number } | null = null;
   /** The box in the hand: what the world was before it was picked up, the world without it, and where it would land. */
-  let hand: { id: number; before: Placed[]; rest: Placed[]; held: Held; grab: { x: number; y: number }; landing: ReturnType<typeof place> | null } | null = null;
+  let hand: { id: number; before: Placed[]; rest: Placed[]; held: Held; grab: { x: number; y: number }; home: { x: number; y: number }; landing: ReturnType<typeof place> | null } | null = null;
 
   const pick = (event: PointerEvent | MouseEvent): number | null => {
     aim(event);
@@ -275,14 +275,17 @@ function build(host: HTMLDivElement, label: HTMLDivElement, games: Game[], palet
     const x = point.x - hand.grab.x;
     const y = point.y - hand.grab.y;
     hand.landing = place(hand.rest, world.room, hand.held, x, y);
+    // Just picked up, still over where it was: letting go there puts everything back, so nothing is shown as wrong
+    // and what was piled on it does not drop yet.
+    const atHome = !hand.landing.ok && Math.hypot(x - hand.home.x, y - hand.home.y) < 25;
     // The box itself goes with the pointer; the others show where they would end up.
     box.want.set(x + hand.held.w / 2, y + hand.held.h / 2, -hand.held.d / 2 + IN_HAND);
     box.mesh.position.copy(box.want);
-    tint(box, hand.landing.ok ? 0x000000 : 0x7a1410);
-    follow(hand.landing.ok ? hand.landing.placed : hand.rest, false, hand.id);
+    tint(box, hand.landing.ok || atHome ? 0x000000 : 0x7a1410);
+    follow(hand.landing.ok ? hand.landing.placed : atHome ? hand.before : hand.rest, false, hand.id);
     ghost.visible = hand.landing.ok;
     if (hand.landing.ok) { const { spot } = hand.landing; ghost.scale.set(spot.w, spot.h, spot.d); ghost.position.copy(centreOf(spot)); }
-    canvas.style.cursor = hand.landing.ok ? 'grabbing' : 'not-allowed';
+    canvas.style.cursor = hand.landing.ok || atHome ? 'grabbing' : 'not-allowed';
     invalidate();
   };
   const grab = (id: number, event: PointerEvent) => {
@@ -291,7 +294,7 @@ function build(host: HTMLDivElement, label: HTMLDivElement, games: Game[], palet
     const box = boxes.get(id);
     if (!spot || !point || !box) return;
     hover(null);
-    hand = { id, before: world.placed, rest: lift(world.placed, world.room.fixed, id), held: { id, pose: spot.pose, w: spot.w, h: spot.h, d: spot.d }, grab: { x: Math.min(Math.max(point.x - spot.x, 0), spot.w), y: Math.min(Math.max(point.y - spot.y, 0), spot.h) }, landing: null };
+    hand = { id, before: world.placed, rest: lift(world.placed, world.room.fixed, id), held: { id, pose: spot.pose, w: spot.w, h: spot.h, d: spot.d }, grab: { x: Math.min(Math.max(point.x - spot.x, 0), spot.w), y: Math.min(Math.max(point.y - spot.y, 0), spot.h) }, home: { x: spot.x, y: spot.y }, landing: null };
     label.hidden = true;
     try { canvas.setPointerCapture(event.pointerId); } catch { /* the pointer is already gone */ }
     carry(event);
@@ -347,7 +350,12 @@ function build(host: HTMLDivElement, label: HTMLDivElement, games: Game[], palet
     }
     if (event.button !== 0 || hand) return;
     const id = pick(event);
-    const timer = id !== null && canMove ? window.setTimeout(() => { if (pressed && pressed.id === id) { pressed = null; grab(id, event); } }, HOLD_MS) : 0;
+    // Held down long enough, the box is picked up. Without the key it is not, and the app says why.
+    const timer = id === null ? 0 : window.setTimeout(() => {
+      if (!pressed || pressed.id !== id) return;
+      pressed = null;
+      if (canMove) grab(id, event); else onRefused();
+    }, HOLD_MS);
     pressed = { id, x: event.clientX, y: event.clientY, at: performance.now(), timer };
     hover(id, event);
   };
@@ -429,6 +437,8 @@ export default function Library3D({ games, shown }: { games: Game[]; shown: Game
   const label = useRef<HTMLDivElement>(null);
   const scene = useRef<Scene | null>(null);
   const [state, setState] = useState<'building' | 'ready' | 'failed'>('building');
+  // Someone without the key held a box down, to move it.
+  const [refused, setRefused] = useState(false);
   const shownIds = useRef(new Set<number>());
   const canMove = useRef(editing);
 
@@ -443,7 +453,7 @@ export default function Library3D({ games, shown }: { games: Game[]; shown: Game
       try {
         const style = getComputedStyle(document.documentElement);
         const palette = Object.fromEntries(BOX_HUES.map(hue => [hue, style.getPropertyValue(`--c-${hue}`).trim()]));
-        scene.current = build(hostNode, labelNode, games, palette);
+        scene.current = build(hostNode, labelNode, games, palette, () => setRefused(true));
         scene.current.dim(shownIds.current);
         scene.current.allowMoving(canMove.current);
         setState('ready');
@@ -473,6 +483,12 @@ export default function Library3D({ games, shown }: { games: Game[]; shown: Game
         <div className={styles.tools}>
           <span className={styles.hint}>{t.space.howToMove}</span>
           <button type="button" className={styles.tidy} onClick={() => scene.current?.tidy()}>{t.space.tidy}</button>
+        </div>
+      )}
+      {state === 'ready' && !editing && refused && (
+        <div className={styles.tools} role="status">
+          <span className={styles.hint}>{t.space.needKey}</span>
+          <button type="button" className={styles.tidy} onClick={() => navigate('/', { panel: 'key' })}>{t.space.enterKey}</button>
         </div>
       )}
       {state === 'building' && <p className={styles.note}>{t.space.building}</p>}
