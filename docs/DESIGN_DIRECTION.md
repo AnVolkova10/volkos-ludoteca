@@ -22,7 +22,7 @@ Abrir la app es pararse frente al estante de los juegos. Cada caja está ahí, p
 
 - **Color:** papel crema de fondo, superficies marfil, tinta marrón oscura, rojo para la acción principal y madera para los estantes. Las cajas y las etiquetas usan la paleta de las piezas de madera: rojo, azul, amarillo, verde, violeta, naranja, rosa, marrón y gris.
 - **Tipografía:** Bricolage Grotesque, variable, que se angosta para los nombres largos. Números tabulares.
-- **Tres maneras de mirar la misma colección:** la biblioteca en 3D, entera en la pantalla y sin scroll, que es la que abre una compu; el estante en 2D, que abre un teléfono; y la lista. En la 3D cada caja tiene el color y el tamaño de la de verdad, con su nombre en el lomo.
+- **Tres maneras de mirar la misma colección:** la biblioteca en 3D, entera en la pantalla y sin scroll, que es la que abre una compu; el estante en 2D, que abre un teléfono; y la lista. En la 3D cada caja tiene el color y el tamaño de la de verdad, con su nombre en el lomo; se agarra manteniéndola apretada, y con el botón derecho se gira una caja (clic) o la cámara (arrastrando).
 - **El teclado nunca tapa lo que se está escribiendo.** El buscador, el panel de la clave y el formulario están pegados abajo, al alcance del pulgar, y suben con el teclado.
 - **Pictogramas propios:** el meeple, el reloj de arena, la torta de la edad, la pesa, la pluma (Light) y la llama (Intenso).
 - **Emojis:** son los del sistema. En Android se ven distinto que en Windows, y una bandera puede verse como dos letras.
