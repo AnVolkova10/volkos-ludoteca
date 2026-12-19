@@ -132,6 +132,7 @@ Desde el 18/12/2026 la planilla es la colección misma: la app la edita y Notion
 - `check`: lee la planilla con el código del backend y dice qué tiene y qué no pudo leer. Solo lee. Con `--seed` además la compara con `.data/seed.json`, la colección importada de Notion.
 - `backup`: copia todas las pestañas a `.sheets-backups/`, ignorada por git. Solo lee. El backend local (`npm run dev:local`) arranca con la última copia.
 - `add-game <archivo.json>`: muestra cómo quedaría el juego que describe el archivo. Con `--yes` hace una copia, agrega el juego, sus relacionados y las opciones nuevas que traiga, y lo relee. Solo agrega filas. Las reglas están en [AGENTS.md](../AGENTS.md).
+- `add-fields <archivo.json>`: lo mismo para campos nuevos: una fila en `Fields` y una columna al final de `Games` por campo, con los valores que traiga el archivo. No hace falta publicar el backend: lee los campos de la planilla.
 - `load`: de cuando la planilla era una copia de Notion. Escribe las cuatro pestañas desde la colección importada. Con filas en la planilla se niega, salvo con `--replace --discard-edits`, que hace una copia y pisa todo.
 
 ## Medidas

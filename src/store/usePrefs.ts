@@ -5,9 +5,17 @@ import type { Lang } from '@/types';
 // What each device remembers: the language, the view and the order.
 const PREFS_KEY = 'volkos-ludoteca:prefs:v1';
 
-export type View = 'visual' | 'text';
+/** space: the library in 3D. visual: the shelf, in 2D. text: the list. */
+export type View = 'space' | 'visual' | 'text';
+const VIEWS: View[] = ['space', 'visual', 'text'];
 
-type Saved = { lang: Lang; view: View; sort: SortKey };
+/** `viewChosen`: someone picked the view on this device. Until then each device opens the one that suits it. */
+type Saved = { lang: Lang; view: View; viewChosen: boolean; sort: SortKey };
+
+/** A computer (a mouse, something to pass over a box with) opens in 3D; a phone, on the shelf. */
+export function suitedView(): View {
+  return typeof window !== 'undefined' && window.matchMedia('(hover: hover) and (pointer: fine)').matches ? 'space' : 'visual';
+}
 
 const SORTS: SortKey[] = ['number', 'name', 'score', 'replay', 'minutes', 'complexity'];
 
@@ -22,7 +30,7 @@ function fromAddress(saved: Saved): Saved {
   const lang = params.get('lang');
   return {
     ...saved,
-    view: view === 'text' || view === 'visual' ? view : saved.view,
+    view: VIEWS.includes(view as View) ? (view as View) : saved.view,
     lang: lang === 'en' || lang === 'es' ? lang : saved.lang,
   };
 }
@@ -32,13 +40,15 @@ function readPrefs(): Saved {
 }
 
 function readSaved(): Saved {
-  const fallback: Saved = { lang: deviceLang(), view: 'visual', sort: 'number' };
+  const fallback: Saved = { lang: deviceLang(), view: suitedView(), viewChosen: false, sort: 'number' };
   try {
     const parsed = JSON.parse(localStorage.getItem(PREFS_KEY) ?? 'null') as Partial<Saved> | null;
     if (!parsed || typeof parsed !== 'object') return fallback;
     return {
       lang: parsed.lang === 'en' || parsed.lang === 'es' ? parsed.lang : fallback.lang,
-      view: parsed.view === 'text' ? 'text' : 'visual',
+      // A view saved before the 3D library existed was never a choice: it was the only way to open.
+      view: parsed.viewChosen === true && VIEWS.includes(parsed.view as View) ? (parsed.view as View) : fallback.view,
+      viewChosen: parsed.viewChosen === true,
       sort: SORTS.includes(parsed.sort as SortKey) ? (parsed.sort as SortKey) : 'number',
     };
   } catch {
@@ -64,13 +74,13 @@ export const usePrefs = create<PrefsStore>(set => ({
   archived: false,
   setArchived: archived => set({ archived }),
   setLang: lang => set({ lang }),
-  setView: view => set({ view }),
+  setView: view => set({ view, viewChosen: true }),
   setSort: sort => set({ sort }),
   setFilters: patch => set(state => ({ filters: { ...state.filters, ...patch } })),
   // The search stays: it is typed in another place and cleared there.
   clearFilters: () => set(state => ({ filters: { ...NO_FILTERS, query: state.filters.query } })),
 }));
 
-usePrefs.subscribe(({ lang, view, sort }) => {
-  try { localStorage.setItem(PREFS_KEY, JSON.stringify({ lang, view, sort } satisfies Saved)); } catch { /* storage unavailable */ }
+usePrefs.subscribe(({ lang, view, viewChosen, sort }) => {
+  try { localStorage.setItem(PREFS_KEY, JSON.stringify({ lang, view, viewChosen, sort } satisfies Saved)); } catch { /* storage unavailable */ }
 });

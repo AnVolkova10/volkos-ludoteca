@@ -84,6 +84,7 @@ Reglas del archivo:
 - **`emoji`:** uno que represente el juego y que **no use ningún otro juego**. El comando lo rechaza si está repetido. Para un juego nuevo se elige directamente (manual, sección 4).
 - **Un campo que no se sabe, no se pone.** Vacío quiere decir «sin cargar», y nunca es 0.
 - **Los campos personales no se completan:** `score`, `replay`, `bestPlayers`, `complexity` y `playedComplete` son de Ángela. Se dejan afuera salvo que ella diga el valor.
+- **La caja** (`boxLong`, `boxDeep`, `boxThick`, `boxColor`, `boxAccent`): las medidas en milímetros enteros y los colores como `#rrggbb`. Si no se saben, se dejan afuera y la biblioteca 3D dibuja una caja común; Ángela las corrige desde el formulario.
 - **`owner`** se completa solo con Ángela. Se pone únicamente si el juego es de otra persona, y esa persona tiene que existir como opción.
 - **`-` quiere decir «se buscó y no hay»:** en `companionApp`, en `spielDesJahres`, en `extras` y en las editoriales. Sin investigar, el campo se deja afuera.
 - **`relatedChecked`:** `true` cuando se investigaron las tres categorías (expansiones, reimplementaciones, secuelas), aunque no haya ninguna. `false` si no se investigó.
@@ -144,6 +145,8 @@ Cada propiedad de Notion es un campo con un id. En el archivo de un juego se usa
 | Local Publisher | `localPublisher` | una opción, de la lista `publisher` |
 | Spiel des Jahres | `spielDesJahres` | una opción |
 | Extras | `extras` | varias opciones |
+| (nuevo) | `boxLong`, `boxDeep`, `boxThick` | número: lado largo, fondo y alto de la caja, en milímetros. Para la biblioteca 3D |
+| (nuevo) | `boxColor`, `boxAccent` | texto: color de la caja y de sus letras, como `#rrggbb` |
 | Número de juego | el `id` del juego | lo pone el comando |
 | El ícono de la página | `emoji` | |
 

@@ -8,6 +8,7 @@ export const es: Dictionary = {
   whatToPlay: '¿Qué jugamos?',
   filters: 'Filtros',
   pickForMe: 'Elegí vos',
+  spaceView: 'Biblioteca 3D',
   visualView: 'Cajas',
   textView: 'Lista',
   viewLabel: 'Vista',
@@ -76,7 +77,13 @@ export const es: Dictionary = {
     none: 'No tiene',
     atHome: 'En casa',
     notFound: 'Ese juego no está en la colección.',
-    groups: { play: 'En la mesa', personal: 'Para mí', links: 'Links', how: 'Cómo se juega', edition: 'Edición', parts: 'Piezas para reusar' },
+    groups: { play: 'En la mesa', personal: 'Para mí', links: 'Links', how: 'Cómo se juega', edition: 'Edición', parts: 'Piezas para reusar', box: 'La caja' },
+  },
+  space: {
+    label: 'La biblioteca en 3D: cada caja de la colección en sus estantes.',
+    building: 'Armando la biblioteca…',
+    failed: 'Este dispositivo no puede dibujar la biblioteca 3D.',
+    useShelf: 'Abrir el estante',
   },
   edit: {
     edit: 'Editar',

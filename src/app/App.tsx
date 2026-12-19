@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { Suspense, lazy, useEffect, useMemo } from 'react';
 import { Icon } from '@/components/Icon';
 import { SaveNotice } from '@/components/SaveNotice';
 import { activeFilters, pickRandom, type SortKey } from '@/domain/filters';
@@ -19,6 +19,9 @@ import { useGames } from './useGames';
 
 /** How old the copy on screen may be before coming back to the app reads the collection again. */
 const STALE_AFTER_MS = 5 * 60 * 1000;
+// three.js comes with this view and only when it is opened: the app itself stays as light as it was.
+const Library3D = lazy(() => import('@/screens/Library3D'));
+
 const SORTS: SortKey[] = ['number', 'name', 'score', 'replay', 'minutes', 'complexity'];
 
 export function App() {
@@ -32,6 +35,8 @@ export function App() {
   const { lang, view, sort, filters, setLang, setView, setSort, setFilters, clearFilters, setArchived } = usePrefs();
   const editing = useEditing();
 
+  // The same list while the collection is the same: the 3D library is built once, not on every keystroke.
+  const onShelf = useMemo(() => (collection?.games ?? []).filter(game => game.active), [collection]);
   const gameId = gameIdOf(route);
   const openGame = gameId === null ? undefined : collection?.games.find(game => game.id === gameId);
   const panelOpen = route.params.panel === 'filters' && gameId === null;
@@ -71,6 +76,7 @@ export function App() {
         </div>
         <div className={styles.tools}>
           <div className={styles.switch} role="group" aria-label={t.viewLabel}>
+            <button type="button" aria-pressed={view === 'space'} onClick={() => setView('space')} aria-label={t.spaceView} title={t.spaceView}><Icon name="cube" size={20} /></button>
             <button type="button" aria-pressed={view === 'visual'} onClick={() => setView('visual')} aria-label={t.visualView} title={t.visualView}><Icon name="boxes" size={20} /></button>
             <button type="button" aria-pressed={view === 'text'} onClick={() => setView('text')} aria-label={t.textView} title={t.textView}><Icon name="list" size={20} /></button>
           </div>
@@ -81,8 +87,8 @@ export function App() {
         </div>
       </header>
 
-      <main className={styles.main}>
-        {collection && (
+      <main className={styles.main} data-wide={view === 'space'}>
+        {collection && view !== 'space' && (
           <div className={styles.sortRow}>
             {/* What was archived, for whoever edits: the way to bring a game back. */}
             {editing && archivedCount > 0 && (
@@ -113,15 +119,22 @@ export function App() {
 
         {collection && error && <p className={styles.notice}>{t.offlineCopy}</p>}
 
-        {collection && shown.length === 0 && (
+        {collection && shown.length === 0 && view !== 'space' && (
           <div className={styles.state}>
             <p className={styles.stateTitle}>{t.nothingFound}</p>
             <button type="button" className={styles.primary} onClick={() => { clearFilters(); setFilters({ query: '' }); }}>{t.clearFilters}</button>
           </div>
         )}
 
-        {collection && shown.length > 0 && (
+        {collection && shown.length > 0 && view !== 'space' && (
           view === 'text' ? <TextView games={shown} /> : <ShelfView games={shown} />
+        )}
+
+        {/* The library keeps every box in its place: what the filters leave out fades, it does not go away. */}
+        {collection && view === 'space' && (
+          <Suspense fallback={<div className={styles.state}><p className={styles.stateTitle}>{t.space.building}</p></div>}>
+            <Library3D games={onShelf} shown={shown} />
+          </Suspense>
         )}
       </main>
 

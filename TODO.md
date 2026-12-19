@@ -162,14 +162,16 @@ Decidido por Ángela (18/12):
 
 Por hacer:
 
-- [ ] Ángela: decir cómo es la caja de los 15 juegos que no aparecen en las fotos, y confirmar las 4 dudosas (lista en el chat del 18/12).
-- [ ] El tamaño y el color de cada caja, como datos de cada juego en la planilla.
-- [ ] Prototipo con three.js y los 114 juegos: la biblioteca entera en la pantalla, sin scroll; pasar por encima dice qué juego es; un clic abre la ficha. Se carga solo al entrar a esa vista.
+- [x] Ángela dijo cómo es la caja de 14 de los 15 juegos que no aparecen en las fotos y confirmó las 4 dudosas (18/12). Varios no son cajas: una carta, dos cartas, un mazo, 16 hojas A4, un cubilete. Las 114 están en `.data/boxes-from-photos.json`.
+- [x] Girar una caja es ponerla vertical u horizontal, nada más (Ángela, 18/12). Las expansiones no llevan caja; cada juego lleva la suya, también los que comparten una.
+- [x] El tamaño y el color de cada caja, como datos de cada juego en la planilla (18/12): cinco campos nuevos, en milímetros y como `#rrggbb`, cargados con `npm run sheets -- add-fields`, que solo agrega. Ángela los corrige desde el formulario, grupo «La caja».
+- [x] Prototipo con three.js y los 114 juegos (18/12): la biblioteca entera en la pantalla, sin scroll; pasar por encima dice qué juego es y la caja se asoma; un clic abre la ficha. three.js se carga solo al entrar a esa vista. Las cajas están acomodadas solas, en pilas, las grandes abajo; la mesa de al lado está vacía. Lo que la búsqueda o los filtros dejan afuera queda desvanecido en su lugar. Probado en un navegador sin ventana; falta que Ángela lo vea en su compu, que es donde se juzga si es fluido.
 - [ ] Agarrar una caja manteniendo apretado un segundo, moverla, empujar a las otras, y que no entre donde no hay lugar. Un lugar fuera de la biblioteca para dejar cajas.
 - [ ] Girar una caja, con el clic derecho apretado.
 - [ ] Apilar una caja sobre otra.
 - [ ] Guardar dónde quedó cada caja, en un solo pedido.
-- [ ] Tres vistas en el selector: 3D, 2D y lista. La 3D por defecto en la compu.
+- [x] Tres vistas en el selector: 3D, 2D y lista (18/12). La compu abre en 3D y el celular en la 2D, hasta que alguien elige una vista en ese dispositivo; desde ahí se respeta la elegida.
+- [ ] **Ángela:** mirar el prototipo en su compu y decir si va por ahí, antes de sumar el arrastre.
 
 ## Sprint 4 - Anotador y partidas
 
@@ -222,9 +224,8 @@ Ver [docs/TORNEO.md](docs/TORNEO.md).
 | Cómo se hacen las 114 cajas: fotos de Ángela o tapas oficiales como referencia | Ángela | Por tandas, empezando por los cinco del torneo |
 | Título y descripción: la propuesta de [docs/TITULOS.md](docs/TITULOS.md). Del ícono, Ángela ya pidió que vaya sin fondo (18/12, arriba) | Ángela | Quedan como están |
 | El dueño por defecto de cada juego figura como «Ángela» | Ángela | Queda |
-| Girar una caja: ¿de a cuartos de vuelta (de lomo, de tapa, acostada) o libre? Ángela no contestó (18/12) | Ángela | De a cuartos de vuelta |
-| Las expansiones que tiene (CLANK! Tesoros sumergidos, Wingspan Expansión Europea) son cajas de verdad en su mueble, pero no son juegos de la lista | Ángela | No tienen caja en la 3D por ahora |
-| NAIPES ESPAÑOLES y UNO comparten una caja de cartón (que también dice The Mind) | Ángela | Cada juego tiene su caja en la 3D |
+| Snake Papel (21): Ángela no dijo cómo es su caja | Ángela | Una hoja de papel blanca |
+| LetraColor (37) y RAPIGRAMA (38) los tiene Aldi ahora (Ángela, 18/12). En la app es el campo «Quién lo tiene ahora», que hoy está vacío en los dos | Ángela | Lo carga ella desde la app |
 
 ## Backlog
 

@@ -8,6 +8,9 @@
 //   npm run sheets -- add-game <file>    shows the game a JSON file describes as it would be added, and writes nothing
 //   npm run sheets -- add-game <file> --yes   backs the sheet up and adds it: one row in Games, its related products
 //                                        and the options it brings. See AGENTS.md for the file and the rules
+//   npm run sheets -- add-fields <file>  shows the fields a JSON file describes as they would be added
+//   npm run sheets -- add-fields <file> --yes   backs the sheet up and adds them: a row in Fields and a column at the
+//                                        end of Games for each, with the values the file gives
 //
 // From the days when the sheet was a copy of the Notion export:
 //
@@ -26,6 +29,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isDeepStrictEqual, parseEnv } from 'node:util';
 import { loadBackend } from '../tests/backend/harness.mjs';
+import { planNewFields } from './lib/new-fields.mjs';
 import { planNewGame } from './lib/new-game.mjs';
 import { FIELD_COLUMNS, GAME_COLUMNS, OPTION_COLUMNS, RELATED_COLUMNS, TAB_NAMES, collectionOf, seedToTabs } from './lib/tabs.mjs';
 
@@ -122,9 +126,16 @@ function client(id, token) {
     write: tabs => call('/values:batchUpdate', { method: 'POST', body: JSON.stringify({ valueInputOption: 'RAW', data: Object.entries(tabs).map(([title, values]) => ({ range: `'${title}'!A1`, values })) }) }),
     /** Removes whole rows of a tab: `from` counts from 1. */
     deleteRows: (sheetId, from, count = 1) => call(':batchUpdate', { method: 'POST', body: JSON.stringify({ requests: [{ deleteDimension: { range: { sheetId, dimension: 'ROWS', startIndex: from - 1, endIndex: from - 1 + count } } }] }) }),
-    /** Rows written from a given row of a tab on (rows count from 1). RAW, like everything else. */
-    writeAt: blocks => call('/values:batchUpdate', { method: 'POST', body: JSON.stringify({ valueInputOption: 'RAW', data: blocks.map(({ title, row, values }) => ({ range: `'${title}'!A${row}`, values })) }) }),
+    /** Cells written from a given row and column of a tab on (both count from 1; the column defaults to the first). RAW, like everything else. */
+    writeAt: blocks => call('/values:batchUpdate', { method: 'POST', body: JSON.stringify({ valueInputOption: 'RAW', data: blocks.map(({ title, row, column = 1, values }) => ({ range: `'${title}'!${columnLetters(column)}${row}`, values })) }) }),
   };
+}
+
+/** A column's letters, counting from 1: 1 is A, 27 is AA. */
+export function columnLetters(column) {
+  let letters = '';
+  for (let rest = column; rest > 0; rest = Math.floor((rest - 1) / 26)) letters = String.fromCharCode(65 + ((rest - 1) % 26)) + letters;
+  return letters;
 }
 
 /** The spreadsheet, ready to read or to write, with its tabs as they are now. For the other scripts. */
@@ -182,9 +193,9 @@ function report(seed, tabs) {
 
 async function main() {
   const [command, ...flags] = process.argv.slice(2);
-  if (!['check', 'backup', 'load', 'add-game'].includes(command)) fail('Usage: npm run sheets -- check [--seed] | backup | add-game <file.json> [--yes] | load [--yes] [--replace --discard-edits]');
+  if (!['check', 'backup', 'load', 'add-game', 'add-fields'].includes(command)) fail('Usage: npm run sheets -- check [--seed] | backup | add-game <file.json> [--yes] | add-fields <file.json> [--yes] | load [--yes] [--replace --discard-edits]');
   const { id, key } = config();
-  const writing = ['load', 'add-game'].includes(command) && flags.includes('--yes');
+  const writing = ['load', 'add-game', 'add-fields'].includes(command) && flags.includes('--yes');
   const api = client(id, await accessToken(key, writing ? WRITE_SCOPE : READ_SCOPE));
   const { sheets, tabs } = await readSheet(api);
 
@@ -220,6 +231,40 @@ async function main() {
       return;
     }
     console.log(`Added, and it reads back the same: game ${plan.id}, «${plan.name}».`);
+    return;
+  }
+
+  if (command === 'add-fields') {
+    const file = flags.find(flag => !flag.startsWith('--'));
+    if (!file || !existsSync(file)) fail('Say which file describes the fields: npm run sheets -- add-fields <file.json> [--yes]');
+    const plan = planNewFields(collectionTabs(tabs), JSON.parse(readFileSync(file, 'utf8')));
+    for (const line of plan.summary) console.log(line);
+    if (plan.problems.length > 0) {
+      console.log('They cannot be added:');
+      for (const problem of plan.problems.slice(0, 20)) console.log(`  - ${problem}`);
+      process.exitCode = 1;
+      return;
+    }
+    if (plan.blocks.length === 0) { console.log('The file brings no field.'); return; }
+    if (!writing) { console.log('Nothing was written. Add --yes to add them.'); return; }
+    console.log(`Backup first: ${backupFile(tabs)}`);
+    // Room for the new rows and columns, and the plain-text format where text goes.
+    const grow = sheets.filter(sheet => plan.blocks.some(block => block.title === sheet.title)).map(sheet => {
+      const needs = plan.blocks.filter(block => block.title === sheet.title).reduce((most, block) => ({ rows: Math.max(most.rows, block.row - 1 + block.values.length), columns: Math.max(most.columns, block.column - 1 + block.values[0].length) }), { rows: 0, columns: 0 });
+      return { updateSheetProperties: { properties: { sheetId: sheet.sheetId, gridProperties: { rowCount: Math.max(sheet.gridProperties.rowCount, needs.rows), columnCount: Math.max(sheet.gridProperties.columnCount, needs.columns) } }, fields: 'gridProperties(rowCount,columnCount)' } };
+    });
+    const sheetIds = Object.fromEntries(sheets.map(sheet => [sheet.title, sheet.sheetId]));
+    const asText = plan.textColumns.map(({ title, column }) => ({ repeatCell: { range: { sheetId: sheetIds[title], startColumnIndex: column - 1, endColumnIndex: column }, cell: { userEnteredFormat: { numberFormat: { type: 'TEXT' } } }, fields: 'userEnteredFormat.numberFormat' } }));
+    await api.batchUpdate([...grow, ...asText]);
+    await api.writeAt(plan.blocks);
+    const problems = plan.verify(collectionTabs((await readSheet(api)).tabs));
+    if (problems.length > 0) {
+      console.log('Written, but it does not read back as given:');
+      for (const problem of problems) console.log(`  - ${problem}`);
+      process.exitCode = 1;
+      return;
+    }
+    console.log('Added, and everything reads back the same: the new fields as given, the rest as it was.');
     return;
   }
 

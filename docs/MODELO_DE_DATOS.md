@@ -61,6 +61,15 @@ Campos nuevos, pedidos por Ángela el 14/12:
 
 **Propuesta**, para el torneo: `disciplines`, de varias opciones, con las nueve disciplinas de [TORNEO.md](TORNEO.md).
 
+Campos de la caja, para la biblioteca 3D (18/12), en el grupo `box`:
+
+| Campo | Tipo | Qué guarda |
+|---|---|---|
+| `boxLong`, `boxDeep`, `boxThick` | número | El lado largo, el fondo y el alto de la caja acostada, en milímetros enteros. Aproximados: salieron de fotos del mueble de Ángela. Una carta suelta mide 1 de alto. |
+| `boxColor`, `boxAccent` | texto | El color principal de la caja y el de sus letras o su detalle, como `#rrggbb`. |
+
+Un juego sin estos datos se dibuja con la caja común de su formato. Dónde está parada cada caja no es un campo: va a ser una pestaña propia, cuando se pueda acomodar.
+
 ## Vacío, cero y «no tiene»
 
 Son tres cosas distintas y la planilla las tiene que conservar.

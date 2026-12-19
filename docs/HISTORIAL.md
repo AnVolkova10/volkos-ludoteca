@@ -2,6 +2,17 @@
 
 Registro de lo ya hecho. El plan vivo está en [TODO.md](../TODO.md), en la raíz.
 
+## Sprint 3 · La biblioteca 3D (empezado el 18/12/2026)
+
+Primera etapa: verla. Mover las cajas viene después de que Ángela la mire.
+
+- [x] **Las 114 cajas, de sus fotos.** De cuatro fotos del mueble salieron el color y un tamaño aproximado de 99 cajas; las otras 15 las describió ella (varias no son cajas: una carta, un mazo, 16 hojas A4, un cubilete). Son cinco campos nuevos de cada juego, en la planilla.
+- [x] **`npm run sheets -- add-fields`:** suma campos a la planilla sin tocar lo que hay. Valida con las reglas del backend, hace una copia y relee.
+- [x] **El acomodo, como números** (`src/domain/space.ts`): cuánto mide cada caja, el mueble con sus estantes y su mesa, y un primer acomodo en pilas, en milímetros y con tests. El mueble toma la forma de la pantalla: ancho en la compu, alto en el teléfono.
+- [x] **La escena** (`src/screens/Library3D.tsx`, con three.js): dibuja eso y encuentra qué hay bajo el puntero. Se dibuja solo cuando algo cambia. three.js va en un archivo aparte, de 135 KB comprimido, que se baja solo al abrir esa vista; el resto de la app pesa lo mismo que antes.
+- [x] **Qué vista abre:** la compu, la 3D; el teléfono, la 2D. Una vista elegida a mano se recuerda.
+- [x] 95 tests, lint y build. Revisado en un navegador sin ventana, a 1440 × 810 y como teléfono: no hay scroll, los nombres aparecen al pasar, el clic abre la ficha, la búsqueda desvanece el resto. Ese navegador dibuja por software: no dice nada de la fluidez en una compu de verdad.
+
 ## Sprint 2 · Editar, y dejar Notion (cerrado el 18/12/2026)
 
 Hecho, publicado y probado contra Google. Ángela la probó en su teléfono con la clave.

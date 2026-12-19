@@ -11,7 +11,7 @@ import type { Value } from '@/types';
 import panel from './FilterPanel.module.css';
 import styles from './GameForm.module.css';
 
-const GROUPS = ['play', 'personal', 'links', 'how', 'edition', 'parts'] as const;
+const GROUPS = ['play', 'personal', 'links', 'how', 'edition', 'parts', 'box'] as const;
 type Group = (typeof GROUPS)[number];
 
 /** Every field of a game, each with the editor of its type. Saving sends only what changed. */

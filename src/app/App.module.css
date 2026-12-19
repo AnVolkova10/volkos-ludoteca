@@ -24,6 +24,8 @@
 .switch button[aria-pressed='true'] { background: var(--accent); color: var(--on-accent); }
 
 .main { max-width: 1100px; margin: 0 auto; }
+/* The 3D library takes the whole width of the screen. */
+.main[data-wide='true'] { max-width: none; }
 
 .sortRow { display: flex; align-items: center; justify-content: flex-end; gap: 10px; padding: 0 16px 8px; }
 .sort { display: flex; align-items: center; gap: 8px; margin-left: auto; font-size: 13px; font-weight: 600; color: var(--muted); }

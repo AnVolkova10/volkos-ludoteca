@@ -34,3 +34,8 @@ test('a changed value, a missing game and a lost option are named', () => {
   assert.ok(found.some(line => line.includes('Game 3 (Third) is missing')));
   assert.ok(found.some(line => line.startsWith('options:')));
 });
+
+test('a column number becomes its letters', async () => {
+  const { columnLetters } = await import('../scripts/sheets.mjs');
+  assert.deepEqual([1, 2, 26, 27, 38, 52, 53, 702, 703].map(columnLetters), ['A', 'B', 'Z', 'AA', 'AL', 'AZ', 'BA', 'ZZ', 'AAA']);
+});

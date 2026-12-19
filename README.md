@@ -33,6 +33,7 @@ npm run brand   # redibuja el ícono y la imagen para compartir
 npm run sheets -- check                    # la planilla, leída con el código del backend
 npm run sheets -- backup                   # copia todas las pestañas a .sheets-backups/
 npm run sheets -- add-game <archivo.json>  # muestra cómo quedaría un juego nuevo; con --yes lo agrega
+npm run sheets -- add-fields <archivo.json> # lo mismo para campos nuevos, con sus valores
 npm run backend:release -- check           # le pide la colección al web app en vivo y la compara con la planilla
 ```
 
@@ -41,7 +42,7 @@ Cómo se publica el backend, qué acciones tiene y qué hacer si no contesta: [a
 ## Cómo está armada hoy
 
 - `src/app/` — armazón, rutas en la dirección (`#/game/<id>`, `?panel=filters`) y los juegos en pantalla.
-- `src/domain/` — búsqueda, filtros, orden y cómo se lee cada valor, sin interfaz. Los tests de Node los importan directo.
+- `src/domain/` — búsqueda, filtros, orden, cómo se lee cada valor, y la biblioteca 3D como números (`space.ts`), sin interfaz. Los tests de Node los importan directo.
 - `src/screens/` — la colección en sus dos vistas (el estante y la lista), la ficha, el panel «¿Qué jugamos?», el formulario para editar un juego y el panel de la clave.
 - `src/store/` — la colección, con su copia en el dispositivo y la cola de guardados; la clave; y lo que cada dispositivo recuerda (idioma, vista).
 - `src/i18n/` — inglés y castellano.
@@ -54,14 +55,14 @@ La fuente es Bricolage Grotesque (licencia OFL), servida desde el propio sitio.
 
 ## Qué hace y qué va a hacer
 
-- **La colección:** los 114 juegos con todos sus datos, en una vista visual con la caja de cada uno y en otra ordenada como texto.
+- **La colección:** los 114 juegos con todos sus datos, en tres vistas: la biblioteca en 3D, el estante en 2D con la caja de cada uno, y la lista.
 - **«¿Qué jugamos?»:** búsqueda por nombre y filtros que se combinan (cuántos somos, cuánto tiempo hay, tipo, complejidad, modo, Light e Intenso).
 - **La ficha:** todos los datos de un juego, con el manual y la companion app a un toque.
 - **Editar:** cualquier dato, desde la app. Edita solo Ángela, con su clave; los demás miran.
 
 Lo que falta:
 
-- **El estante 3D:** una tercera vista, y acomodar cada juego donde ella quiera.
+- **La biblioteca 3D,** que hoy solo se mira: agarrar cada caja y acomodarla donde ella quiera.
 - **El anotador:** una planilla de puntos por partida, guardada en el historial del juego.
 - **El torneo:** cinco juegos, cinco disciplinas y una tabla general.
 
