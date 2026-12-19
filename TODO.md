@@ -196,6 +196,23 @@ Por hacer:
 
 Quedan con el nombre viejo, a propósito: el repo de GitHub y su carpeta, el proyecto de Apps Script, la página de Notion, y los documentos que copian palabras de Ángela o cuentan lo ya hecho.
 
+## Para mañana, 20/12: que quede linda, y BLEFF (Ángela, 19/12)
+
+Mañana probablemente entre gente a la app. Su pedido, en sus palabras:
+
+> «Quiero hacer más linda la UI antes de seguir, porque mañana probablemente entre gente. Me gustaría hacer un poco más modesta la UI, sin tanto color fuerte. Está bien la parte 3D. Me gustaría ponerle esos colores a la otra, a la que se ve en el celular, a la 2D. Los mismos colores que se usan en esas cajas, los mismos tamaños más o menos de esas cajas. Y que también sea como una biblioteca, más tirando a para el celu, igual se tiene que ver en desktop también, pero que estén apiladitos también, depende cómo sean las cajas. Pueden ser las cajas más grandes abajo y las chicas más arriba. Que no sea tan colorinche, que tenga más los colores del 3D. Y que los modales sean más modestos y modernos. Me gustaría que puedas rescatar los mismos colores que usaba en el Notion de las variantes de las cosas, o más o menos parecido. Tener una buena paleta de color siguiendo el 3D que me gustó, ese azul, esa galaxia. No lo tomes tan literal. Quiero algo más modesto y moderno.»
+
+> «Si no llegamos a hacer todo lo de torneo, quiero llegar a hacer los anotadores de estos juegos. El anotador de Flip 7. El anotador de Torito. Del Wingspan no, lo puedo hacer a mano. Lo importante es lo siguiente: quiero saber si puedo hacer una app para Bleff. Todos escribimos con nuestra letra en un papel y después alguien tiene que leer eso. A veces caga la competencia alguien que no entiende la letra de otro o dice algo mal. Entonces me imaginaba todos escribiendo en la app y la persona que le toca, leerlo. Y después descubrir de quiénes eran y votar en la app. Me imagino eso en la página, tipo volkoteca.vercel.app/#bleff. O la página del Bleff y después vas a la mini app. Lo primordial para mañana es ver si podemos hacer eso de Bleff.»
+
+En su orden de importancia:
+
+- [ ] La mini app de BLEFF: cada uno escribe su definición en su teléfono, quien coordina las lee, se vota en la app y se descubre de quién era cada una. El reglamento, leído el 19/12 (el link de la ficha está caído; hay otra copia que anda).
+- [ ] La vista 2D como una biblioteca: las cajas apiladas, con los colores y los tamaños de la 3D, las grandes abajo. Pensada para el teléfono; también en la compu.
+- [ ] Una paleta más modesta: menos color fuerte, siguiendo el azul de la 3D, con los colores de las opciones que venían de Notion, apagados.
+- [ ] Los modales (la ficha, los filtros, el formulario), más modestos y modernos.
+- [ ] El anotador de FLIP 7.
+- [ ] El anotador de TORITO.
+
 ## Sprint 4 - Anotador y partidas
 
 - [ ] Anotador básico: jugadores, rondas, total y quién ganó.
@@ -248,6 +265,7 @@ Ver [docs/TORNEO.md](docs/TORNEO.md).
 | Título y descripción: la propuesta de [docs/TITULOS.md](docs/TITULOS.md). Del ícono, Ángela ya pidió que vaya sin fondo (18/12, arriba) | Ángela | Quedan como están |
 | El dueño por defecto de cada juego figura como «Ángela» | Ángela | Queda |
 | Snake Papel (21): Ángela no dijo cómo es su caja | Ángela | Una hoja de papel blanca |
+| El reglamento de BLEFF cargado en su ficha ya no existe (el PDF de ruibalgames.com da 404). Hay otra copia que anda: `https://d26lpennugtm8s.cloudfront.net/stores/117/811/rte/Instrucciones-Bleff.pdf` | Ángela | Lo cambia ella desde el lápiz, o lo pide |
 | LetraColor (37) y RAPIGRAMA (38) los tiene Aldi ahora (Ángela, 18/12). En la app es el campo «Quién lo tiene ahora», que hoy está vacío en los dos | Ángela | Lo carga ella desde la app |
 
 ## Backlog
