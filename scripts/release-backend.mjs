@@ -21,6 +21,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isDeepStrictEqual, parseEnv } from 'node:util';
 import { CHECK_ID } from './lib/new-game.mjs';
+import { LAYOUT_TAB } from './lib/tabs.mjs';
 import { backupFile, collectionTabs, differences, openSheet, readWithBackend } from './sheets.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -176,7 +177,33 @@ async function checks(target) {
     const untouched = (await ask(`${url}?action=getBootstrap`)).answer?.data?.games?.find(game => game.id === CHECK_ID);
     expect('a refused save writes nothing', untouched?.values?.heldBy === '0042', JSON.stringify(untouched?.values?.heldBy));
     expect('a game that does not exist is refused', (await ask(url, { action: 'updateGame', payload: { id: CHECK_ID + 1, changes: { score: 1 } }, key })).answer?.errors?.[0]?.code === 'game_not_found');
+
+    // The layout of the 3D library: saved whole in one request. What the tab held is put back afterwards.
+    if (sheet.tabs[LAYOUT_TAB]) {
+      const wanted = { inner: 1000, shelves: 2, spots: { [String(before.games[0].id)]: [10, 18, 1], [String(CHECK_ID)]: [300, 18, 0] } };
+      const savedLayout = await ask(url, { action: 'saveLayout', payload: wanted, key });
+      expect('a layout is saved in one request', savedLayout.answer?.ok === true && isDeepStrictEqual(savedLayout.answer.data?.layout, wanted), `${codesOf(savedLayout)}, ${savedLayout.took} ms`);
+      expect('a fresh read gives the saved layout', isDeepStrictEqual((await ask(`${url}?action=getBootstrap`)).answer?.data?.layout, wanted));
+      const cells = (await openSheet()).tabs[LAYOUT_TAB];
+      const at = name => cells[0].indexOf(name);
+      expect('its cells keep their type', cells.length === 4 && cells[1][at('kind')] === 'room' && cells[1][at('x')] === 1000 && cells[2][at('kind')] === 'box' && cells[2][at('y')] === 18 && cells[2][at('upright')] === true, JSON.stringify(cells.slice(1)));
+      for (const [what, payload, code] of [['a layout for a game that does not exist is refused', { ...wanted, spots: { 987654: [0, 0, 0] } }, 'game_not_found'], ['a layout with a place that is not numbers is refused', { ...wanted, spots: { [String(before.games[0].id)]: ['a', 0, 0] } }, 'invalid_value'], ['a layout without its room is refused', { spots: {} }, 'invalid_payload']]) {
+        const result = await ask(url, { action: 'saveLayout', payload, key });
+        expect(what, result.answer?.ok === false && result.answer.errors?.[0]?.code === code, codesOf(result));
+      }
+      expect('a layout without the key is refused', (await ask(url, { action: 'saveLayout', payload: wanted })).answer?.errors?.[0]?.code === 'unauthorized');
+      expect('a refused layout writes nothing', isDeepStrictEqual((await ask(`${url}?action=getBootstrap`)).answer?.data?.layout, wanted));
+    } else {
+      console.log(`  ---- the sheet has no ${LAYOUT_TAB} tab: saving a layout was NOT tried.`);
+    }
   } finally {
+    // The layout tab goes back to exactly what it held.
+    if (sheet.tabs[LAYOUT_TAB]) {
+      const writer = await openSheet({ write: true });
+      await writer.api.clear([LAYOUT_TAB]);
+      await writer.api.write({ [LAYOUT_TAB]: sheet.tabs[LAYOUT_TAB] });
+      expect('the layout tab is back as it was', isDeepStrictEqual((await openSheet()).tabs[LAYOUT_TAB], sheet.tabs[LAYOUT_TAB]));
+    }
     // The throwaway row goes, wherever it is now, and the sheet must be back to what it was.
     const now = await openSheet({ write: true });
     const index = now.tabs.Games.findIndex((row, position) => position > 0 && Number(row[header.indexOf('id')]) === CHECK_ID);

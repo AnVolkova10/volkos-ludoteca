@@ -199,3 +199,44 @@ function updateRelated(spreadsheet, payload) {
   const after = found.sheet.getRange(found.rowNumber, 1, 1, found.header.length).getValues()[0];
   return { issues: [], data: { related: readFixedRow(TAB_RELATED, RELATED_COLUMNS, keyedRow(found.header, after)), changed: changed } };
 }
+
+// payload: { inner, shelves, spots: { gameId: [x, y, upright] } }: where every box of the 3D library stands.
+// The whole layout is written at once, in one request: the tab is emptied under its header and filled again.
+// Answers { layout }, as it reads afterwards.
+function saveLayout(spreadsheet, payload) {
+  const issues = [];
+  const refuse = function (code, message) { issues.push(createIssue('error', code, message)); return { issues: issues, data: null }; };
+  const within = function (value, limits) { return isWholeNumber(value) && value >= limits[0] && value <= limits[1]; };
+  const spots = payload.spots;
+  if (!within(payload.inner, LAYOUT_LIMITS.inner) || !within(payload.shelves, LAYOUT_LIMITS.shelves) || !spots || typeof spots !== 'object' || Array.isArray(spots)) {
+    return refuse('invalid_payload', 'Falta el mueble (ancho y estantes) o el lugar de las cajas.');
+  }
+
+  const sheet = spreadsheet.getSheetByName(TAB_LAYOUT);
+  if (!sheet) return refuse('missing_tab', 'Falta la pestaña ' + TAB_LAYOUT + '.');
+  const header = (sheet.getDataRange().getValues()[0] || []).map(function (cell) { return String(cell); });
+  const missing = LAYOUT_COLUMNS.filter(function (column) { return header.indexOf(column) === -1; });
+  if (missing.length > 0) return refuse('missing_column', 'A la pestaña ' + TAB_LAYOUT + ' le falta la columna ' + missing.join(', ') + '.');
+
+  // Only games that exist get a place.
+  const games = {};
+  readTab(spreadsheet, TAB_GAMES, []).forEach(function (row) { const id = cellToNumber(row.id); if (id !== null) games[String(id)] = true; });
+  const rows = [{ kind: 'room', gameId: '', x: payload.inner, y: payload.shelves, upright: '' }];
+  Object.keys(spots).forEach(function (key) {
+    const spot = spots[key];
+    const fits = Array.isArray(spot) && spot.length === 3 && within(spot[0], [0, LAYOUT_LIMITS.place]) && within(spot[1], [0, LAYOUT_LIMITS.place]) && (spot[2] === 0 || spot[2] === 1);
+    if (!games[key] || String(Number(key)) !== key) issues.push(createIssue('error', 'game_not_found', 'No hay un juego con el número ' + key + '.'));
+    else if (!fits) issues.push(createIssue('error', 'invalid_value', 'El lugar del juego ' + key + ' no es [x, y, parada]: ' + JSON.stringify(spot) + '.'));
+    else rows.push({ kind: 'box', gameId: Number(key), x: spot[0], y: spot[1], upright: spot[2] === 1 });
+  });
+  if (issues.length > 0) return { issues: issues.slice(0, 10), data: null };
+
+  const width = header.length;
+  const last = sheet.getLastRow();
+  if (last > 1) sheet.getRange(2, 1, last - 1, width).clearContent();
+  sheet.getRange(2, 1, rows.length, width).setValues(rows.map(function (row) {
+    return header.map(function (column) { return LAYOUT_COLUMNS.indexOf(column) === -1 ? '' : row[column]; });
+  }));
+  SpreadsheetApp.flush();
+  return { issues: [], data: { layout: readLayout(spreadsheet) } };
+}

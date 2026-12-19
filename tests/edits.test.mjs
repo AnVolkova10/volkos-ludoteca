@@ -112,3 +112,25 @@ test('the keyboard: how much of the bottom it covers, and when it is something e
   assert.equal(keyboardInset(844, { height: 790, offsetTop: 0, scale: 1 }), 0, 'the browser bars sliding are not a keyboard');
   assert.equal(keyboardInset(844, { height: 422, offsetTop: 0, scale: 2 }), 0, 'zoomed in with two fingers');
 });
+
+test('the layout of the 3D library is one save: the newest takes the place of the one waiting, and the games are untouched', async () => {
+  const { sameLayout } = await import('../src/domain/space.ts');
+  const first = { inner: 1700, shelves: 3, spots: { 1: [40, 18, 0] } };
+  const second = { inner: 1700, shelves: 3, spots: { 1: [900, 18, 1], 2: [10, 18, 0] } };
+  let saves = enqueue([], 'layout', 0, first, 1);
+  saves = enqueue(saves, 'layout', 0, second, 2);
+  assert.equal(saves.length, 1);
+  assert.deepEqual(saves[0].changes, second, 'the whole new layout, not a mix of both');
+  const before = collection();
+  const shown = overlay(before, saves);
+  assert.deepEqual(shown.layout, second);
+  assert.equal(shown.games, before.games, 'the very same list of games: the 3D library is not rebuilt');
+  const sending = [{ ...saves[0], state: 'sending' }];
+  assert.equal(enqueue(sending, 'layout', 0, first, 3).length, 2, 'one on its way is not touched');
+
+  assert.equal(sameLayout(first, JSON.parse(JSON.stringify(first))), true);
+  assert.equal(sameLayout(first, second), false);
+  assert.equal(sameLayout(first, { ...first, shelves: 4 }), false);
+  assert.equal(sameLayout(null, undefined), true);
+  assert.equal(sameLayout(null, first), false);
+});

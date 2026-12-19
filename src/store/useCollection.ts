@@ -1,7 +1,8 @@
 import { create } from 'zustand';
 import { changedOnly, enqueue, overlay, retriesAlone, withGame, withRelated, type GameChanges, type PendingSave, type RelatedChanges } from '@/domain/edits';
+import { sameLayout } from '@/domain/space';
 import { fetchCollection, postAction } from '@/services/api';
-import type { Collection, DataIssue, Game, Related } from '@/types';
+import type { Collection, DataIssue, Game, Layout, Related } from '@/types';
 import { useAccess } from './useAccess';
 
 // The collection opens from the copy kept on the device and is brought up to date behind it.
@@ -42,6 +43,8 @@ interface CollectionStore {
   /** The change shows at once and is sent behind. Values that did not change are not sent. */
   saveGame: (id: number, changes: GameChanges) => void;
   saveRelated: (id: number, changes: RelatedChanges) => void;
+  /** Where every box of the 3D library stands, whole, in one request. */
+  saveLayout: (layout: Layout) => void;
   /** Sends again what was refused, and what waited behind it. */
   retrySaves: () => void;
   /** Drops what was not sent: the screen goes back to what the backend has. */
@@ -79,9 +82,10 @@ export const useCollection = create<CollectionStore>((set, get) => {
         if (!next || !server) return;
         patch(next.key, { state: 'sending', code: undefined, message: undefined });
         const key = useAccess.getState().key;
-        const send = () => (next.kind === 'game'
-          ? postAction<{ game?: Game; related?: Related }>('updateGame', { id: next.id, changes: next.changes }, key)
-          : postAction<{ game?: Game; related?: Related }>('updateRelated', { id: next.id, changes: next.changes }, key));
+        type Saved = { game?: Game; related?: Related; layout?: Layout | null };
+        const send = () => (next.kind === 'game' ? postAction<Saved>('updateGame', { id: next.id, changes: next.changes }, key)
+          : next.kind === 'related' ? postAction<Saved>('updateRelated', { id: next.id, changes: next.changes }, key)
+          : postAction<Saved>('saveLayout', next.changes, key));
         let response = await send();
         // Apps Script goes silent now and then. A save that got no answer goes once more by itself before it is
         // shown as not saved: sent twice, it leaves the same values.
@@ -92,6 +96,7 @@ export const useCollection = create<CollectionStore>((set, get) => {
         if (response.ok && response.data && server) {
           if (response.data.game) server = withGame(server, response.data.game);
           if (response.data.related) server = withRelated(server, response.data.related);
+          if (next.kind === 'layout') server = { ...server, layout: response.data.layout ?? next.changes };
           confirmed += 1;
           set({ saves: get().saves.filter(save => save.key !== next.key) });
           show();
@@ -152,6 +157,13 @@ export const useCollection = create<CollectionStore>((set, get) => {
       const real = Object.fromEntries(Object.entries(changes).filter(([key, value]) => item[key as keyof Related] !== value)) as RelatedChanges;
       if (Object.keys(real).length === 0) return;
       set({ saves: enqueue(get().saves, 'related', id, real, nextKey++) });
+      show();
+      void pump();
+    },
+    saveLayout: layout => {
+      const collection = get().collection;
+      if (!collection || sameLayout(collection.layout, layout)) return;
+      set({ saves: enqueue(get().saves, 'layout', 0, layout, nextKey++) });
       show();
       void pump();
     },

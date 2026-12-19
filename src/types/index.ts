@@ -58,11 +58,23 @@ export interface Related {
   order: number;
 }
 
+/**
+ * Where every box of the 3D library was left: the bookcase it was left in (how wide inside, in mm, and how many
+ * shelves) and, for each game with a place, its left-bottom corner in mm and whether it stands upright.
+ */
+export interface Layout {
+  inner: number;
+  shelves: number;
+  spots: Record<string, [x: number, y: number, upright: 0 | 1]>;
+}
+
 export interface Collection {
   fields: Field[];
   options: Option[];
   games: Game[];
   related: Related[];
+  /** null or missing: nobody arranged the library yet. */
+  layout?: Layout | null;
 }
 
 export interface DataIssue {

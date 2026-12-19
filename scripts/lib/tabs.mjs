@@ -11,6 +11,9 @@ export const OPTION_COLUMNS = ['set', 'label', 'labelEs', 'color', 'order', 'non
 export const GAME_COLUMNS = ['id', 'name', 'emoji', 'addedAt', 'updatedAt', 'active', 'relatedChecked'];
 export const RELATED_COLUMNS = ['id', 'gameId', 'category', 'name', 'year', 'status', 'note', 'link', 'order'];
 export const TAB_NAMES = ['Fields', 'Options', 'Games', 'Related'];
+/** Where each box of the 3D library stands. Optional: the importer never writes it, the app does. */
+export const LAYOUT_TAB = 'Layout';
+export const LAYOUT_COLUMNS = ['kind', 'gameId', 'x', 'y', 'upright'];
 
 const cell = value => (value === null || value === undefined ? '' : Array.isArray(value) ? value.join(LIST_SEPARATOR) : value);
 const rowsOf = (columns, items) => [columns, ...items.map(item => columns.map(column => cell(item[column])))];

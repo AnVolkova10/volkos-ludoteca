@@ -1,3 +1,4 @@
+import { isLayout } from '@/domain/space';
 import type { ApiResponse, Collection, DataIssue } from '@/types';
 
 // One request brings the whole collection. Apps Script is slow on every call, so the app never asks per screen.
@@ -32,9 +33,9 @@ const isIssue = (value: unknown): value is DataIssue =>
 
 function asCollection(data: unknown): Collection | null {
   if (!isRecord(data)) return null;
-  const { fields, options, games, related } = data;
+  const { fields, options, games, related, layout } = data;
   return Array.isArray(fields) && Array.isArray(options) && Array.isArray(games) && Array.isArray(related)
-    ? { fields, options, games, related } as Collection
+    ? { fields, options, games, related, layout: isLayout(layout) ? layout : null } as Collection
     : null;
 }
 

@@ -19,6 +19,9 @@ class FakeSheet {
 
   getName() { return this.name; }
 
+  // The last row with something in it, counting from 1; 0 for an empty tab.
+  getLastRow() { return this.rows.reduce((last, row, index) => (row.some(cell => !isEmpty(cell)) ? index + 1 : last), 0); }
+
   // One cell or a block, counted from 1 as in Sheets. A text written into a cell is kept as given only when the cell
   // was made plain text first: `formats` records it, so a test can tell.
   getRange(row, column, height = 1, width = 1) {
@@ -28,6 +31,20 @@ class FakeSheet {
         return isEmpty(cell) ? '' : cell;
       })),
       setNumberFormat: format => { this.formats.set(`${row}:${column}`, format); return range; },
+      clearContent: () => {
+        for (let r = 0; r < height; r += 1) for (let c = 0; c < width; c += 1) if (this.rows[row - 1 + r]) this.rows[row - 1 + r][column - 1 + c] = '';
+        return range;
+      },
+      setValues: values => {
+        if (values.length !== height || values.some(cells => cells.length !== width)) throw new Error('The number of rows or columns in the data does not match the range.');
+        values.forEach((cells, r) => {
+          while (this.rows.length < row + r) this.rows.push([]);
+          const target = this.rows[row - 1 + r];
+          cells.forEach((value, c) => { while (target.length < column + c) target.push(''); target[column - 1 + c] = value; });
+        });
+        this.writes.push({ row, column, values });
+        return range;
+      },
       setValue: value => {
         while (this.rows.length < row) this.rows.push([]);
         const cells = this.rows[row - 1];

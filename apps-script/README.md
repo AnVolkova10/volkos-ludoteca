@@ -20,9 +20,10 @@ Un archivo por responsabilidad. Apps Script los carga en un solo ámbito global.
 
 | Acción | Método | Qué hace |
 |---|---|---|
-| `getBootstrap` | GET | Devuelve `{ fields, options, games, related }`. Es lo único que lee la app. |
+| `getBootstrap` | GET | Devuelve `{ fields, options, games, related, layout }`. Es lo único que lee la app. `layout` es `null` mientras nadie haya acomodado la biblioteca 3D. |
 | `checkKey` | POST | Dice si la clave es la correcta. La app lo usa cuando se escribe la clave en un dispositivo. |
 | `updateGame` | POST | Cambia datos de un juego: `{ id, changes }`. En `changes` va el id de cada campo, o `name`, `emoji`, `active`, `relatedChecked`. Devuelve `{ game, changed }`. |
+| `saveLayout` | POST | Guarda dónde está cada caja de la biblioteca 3D, entero: `{ inner, shelves, spots: { idDelJuego: [x, y, parada] } }`, en milímetros. Vacía la pestaña `Layout` y la vuelve a llenar. Devuelve `{ layout }`. |
 | `updateRelated` | POST | Cambia datos de un relacionado: `{ id, changes }`, con `category`, `name`, `year`, `status`, `note`, `link` u `order`. Devuelve `{ related, changed }`. |
 
 Un POST lleva en el cuerpo, como texto, `{ action, payload, key }`. Cualquier otra acción responde `unsupported_action`. Un guardado nunca se acepta como GET: la clave viajaría en la dirección.
@@ -87,6 +88,7 @@ Qué verifica `checks [test|live]`:
 
 - Leer no pide clave. Un guardado mandado como GET, sin clave o con otra clave se rechaza, y también una acción que no existe.
 - Con `BACKEND_WRITE_KEY` en `.env.release`, además guarda de verdad. Agrega a la planilla una fila descartable (el juego 999999, archivado), y sobre esa fila y ninguna otra: guarda textos que Sheets suele convertir (`12/3`, `0042`, `8+`), números, una casilla y una lista; lee las celdas sin pasar por el backend para ver que quedaron con su tipo; vacía valores con `null`; manda guardados que tienen que rechazarse y comprueba que no escribieron nada. Al final borra la fila y compara la planilla con la de antes.
+- Con la pestaña `Layout`, además guarda un acomodo de prueba, lo relee, comprueba que lo que no entra se rechaza, y deja la pestaña exactamente como estaba.
 - Sin esa clave lo dice, y no prueba el guardado.
 
 `deploy <n> "…"` se usó una sola vez, el 18/12/2026, para crear el web app: escribe su dirección en `.env` y se niega a correr si ya hay una. Nunca `clasp deploy` a mano: crea otra dirección.
@@ -117,7 +119,10 @@ Fields    id, label, labelEs, type, group, order, optionSet, min, max, step, hel
 Options   set, label, labelEs, color, order, none, active
 Games     id, name, emoji, addedAt, updatedAt, active, relatedChecked + una columna por campo
 Related   id, gameId, category, name, year, status, note, link, order
+Layout    kind, gameId, x, y, upright          (opcional)
 ```
+
+`Layout` guarda dónde está cada caja de la biblioteca 3D. Una fila `room` dice el mueble (`x`: el ancho interior en milímetros; `y`: cuántos estantes) y una fila `box` por juego dice su esquina de abajo a la izquierda y si está parada. Sin la pestaña, o vacía, no hay acomodo y la app arma uno.
 
 - Una celda vacía es «sin cargar», nunca 0.
 - Varias opciones en una celda van separadas por ` | `.
@@ -132,6 +137,7 @@ Desde el 18/12/2026 la planilla es la colección misma: la app la edita y Notion
 - `check`: lee la planilla con el código del backend y dice qué tiene y qué no pudo leer. Solo lee. Con `--seed` además la compara con `.data/seed.json`, la colección importada de Notion.
 - `backup`: copia todas las pestañas a `.sheets-backups/`, ignorada por git. Solo lee. El backend local (`npm run dev:local`) arranca con la última copia.
 - `add-game <archivo.json>`: muestra cómo quedaría el juego que describe el archivo. Con `--yes` hace una copia, agrega el juego, sus relacionados y las opciones nuevas que traiga, y lo relee. Solo agrega filas. Las reglas están en [AGENTS.md](../AGENTS.md).
+- `add-layout-tab`: crea la pestaña `Layout`, vacía, con su encabezado. Se corrió una vez, el 19/12.
 - `add-fields <archivo.json>`: lo mismo para campos nuevos: una fila en `Fields` y una columna al final de `Games` por campo, con los valores que traiga el archivo. No hace falta publicar el backend: lee los campos de la planilla.
 - `load`: de cuando la planilla era una copia de Notion. Escribe las cuatro pestañas desde la colección importada. Con filas en la planilla se niega, salvo con `--replace --discard-edits`, que hace una copia y pisa todo.
 

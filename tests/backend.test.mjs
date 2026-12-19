@@ -14,7 +14,8 @@ const tabs = () => seedToTabs(seed());
 test('getBootstrap brings the whole collection in one answer', () => {
   const answer = loadBackend({ tabs: tabs() }).get('getBootstrap');
   assert.equal(answer.ok, true);
-  assert.deepEqual(Object.keys(answer.data), ['fields', 'options', 'games', 'related']);
+  assert.deepEqual(Object.keys(answer.data), ['fields', 'options', 'games', 'related', 'layout']);
+  assert.equal(answer.data.layout, null, 'without the Layout tab there is no layout, and that is not an error');
   assert.equal(answer.data.games.length, 3);
   assert.equal(answer.meta.action, 'getBootstrap');
   assert.equal(answer.meta.hasWarnings, false);
@@ -22,7 +23,7 @@ test('getBootstrap brings the whole collection in one answer', () => {
 });
 
 test('the local backend is this same code, over the imported collection', () => {
-  assert.deepEqual(createBackend(seed()).get('getBootstrap').data, seed());
+  assert.deepEqual(createBackend(seed()).get('getBootstrap').data, { ...seed(), layout: null });
 });
 
 test('without an action, or with one it does not know, it refuses with no data', () => {

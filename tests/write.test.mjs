@@ -209,3 +209,73 @@ test('updateRelated refuses what does not fit, and the id and the game cannot be
   }
   assert.deepEqual(codes(backend().post('updateRelated', { id: 99, changes: { note: 'x' } }, KEY)), ['related_not_found']);
 });
+
+// --- The layout of the 3D library ---
+
+const LAYOUT_HEADER = ['kind', 'gameId', 'x', 'y', 'upright'];
+const withLayoutTab = (rows = []) => loadBackend({ tabs: { ...seedToTabs(seed()), Layout: [LAYOUT_HEADER, ...rows] }, properties: { SPREADSHEET_ID: 'x', WRITE_KEY: KEY } });
+const LAYOUT = { inner: 1700, shelves: 3, spots: { 1: [40, 18, 0], 3: [2028, 360, 1] } };
+
+test('an empty Layout tab is no layout; saveLayout writes the room and one row per box, and it reads back the same', () => {
+  const server = withLayoutTab();
+  assert.equal(server.get('getBootstrap').data.layout, null);
+  const answer = server.post('saveLayout', LAYOUT, KEY);
+  assert.equal(answer.ok, true, JSON.stringify(answer.errors));
+  assert.deepEqual(answer.data.layout, LAYOUT);
+  assert.deepEqual(server.get('getBootstrap').data.layout, LAYOUT);
+  assert.deepEqual(server.rows('Layout'), [LAYOUT_HEADER, ['room', '', 1700, 3, ''], ['box', 1, 40, 18, false], ['box', 3, 2028, 360, true]]);
+  assert.equal(server.writes('Layout').length, 1, 'the whole layout goes in one write');
+  assert.deepEqual(server.writes('Games'), [], 'no game is touched');
+  assert.deepEqual(server.locks, { taken: 1, released: 1 });
+});
+
+test('a new layout replaces the old one whole: a box that is no longer in it leaves no row behind', () => {
+  const server = withLayoutTab([['room', '', 1700, 3, ''], ['box', 1, 40, 18, false], ['box', 2, 300, 18, false], ['box', 3, 600, 18, true]]);
+  const answer = server.post('saveLayout', { inner: 1200, shelves: 5, spots: { 2: [10, 20, 1] } }, KEY);
+  assert.deepEqual(answer.data.layout, { inner: 1200, shelves: 5, spots: { 2: [10, 20, 1] } });
+  assert.deepEqual(server.rows('Layout').filter(row => row.some(cell => cell !== '')), [LAYOUT_HEADER, ['room', '', 1200, 5, ''], ['box', 2, 10, 20, true]]);
+});
+
+test('the columns of Layout are found by their header, and a column of someone else is left alone', () => {
+  const header = ['upright', 'note', 'y', 'x', 'gameId', 'kind'];
+  const server = loadBackend({ tabs: { ...seedToTabs(seed()), Layout: [header] }, properties: { SPREADSHEET_ID: 'x', WRITE_KEY: KEY } });
+  assert.equal(server.post('saveLayout', LAYOUT, KEY).ok, true);
+  assert.deepEqual(server.rows('Layout')[2], [false, '', 18, 40, 1, 'box']);
+  assert.deepEqual(server.get('getBootstrap').data.layout, LAYOUT);
+});
+
+test('a layout that does not fit is refused, and the one that was there stays', () => {
+  const before = [['room', '', 1700, 3, ''], ['box', 1, 40, 18, false]];
+  const cases = [
+    [{ ...LAYOUT, inner: 100 }, 'invalid_payload'], [{ ...LAYOUT, inner: 1700.5 }, 'invalid_payload'], [{ ...LAYOUT, shelves: 0 }, 'invalid_payload'], [{ ...LAYOUT, shelves: 41 }, 'invalid_payload'],
+    [{ ...LAYOUT, spots: [[1, 2, 0]] }, 'invalid_payload'], [{ inner: 1700, shelves: 3 }, 'invalid_payload'],
+    [{ ...LAYOUT, spots: { 99: [0, 0, 0] } }, 'game_not_found'], [{ ...LAYOUT, spots: { '1.5': [0, 0, 0] } }, 'game_not_found'],
+    [{ ...LAYOUT, spots: { 1: [0, 0] } }, 'invalid_value'], [{ ...LAYOUT, spots: { 1: [-1, 0, 0] } }, 'invalid_value'], [{ ...LAYOUT, spots: { 1: [0, 0.5, 0] } }, 'invalid_value'],
+    [{ ...LAYOUT, spots: { 1: [0, 0, 2] } }, 'invalid_value'], [{ ...LAYOUT, spots: { 1: [0, 999999, 0] } }, 'invalid_value'], [{ ...LAYOUT, spots: { 1: 'here' } }, 'invalid_value'],
+  ];
+  for (const [payload, code] of cases) {
+    const server = withLayoutTab(before);
+    const answer = server.post('saveLayout', payload, KEY);
+    assert.equal(answer.ok, false, JSON.stringify(payload));
+    assert.deepEqual(codes(answer), [code], JSON.stringify(payload));
+    assert.deepEqual(server.writes('Layout'), [], `nothing written for ${JSON.stringify(payload)}`);
+    assert.deepEqual(server.get('getBootstrap').data.layout, { inner: 1700, shelves: 3, spots: { 1: [40, 18, 0] } });
+  }
+});
+
+test('saving a layout asks for the key, and for the tab to be there', () => {
+  const server = withLayoutTab();
+  assert.deepEqual(codes(server.post('saveLayout', LAYOUT, 'no')), ['unauthorized']);
+  assert.deepEqual(codes(server.post('saveLayout', LAYOUT)), ['unauthorized']);
+  assert.deepEqual(codes(server.get('saveLayout', { key: KEY })), ['unsupported_action']);
+  assert.deepEqual(server.writes('Layout'), []);
+  assert.deepEqual(codes(backend().post('saveLayout', LAYOUT, KEY)), ['missing_tab']);
+  const short = loadBackend({ tabs: { ...seedToTabs(seed()), Layout: [['kind', 'gameId', 'x']] }, properties: { SPREADSHEET_ID: 'x', WRITE_KEY: KEY } });
+  assert.deepEqual(codes(short.post('saveLayout', LAYOUT, KEY)), ['missing_column']);
+});
+
+test('a row of Layout that cannot be read leaves that box without a place, and the rest is read', () => {
+  const server = withLayoutTab([['room', '', 1700, 3, ''], ['box', 1, 40, 18, false], ['box', 'x', 1, 1, false], ['box', 2, '', 5, true], ['shelf', 3, 1, 1, false]]);
+  assert.deepEqual(server.get('getBootstrap').data.layout, { inner: 1700, shelves: 3, spots: { 1: [40, 18, 0] } });
+  assert.equal(withLayoutTab([['box', 1, 40, 18, false]]).get('getBootstrap').data.layout, null, 'without the room there is no layout');
+});

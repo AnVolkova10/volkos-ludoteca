@@ -35,8 +35,12 @@ export function App() {
   const { lang, view, sort, filters, setLang, setView, setSort, setFilters, clearFilters, setArchived } = usePrefs();
   const editing = useEditing();
 
-  // The same list while the collection is the same: the 3D library is built once, not on every keystroke.
-  const onShelf = useMemo(() => (collection?.games ?? []).filter(game => game.active), [collection]);
+  // The 3D library is built once and kept: it is built again only when what it draws changed (a game added or
+  // archived, a name, a box's size or colour), not on every read of the collection nor on every keystroke.
+  const drawn = JSON.stringify((collection?.games ?? []).filter(game => game.active).map(game => [game.id, game.name, game.emoji, game.values.boxLong, game.values.boxDeep, game.values.boxThick, game.values.boxColor, game.values.boxAccent, game.values.format]));
+  // The list depends on `drawn` on purpose: it says when the games on the shelf changed in something that is drawn.
+  const onShelf = useMemo(() => (collection?.games ?? []).filter(game => game.active), [drawn]);
+  const saveLayout = useCollection(state => state.saveLayout);
   const gameId = gameIdOf(route);
   const openGame = gameId === null ? undefined : collection?.games.find(game => game.id === gameId);
   const panelOpen = route.params.panel === 'filters' && gameId === null;
@@ -133,7 +137,7 @@ export function App() {
         {/* The library keeps every box in its place: what the filters leave out fades, it does not go away. */}
         {collection && view === 'space' && (
           <Suspense fallback={<div className={styles.state}><p className={styles.stateTitle}>{t.space.building}</p></div>}>
-            <Library3D games={onShelf} shown={shown} />
+            <Library3D games={onShelf} shown={shown} layout={collection.layout ?? null} onArrange={saveLayout} />
           </Suspense>
         )}
       </main>

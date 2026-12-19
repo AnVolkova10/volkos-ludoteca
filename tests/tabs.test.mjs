@@ -15,7 +15,7 @@ const read = tabs => loadBackend({ tabs }).get('getBootstrap');
 test('there and back, nothing changes', () => {
   const answer = read(seedToTabs(seed()));
   assert.equal(answer.ok, true);
-  assert.deepEqual(answer.data, seed());
+  assert.deepEqual(answer.data, { ...seed(), layout: null });
   assert.deepEqual(answer.errors, []);
 });
 
@@ -58,7 +58,7 @@ test('a list is one cell, its options joined', () => {
 test('columns are read by name: another order and an unknown column change nothing', () => {
   const tabs = seedToTabs(seed());
   const shuffled = { ...tabs, Games: tabs.Games.map((row, index) => [index === 0 ? 'somethingElse' : 'x', ...row.slice().reverse()]) };
-  assert.deepEqual(read(shuffled).data, seed());
+  assert.deepEqual(read(shuffled).data, { ...seed(), layout: null });
 });
 
 test('what Sheets does to cells by hand is read anyway', () => {

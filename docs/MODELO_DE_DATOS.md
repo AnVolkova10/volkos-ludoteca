@@ -68,7 +68,9 @@ Campos de la caja, para la biblioteca 3D (18/12), en el grupo `box`:
 | `boxLong`, `boxDeep`, `boxThick` | número | El lado largo, el fondo y el alto de la caja acostada, en milímetros enteros. Aproximados: salieron de fotos del mueble de Ángela. Una carta suelta mide 1 de alto. |
 | `boxColor`, `boxAccent` | texto | El color principal de la caja y el de sus letras o su detalle, como `#rrggbb`. |
 
-Un juego sin estos datos se dibuja con la caja común de su formato. Dónde está parada cada caja no es un campo: va a ser una pestaña propia, cuando se pueda acomodar.
+Un juego sin estos datos se dibuja con la caja común de su formato.
+
+Dónde está cada caja no es un campo: es la pestaña `Layout` (19/12), con las columnas `kind`, `gameId`, `x`, `y` y `upright`. Una fila de tipo `room` guarda el mueble en que se hizo el acomodo (el ancho interior y la cantidad de estantes), y una de tipo `box` por juego, su esquina de abajo a la izquierda, en milímetros, y si está parada. Se guarda entera cada vez. Un juego sin fila (uno nuevo) aparece sobre la mesa.
 
 ## Vacío, cero y «no tiene»
 

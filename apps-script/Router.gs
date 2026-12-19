@@ -2,7 +2,7 @@
 
 // What each door takes. A save is never accepted as a GET: its key would travel in the address.
 const READ_ACTIONS = ['getBootstrap'];
-const WRITE_ACTIONS = ['checkKey', 'updateGame', 'updateRelated'];
+const WRITE_ACTIONS = ['checkKey', 'updateGame', 'updateRelated', 'saveLayout'];
 
 function doGet(e) {
   const action = String((e && e.parameter && e.parameter.action) || '');
@@ -38,7 +38,9 @@ function doPost(e) {
     if (opened.issue) return jsonResponse(false, null, [opened.issue], { action: action });
     const payload = body.payload && typeof body.payload === 'object' ? body.payload : {};
     return withScriptLock(action, function () {
-      const result = action === 'updateGame' ? updateGame(opened.spreadsheet, payload) : updateRelated(opened.spreadsheet, payload);
+      const result = action === 'updateGame' ? updateGame(opened.spreadsheet, payload)
+        : action === 'updateRelated' ? updateRelated(opened.spreadsheet, payload)
+        : saveLayout(opened.spreadsheet, payload);
       return jsonResponse(result.issues.length === 0, result.issues.length === 0 ? result.data : null, result.issues, { action: action });
     });
   } catch (error) {

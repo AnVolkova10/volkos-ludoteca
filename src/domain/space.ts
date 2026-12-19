@@ -1,4 +1,4 @@
-import type { Game } from '../types/index.ts';
+import type { Game, Layout } from '../types/index.ts';
 import { boxKind } from './boxes.ts';
 import { numberOf, textOf } from './filters.ts';
 
@@ -262,8 +262,7 @@ export function place(placed: Placed[], room: Room, held: Held, wantX: number, w
 
 // --- Remembering where everything is ---
 
-/** Where every box was left: the room it was left in, and for each game its corner and whether it stands upright. */
-export interface Layout { inner: number; shelves: number; spots: Record<string, [x: number, y: number, upright: 0 | 1]> }
+export type { Layout };
 
 export function snapshot(room: Room, placed: Placed[]): Layout {
   return { inner: room.inner, shelves: room.shelves, spots: Object.fromEntries(placed.map(box => [String(box.id), [box.x, box.y, box.pose === 'upright' ? 1 : 0]])) };
@@ -291,6 +290,14 @@ export function restore(layout: Layout, boxes: Sized[]): { room: Room; placed: P
     placed = result.ok ? result.placed : [...placed, { ...held, x: room.table.x0, y: room.height * 2 }];
   }
   return { room, placed };
+}
+
+/** The same room and every box in the same place. */
+export function sameLayout(a: Layout | null | undefined, b: Layout | null | undefined): boolean {
+  if (!a || !b) return !a && !b;
+  const ids = Object.keys(a.spots);
+  return a.inner === b.inner && a.shelves === b.shelves && ids.length === Object.keys(b.spots).length
+    && ids.every(id => { const one = a.spots[id]; const other = b.spots[id]; return Boolean(other) && one[0] === other[0] && one[1] === other[1] && one[2] === other[2]; });
 }
 
 /** Whether a saved layout can be read at all. */

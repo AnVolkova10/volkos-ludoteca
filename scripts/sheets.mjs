@@ -8,6 +8,7 @@
 //   npm run sheets -- add-game <file>    shows the game a JSON file describes as it would be added, and writes nothing
 //   npm run sheets -- add-game <file> --yes   backs the sheet up and adds it: one row in Games, its related products
 //                                        and the options it brings. See AGENTS.md for the file and the rules
+//   npm run sheets -- add-layout-tab [--yes]  adds the empty tab where the 3D library's layout is kept
 //   npm run sheets -- add-fields <file>  shows the fields a JSON file describes as they would be added
 //   npm run sheets -- add-fields <file> --yes   backs the sheet up and adds them: a row in Fields and a column at the
 //                                        end of Games for each, with the values the file gives
@@ -31,7 +32,7 @@ import { isDeepStrictEqual, parseEnv } from 'node:util';
 import { loadBackend } from '../tests/backend/harness.mjs';
 import { planNewFields } from './lib/new-fields.mjs';
 import { planNewGame } from './lib/new-game.mjs';
-import { FIELD_COLUMNS, GAME_COLUMNS, OPTION_COLUMNS, RELATED_COLUMNS, TAB_NAMES, collectionOf, seedToTabs } from './lib/tabs.mjs';
+import { FIELD_COLUMNS, GAME_COLUMNS, LAYOUT_COLUMNS, LAYOUT_TAB, OPTION_COLUMNS, RELATED_COLUMNS, TAB_NAMES, collectionOf, seedToTabs } from './lib/tabs.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const GOOGLE_API = 'https://sheets.googleapis.com/v4/spreadsheets';
@@ -64,6 +65,7 @@ export function differences(expected, found, limit = 12) {
     if (expected[part].length !== found[part].length) say(`${part}: ${found[part].length} rows, expected ${expected[part].length}.`);
     else expected[part].forEach((row, index) => { if (!isDeepStrictEqual(row, found[part][index])) say(`${part}, row ${index + 1} (${row.id ?? row.label ?? row.name}) differs.`); });
   }
+  if (!isDeepStrictEqual(expected.layout ?? null, found.layout ?? null)) say('The layout of the 3D library differs.');
   const byId = new Map(found.games.map(game => [game.id, game]));
   if (expected.games.length !== found.games.length) say(`games: ${found.games.length}, expected ${expected.games.length}.`);
   for (const game of expected.games) {
@@ -146,7 +148,7 @@ export async function openSheet({ write = false } = {}) {
 }
 
 /** Only the four tabs of the collection, for the backend's code: the sheet may hold others of Ángela's. */
-export const collectionTabs = tabs => Object.fromEntries(TAB_NAMES.filter(title => tabs[title]).map(title => [title, tabs[title]]));
+export const collectionTabs = tabs => Object.fromEntries([...TAB_NAMES, LAYOUT_TAB].filter(title => tabs[title]).map(title => [title, tabs[title]]));
 
 const readSeed = () => {
   const file = join(ROOT, '.data', 'seed.json');
@@ -193,9 +195,9 @@ function report(seed, tabs) {
 
 async function main() {
   const [command, ...flags] = process.argv.slice(2);
-  if (!['check', 'backup', 'load', 'add-game', 'add-fields'].includes(command)) fail('Usage: npm run sheets -- check [--seed] | backup | add-game <file.json> [--yes] | add-fields <file.json> [--yes] | load [--yes] [--replace --discard-edits]');
+  if (!['check', 'backup', 'load', 'add-game', 'add-fields', 'add-layout-tab'].includes(command)) fail('Usage: npm run sheets -- check [--seed] | backup | add-game <file.json> [--yes] | add-fields <file.json> [--yes] | add-layout-tab [--yes] | load [--yes] [--replace --discard-edits]');
   const { id, key } = config();
-  const writing = ['load', 'add-game', 'add-fields'].includes(command) && flags.includes('--yes');
+  const writing = ['load', 'add-game', 'add-fields', 'add-layout-tab'].includes(command) && flags.includes('--yes');
   const api = client(id, await accessToken(key, writing ? WRITE_SCOPE : READ_SCOPE));
   const { sheets, tabs } = await readSheet(api);
 
@@ -231,6 +233,19 @@ async function main() {
       return;
     }
     console.log(`Added, and it reads back the same: game ${plan.id}, «${plan.name}».`);
+    return;
+  }
+
+  if (command === 'add-layout-tab') {
+    if (sheets.some(sheet => sheet.title === LAYOUT_TAB)) { console.log(`The tab ${LAYOUT_TAB} is already there: nothing to do.`); return; }
+    console.log(`It would add the tab ${LAYOUT_TAB}, empty, with the header: ${LAYOUT_COLUMNS.join(', ')}.`);
+    if (!writing) { console.log('Nothing was written. Add --yes to add it.'); return; }
+    const before = readWithBackend(collectionTabs(tabs)).data;
+    await api.batchUpdate([{ addSheet: { properties: { title: LAYOUT_TAB, gridProperties: { rowCount: 400, columnCount: LAYOUT_COLUMNS.length + 2, frozenRowCount: 1 } } } }]);
+    await api.writeAt([{ title: LAYOUT_TAB, row: 1, values: [LAYOUT_COLUMNS] }]);
+    const after = readWithBackend(collectionTabs((await readSheet(api)).tabs)).data;
+    console.log(isDeepStrictEqual(after, before) ? 'Added. The collection reads the same as before: there is no layout yet.' : 'Added, but THE COLLECTION READS DIFFERENTLY.');
+    process.exitCode = isDeepStrictEqual(after, before) ? 0 : 1;
     return;
   }
 

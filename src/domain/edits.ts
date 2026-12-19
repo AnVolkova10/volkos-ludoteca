@@ -1,4 +1,4 @@
-import type { Collection, Game, Related, Value } from '../types/index.ts';
+import type { Collection, Game, Layout, Related, Value } from '../types/index.ts';
 
 // Editing: a change shows at once and is sent behind. Until the backend confirms it, the change is kept apart and
 // laid over whatever the backend last answered, so a fresh read never undoes what has not been sent yet.
@@ -16,7 +16,8 @@ interface SaveBase {
   code?: string;
   message?: string;
 }
-export type PendingSave = (SaveBase & { kind: 'game'; changes: GameChanges }) | (SaveBase & { kind: 'related'; changes: RelatedChanges });
+/** layout: where every box of the 3D library stands, whole. There is only one, so its id is always 0. */
+export type PendingSave = (SaveBase & { kind: 'game'; changes: GameChanges }) | (SaveBase & { kind: 'related'; changes: RelatedChanges }) | (SaveBase & { kind: 'layout'; changes: Layout });
 
 const OWN = ['name', 'emoji', 'active', 'relatedChecked'] as const;
 type Own = (typeof OWN)[number];
@@ -54,19 +55,22 @@ export function overlay(collection: Collection, saves: PendingSave[]): Collectio
   let related = collection.related;
   for (const save of saves) {
     if (save.kind === 'game') games = games.map(game => (game.id === save.id ? applyGameChanges(game, save.changes) : game));
-    else related = related.map(item => (item.id === save.id ? { ...item, ...save.changes } : item));
+    else if (save.kind === 'related') related = related.map(item => (item.id === save.id ? { ...item, ...save.changes } : item));
   }
-  return { ...collection, games, related };
+  // The newest layout not confirmed yet is the one on screen. The games stay the very same list when only it changed.
+  const layout = saves.filter(save => save.kind === 'layout').at(-1)?.changes;
+  return { ...collection, games, related, ...(layout ? { layout } : {}) };
 }
 
 /**
  * A new change joins the queue. When the last save is for the same thing and has not left yet, the change goes into
  * it: ten taps on a score are one request. `key` is used only when a new save is made.
  */
-export function enqueue(saves: PendingSave[], kind: 'game' | 'related', id: number, changes: GameChanges | RelatedChanges, key: number): PendingSave[] {
+export function enqueue(saves: PendingSave[], kind: PendingSave['kind'], id: number, changes: GameChanges | RelatedChanges | Layout, key: number): PendingSave[] {
   const last = saves.at(-1);
   if (last && last.kind === kind && last.id === id && last.state !== 'sending') {
-    return [...saves.slice(0, -1), { ...last, changes: { ...last.changes, ...changes } } as PendingSave];
+    // A layout is whole: the new one takes the place of the one that was waiting.
+    return [...saves.slice(0, -1), { ...last, changes: kind === 'layout' ? changes : { ...last.changes, ...changes } } as PendingSave];
   }
   return [...saves, { key, kind, id, changes, state: 'waiting' } as PendingSave];
 }

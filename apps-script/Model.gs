@@ -30,7 +30,21 @@ function readCollection(spreadsheet) {
     }
   });
 
-  return { collection: { fields: fields, options: options, games: games, related: related }, issues: issues };
+  return { collection: { fields: fields, options: options, games: games, related: related, layout: readLayout(spreadsheet) }, issues: issues };
+}
+
+// Where each box of the 3D library stands: { inner, shelves, spots: { gameId: [x, y, upright] } }, or null when
+// nobody arranged it yet. A row that cannot be read is left out: that box has no place, and the app gives it one.
+function readLayout(spreadsheet) {
+  const rows = readOptionalTab(spreadsheet, TAB_LAYOUT).map(function (row) { return readFixedRow(TAB_LAYOUT, LAYOUT_COLUMNS, row); });
+  const room = rows.filter(function (row) { return row.kind === 'room'; })[0];
+  if (!room || !isWholeNumber(room.x) || !isWholeNumber(room.y)) return null;
+  const spots = {};
+  rows.forEach(function (row) {
+    if (row.kind !== 'box' || !isWholeNumber(row.gameId) || !isWholeNumber(row.x) || !isWholeNumber(row.y)) return;
+    spots[String(row.gameId)] = [row.x, row.y, row.upright ? 1 : 0];
+  });
+  return { inner: room.x, shelves: room.y, spots: spots };
 }
 
 // A game as the app reads it, from its row keyed by header.

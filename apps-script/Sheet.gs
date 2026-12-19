@@ -20,6 +20,11 @@ function openSpreadsheet() {
   }
 }
 
+// A tab that may not be there: its rows, or none. Not having it is not an error.
+function readOptionalTab(spreadsheet, name) {
+  return spreadsheet.getSheetByName(name) ? readTab(spreadsheet, name, []) : [];
+}
+
 // Columns are found by their header: their order does not matter, and a column nobody knows is ignored.
 // A row with every cell empty is skipped.
 function readTab(spreadsheet, name, issues) {

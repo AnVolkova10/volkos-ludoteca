@@ -2,11 +2,11 @@ import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { navigate } from '@/app/router';
 import { BOX_HUES, boxHue } from '@/domain/boxes';
-import { arrange, colourOf, extent, inkOn, isLayout, lift, place, restore, sizeOf, snapshot, type BoxSize, type Held, type Placed, type Pose, type Room } from '@/domain/space';
+import { arrange, colourOf, extent, inkOn, isLayout, lift, place, restore, sameLayout, sizeOf, snapshot, type BoxSize, type Held, type Placed, type Pose, type Room } from '@/domain/space';
 import { useT } from '@/i18n';
 import { useEditing } from '@/store/useAccess';
 import { usePrefs } from '@/store/usePrefs';
-import type { Game } from '@/types';
+import type { Game, Layout } from '@/types';
 import styles from './Library3D.module.css';
 
 // The library in 3D: the whole bookcase on the screen, with nothing to scroll. Passing over a box says which game it
@@ -25,7 +25,7 @@ const PULL = 26;
 const IN_HAND = 190;
 /** How long a box has to be held down before it is picked up. */
 const HOLD_MS = 550;
-/** Where each box was left, on this device. A prototype: it will be saved with the collection. */
+/** Where each box was left on this device, from before the layout was saved with the collection. Read once, to carry it over. */
 const LAYOUT_KEY = 'volkos-ludoteca:space:v1';
 
 const shade = (colour: string, by: number) => `#${new THREE.Color(colour).offsetHSL(0, 0, by).getHexString()}`;
@@ -69,8 +69,11 @@ function faceTexture(game: Game, long: number, thick: number, main: string, acce
   return texture;
 }
 
-function readLayout(): unknown {
-  try { return JSON.parse(localStorage.getItem(LAYOUT_KEY) ?? 'null'); } catch { return null; }
+function readOldLayout(): Layout | null {
+  try {
+    const value: unknown = JSON.parse(localStorage.getItem(LAYOUT_KEY) ?? 'null');
+    return isLayout(value) ? value : null;
+  } catch { return null; }
 }
 
 interface Scene {
@@ -79,6 +82,12 @@ interface Scene {
   allowMoving: (allowed: boolean) => void;
   /** Everything back in tidy piles. */
   tidy: () => void;
+  /** Where everything is now. */
+  layout: () => Layout;
+  /** The layout changed somewhere else: the boxes go to their new places. Not while a box is in the hand. */
+  adopt: (layout: Layout) => void;
+  /** It was arranged on this device before layouts were saved with the collection, and that is what is on screen. */
+  carriedOver: boolean;
   dispose: () => void;
 }
 
@@ -96,7 +105,7 @@ interface Box {
   want: THREE.Vector3;
 }
 
-function build(host: HTMLDivElement, label: HTMLDivElement, games: Game[], palette: Record<string, string>, onRefused: () => void): Scene {
+function build(host: HTMLDivElement, label: HTMLDivElement, games: Game[], palette: Record<string, string>, given: Layout | null, onArranged: (layout: Layout) => void, onRefused: () => void): Scene {
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.setClearAlpha(0);
@@ -112,12 +121,13 @@ function build(host: HTMLDivElement, label: HTMLDivElement, games: Game[], palet
   const disposables: { dispose: () => void }[] = [];
   const keep = <T extends { dispose: () => void }>(thing: T): T => { disposables.push(thing); return thing; };
 
-  // Where everything is: as it was left on this device, or tidy the first time.
+  // Where everything is: as the collection says it was left, or tidy when nobody arranged it yet.
   const sized = games.map(game => ({ id: game.id, size: sizeOf(game) }));
   const aspect = Math.max(0.3, host.clientWidth / Math.max(1, host.clientHeight));
-  const saved = readLayout();
-  let world: { room: Room; placed: Placed[] } = isLayout(saved) ? restore(saved, sized) : arrange(sized, aspect);
-  const remember = () => { try { localStorage.setItem(LAYOUT_KEY, JSON.stringify(snapshot(world.room, world.placed))); } catch { /* storage unavailable */ } };
+  const old = given ? null : readOldLayout();
+  let world: { room: Room; placed: Placed[] } = given ? restore(given, sized) : old ? restore(old, sized) : arrange(sized, aspect);
+  // Every change goes to the collection, whole: the queue of saves sends it behind.
+  const remember = () => onArranged(snapshot(world.room, world.placed));
 
   // The furniture: boards and sides, a dark back, the table beside it and the floor under everything.
   const furniture = new THREE.Group();
@@ -400,6 +410,15 @@ function build(host: HTMLDivElement, label: HTMLDivElement, games: Game[], palet
       invalidate();
     },
     allowMoving: allowed => { canMove = allowed; },
+    layout: () => snapshot(world.room, world.placed),
+    carriedOver: old !== null,
+    adopt: layout => {
+      if (hand || sameLayout(layout, snapshot(world.room, world.placed))) return;
+      const sameRoom = layout.inner === world.room.inner && layout.shelves === world.room.shelves;
+      world = restore(layout, sized);
+      if (!sameRoom) { furnish(); frame(); }
+      follow(world.placed);
+    },
     tidy: () => {
       if (hand) return;
       const { clientWidth, clientHeight } = host;
@@ -429,7 +448,7 @@ function build(host: HTMLDivElement, label: HTMLDivElement, games: Game[], palet
 }
 
 /** `games`: every game of the collection that is on the shelf. `shown`: the ones the search and the filters leave. */
-export default function Library3D({ games, shown }: { games: Game[]; shown: Game[] }) {
+export default function Library3D({ games, shown, layout, onArrange }: { games: Game[]; shown: Game[]; layout: Layout | null; onArrange: (layout: Layout) => void }) {
   const t = useT();
   const setView = usePrefs(state => state.setView);
   const editing = useEditing();
@@ -441,6 +460,9 @@ export default function Library3D({ games, shown }: { games: Game[]; shown: Game
   const [refused, setRefused] = useState(false);
   const shownIds = useRef(new Set<number>());
   const canMove = useRef(editing);
+  // The newest of both, for the scene, which is built once and lives longer than a render.
+  const latest = useRef({ layout, onArrange });
+  useEffect(() => { latest.current = { layout, onArrange }; }, [layout, onArrange]);
 
   useEffect(() => {
     let alive = true;
@@ -453,9 +475,14 @@ export default function Library3D({ games, shown }: { games: Game[]; shown: Game
       try {
         const style = getComputedStyle(document.documentElement);
         const palette = Object.fromEntries(BOX_HUES.map(hue => [hue, style.getPropertyValue(`--c-${hue}`).trim()]));
-        scene.current = build(hostNode, labelNode, games, palette, () => setRefused(true));
+        scene.current = build(hostNode, labelNode, games, palette, latest.current.layout, arranged => latest.current.onArrange(arranged), () => setRefused(true));
         scene.current.dim(shownIds.current);
         scene.current.allowMoving(canMove.current);
+        // What was arranged on this device before layouts were saved goes up with the collection, once.
+        if (scene.current.carriedOver && canMove.current) {
+          latest.current.onArrange(scene.current.layout());
+          try { localStorage.removeItem(LAYOUT_KEY); } catch { /* storage unavailable */ }
+        }
         setState('ready');
       } catch {
         // No WebGL on this device, or it was refused.
@@ -474,6 +501,9 @@ export default function Library3D({ games, shown }: { games: Game[]; shown: Game
     canMove.current = editing;
     scene.current?.allowMoving(editing);
   }, [editing]);
+
+  // Arranged from another device, or by another read: the boxes go where the collection says.
+  useEffect(() => { if (layout) scene.current?.adopt(layout); }, [layout]);
 
   return (
     <div className={styles.space}>

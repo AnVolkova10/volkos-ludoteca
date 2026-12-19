@@ -122,7 +122,7 @@ test('the real export passes every control', { skip: !existsSync(defaultExportFo
   assert.equal(seed.games.at(-1).id, 114);
   assert.deepEqual([39, 60, 102, 103, 111].map(id => seed.games.find(game => game.id === id).name), ['BLEFF', 'TORITO', 'Wingspan', 'FLIP 7', '5 TORRES'], 'the tournament games keep their numbers');
   const answer = loadBackend({ tabs: seedToTabs(seed) }).get('getBootstrap');
-  assert.deepEqual(answer.data, seed, 'and the backend reads the whole collection back from the sheet the same');
+  assert.deepEqual(answer.data, { ...seed, layout: null }, 'and the backend reads the whole collection back from the sheet the same');
   assert.deepEqual(answer.errors, []);
 });
 
