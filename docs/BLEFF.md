@@ -46,8 +46,9 @@ Los del reglamento de Ruibal:
 - **Backend:** `apps-script/Bleff.gs`, cuatro acciones (`bleffCreate`, `bleffJoin`, `bleffState`, `bleffAct`). Una sala es un JSON chico en las propiedades del script, con una copia en la caché para las lecturas. **Nunca abre la planilla**: un invitado no puede tocar la colección.
 - **Quién puede qué:** crear una sala pide la clave de la colección. Todo lo demás pide el código de la sala y una ficha secreta que cada teléfono recibe al entrar y guarda. Quien creó la sala puede sacar a alguien y terminar la partida.
 - **El secreto lo cuida el backend:** antes de revelar, a ningún teléfono le llega de quién es cada definición, y cuál es la verdadera le llega solo a quien coordina.
-- **Sin tiempo real:** cada teléfono le pregunta al backend cada dos segundos, mientras la página está a la vista. Un cambio tarda en verse entre 1 y 4 segundos.
-- **Repetir no rompe:** un pedido que llega dos veces, o tarde, no cambia nada. Si el backend no contesta, el teléfono lo manda de nuevo solo. Recargar la página vuelve a la misma sala, como el mismo jugador, con lo que estaba escribiendo.
+- **Sin tiempo real:** cada teléfono le pregunta al backend cada dos segundos, mientras la página está a la vista. Un cambio tarda en verse entre 1 y 4 segundos. Si nada cambia y nadie toca la pantalla, pregunta más espaciado (a los 3 minutos, cada 4 segundos; a los 12, cada 15) y a la hora deja de preguntar hasta que alguien la toca: un teléfono olvidado en la mesa no gasta los pedidos que Google permite por día.
+- **La pantalla no se apaga** durante una ronda, en los navegadores que lo permiten: quien lee en voz alta no tiene que estar tocando el teléfono.
+- **Repetir no rompe:** un pedido que llega dos veces, o tarde, no cambia nada. Un «Entrar» repetido es el mismo jugador, no un nombre ya ocupado. Si el backend no contesta, el teléfono lo manda de nuevo solo. Recargar la página vuelve a la misma sala, como el mismo jugador, con lo que estaba escribiendo.
 - **Límites:** 8 jugadores, 280 caracteres por definición, 24 por nombre. Al crear una sala se borran las que nadie tocó en 30 horas.
 
 ## Cómo se probó
@@ -56,6 +57,8 @@ Los del reglamento de Ruibal:
 - `node scripts/bleff-table.mjs [local|test|live] [jugadores] [rondas]`: juega una mesa entera contra un backend, con todos entregando y votando en el mismo instante, y dice cuánto tardó cada pedido. No deja ninguna sala.
 - El 19/12, contra Google: mesas de 4, 5 y 6. Todo lo entregado y votado a la vez llegó; leer el estado tarda 1 s, entregar o votar entre 1,5 y 3 s.
 - El 19/12, cuatro teléfonos simulados en navegadores de verdad contra el backend publicado: dos rondas enteras con recargas en el medio, un cambio de definición, uno que no entrega, una definición apartada, sacar a un jugador y terminar la partida.
+
+- El 19/12, una partida del largo de una de verdad contra el backend publicado (`npm run bleff:table -- live 5 --minutes=35`): 35 minutos, 13 rondas, cinco teléfonos preguntando por la sala todo el tiempo. De 4.140 preguntas no falló ninguna; lo usual fue 0,9 s y una sola tardó más de 5 s (11 s). Todo lo entregado y votado llegó, y nada hubo que mandarlo de nuevo. Mientras tanto se jugó otra sala desde navegadores, también sin fallas.
 
 ## Lo que falta
 
