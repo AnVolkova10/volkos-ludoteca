@@ -191,8 +191,8 @@ Por hacer:
 - [x] El nombre en la app, en la pestaña, en la vista previa al compartir y su imagen, en la app instalada y en los íconos (que ahora se llaman `volkoteca.*`). La descripción lleva el nombre nuevo: «Volkoteca, la ludoteca de Volko: todos sus juegos de mesa, para elegir qué jugar.», como propuesta.
 - [x] La dirección que usa la vista previa pasó a `https://volkoteca.vercel.app`. Estaba libre el 19/12.
 - [x] Lo que guarda cada dispositivo (la copia, la clave, las preferencias) tomó el nombre nuevo. En la dirección nueva todo arranca vacío igual: hay que escribir la clave otra vez.
-- [ ] **Ángela:** en Vercel, sumar el dominio `volkoteca.vercel.app` al proyecto (Settings → Domains). Hasta entonces el sitio sigue en la dirección vieja y la vista previa al compartir apunta a una dirección que todavía no existe.
-- [ ] **Claude,** después: comprobar la dirección nueva, su vista previa y su imagen.
+- [x] **Ángela** sumó el dominio `volkoteca.vercel.app` en Vercel y sacó el viejo (19/12). `volkos-ludoteca.vercel.app` ya no contesta.
+- [x] **Claude** comprobó la dirección nueva (19/12): la página, el título, la vista previa con su imagen, los íconos y el manifiesto contestan con el nombre nuevo; lee del mismo backend; abierta en un navegador como teléfono y como compu, carga los 114 juegos. En esa dirección cada dispositivo arranca vacío: hay que escribir la clave y reinstalar la app.
 
 Quedan con el nombre viejo, a propósito: el repo de GitHub y su carpeta, el proyecto de Apps Script, la página de Notion, y los documentos que copian palabras de Ángela o cuentan lo ya hecho.
 

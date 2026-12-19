@@ -4,7 +4,7 @@ Una app personal con la colección de juegos de mesa de Ángela: toda la ludotec
 
 ## Estado
 
-Al 18/12/2026 está publicada en <https://volkoteca.vercel.app>. La planilla de Google tiene los 114 juegos y es la colección misma: Notion ya no se usa. Cualquiera con el link la ve; Ángela, con su clave, la edita desde la app. El plan y lo que sigue están en [TODO.md](TODO.md). Las pautas para un agente que trabaje acá, y para cargar un juego nuevo, están en [AGENTS.md](AGENTS.md).
+Está publicada en <https://volkoteca.vercel.app>. La planilla de Google tiene los 114 juegos y es la colección misma: Notion ya no se usa. Cualquiera con el link la ve; Ángela, con su clave, la edita desde la app. El plan y lo que sigue están en [TODO.md](TODO.md). Las pautas para un agente que trabaje acá, y para cargar un juego nuevo, están en [AGENTS.md](AGENTS.md).
 
 ## Desarrollo local
 
