@@ -5,8 +5,8 @@
 //   npm run backend:release -- test-deploy <n>    puts version n on a temporary web app and runs `checks test` on it
 //   npm run backend:release -- checks [test|live] reads, refusals and, with the key, a save on a throwaway row
 //                                   … --layout    also saves a layout and puts the tab back as it was. ONLY when nobody
-//                                                 is moving boxes in the 3D library: the tab is the real one, and a move
-//                                                 made meanwhile is undone on the sheet (it happened on 19/12)
+//                                                 is moving boxes in the 3D library: the tab is the real one, and a layout
+//                                                 saved meanwhile is overwritten when the tab is put back
 //   npm run backend:release -- promote <n> "what" moves the live web app to version n. Its address does not change
 //   npm run backend:release -- undeploy-test      removes the temporary web app
 //   npm run backend:release -- check              asks the live web app for the collection, compares it with the

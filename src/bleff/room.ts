@@ -69,7 +69,8 @@ interface RoomStore {
   /** This phone was in a room that is no longer there, or was taken out of it. */
   out: boolean;
   create: (name: string, key: string) => Promise<boolean>;
-  join: (code: string, name: string) => Promise<boolean>;
+  /** `key`: the key of the collection, when this device has it. With it, whoever made the room takes their place back. */
+  join: (code: string, name: string, key?: string) => Promise<boolean>;
   act: (what: string, more?: Record<string, unknown>) => Promise<boolean>;
   poll: () => Promise<void>;
   leave: () => Promise<void>;
@@ -143,10 +144,10 @@ export const useRoom = create<RoomStore>((set, get) => {
       enter({ code: response.data.view.code, token: response.data.token }, response.data.view, name);
       return true;
     },
-    join: async (code, name) => {
+    join: async (code, name, key = '') => {
       if (get().sending) return false;
       set({ sending: 'join', problem: null });
-      const response = await send<{ token: string; view: RoomView }>('bleffJoin', { code, name, nonce: joinNonce(code, name) });
+      const response = await send<{ token: string; view: RoomView }>('bleffJoin', { code, name, nonce: joinNonce(code, name) }, key);
       set({ sending: '' });
       if (!response.ok || !response.data) { set({ problem: refusal(response.errors) }); return false; }
       enter({ code: response.data.view.code, token: response.data.token }, response.data.view, name);

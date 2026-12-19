@@ -105,13 +105,14 @@ function Home({ linked }: { linked: string }) {
   const [making, setMaking] = useState(false);
   const [key, setKey] = useState('');
   const named = name.trim() !== '';
+  const closed = useRoom(state => state.problem?.code === 'bleff_started');
 
   const enter = (event: FormEvent) => {
     event.preventDefault();
     const typed = code.trim().toUpperCase();
     // The address says the room before this phone is in it, so the two never disagree.
     navigate(`/bleff/${typed}`, {}, { replace: true });
-    void join(typed, name.trim());
+    void join(typed, name.trim(), deviceKey || key.trim());
   };
   const make = (event: FormEvent) => {
     event.preventDefault();
@@ -132,11 +133,13 @@ function Home({ linked }: { linked: string }) {
         <Field label={t.yourName}>{id => <input id={id} type="text" value={name} maxLength={24} autoComplete="given-name" autoCapitalize="words" spellCheck={false} enterKeyHint="next" onChange={event => setName(event.target.value)} />}</Field>
         <form className={styles.stack} onSubmit={enter}>
           <Field label={t.roomCode}>{id => <input id={id} className={styles.codeInput} type="text" value={code} maxLength={4} autoComplete="off" autoCapitalize="characters" autoCorrect="off" spellCheck={false} enterKeyHint="go" placeholder="ABCD" onChange={event => setCode(event.target.value.replace(/[^a-zA-Z]/g, '').toUpperCase())} />}</Field>
+          {/* The room is closed and this phone is not in it. Whoever made the room comes back with the key. */}
+          {closed && !deviceKey && <Field label={t.key} help={t.makerBack}>{id => <input id={id} type="password" value={key} autoComplete="current-password" autoCapitalize="none" spellCheck={false} aria-describedby={`${id}-help`} onChange={event => setKey(event.target.value)} />}</Field>}
           <button type="submit" className={styles.primary} disabled={!named || code.length !== 4 || sending !== ''}>{sending === 'join' ? t.joining : t.join}</button>
         </form>
         <p className={styles.or}><span>{t.or}</span></p>
         <form className={styles.stack} onSubmit={make}>
-          {making && !deviceKey && (
+          {making && !deviceKey && !closed && (
             <Field label={t.key}>{id => <input id={id} type="password" value={key} autoComplete="current-password" autoCapitalize="none" spellCheck={false} onChange={event => setKey(event.target.value)} />}</Field>
           )}
           <button type="submit" className={styles.secondary} disabled={!named || sending !== '' || (making && !deviceKey && key.trim() === '')}>{sending === 'create' ? t.creating : t.create}</button>

@@ -89,7 +89,7 @@ Qué verifica `checks [test|live]`:
 
 - Leer no pide clave. Un guardado mandado como GET, sin clave o con otra clave se rechaza, y también una acción que no existe.
 - Con `BACKEND_WRITE_KEY` en `.env.release`, además guarda de verdad. Agrega a la planilla una fila descartable (el juego 999999, archivado), y sobre esa fila y ninguna otra: guarda textos que Sheets suele convertir (`12/3`, `0042`, `8+`), números, una casilla y una lista; lee las celdas sin pasar por el backend para ver que quedaron con su tipo; vacía valores con `null`; manda guardados que tienen que rechazarse y comprueba que no escribieron nada. Al final borra la fila y compara la planilla con la de antes.
-- Con `--layout`, y solo con eso, además guarda un acomodo de prueba, lo relee, comprueba que lo que no entra se rechaza, y deja la pestaña `Layout` exactamente como estaba. **Solo cuando nadie está moviendo cajas en la biblioteca 3D:** la pestaña es la de verdad, y un movimiento hecho mientras tanto se deshace en la planilla. Pasó el 19/12, publicando la versión 8.
+- Con `--layout`, y solo con eso, además guarda un acomodo de prueba, lo relee, comprueba que lo que no entra se rechaza, y deja la pestaña `Layout` exactamente como estaba. **Solo cuando nadie está moviendo cajas en la biblioteca 3D:** la pestaña es la de verdad, y un acomodo guardado mientras tanto se pisa. El 19/12, publicando la versión 8, tres de estos controles fallaron mientras la pestaña estaba cambiando (el detalle, en «Cosas por cerrar» del TODO).
 - Sin esa clave lo dice, y no prueba el guardado.
 
 `deploy <n> "…"` se usó una sola vez, el 18/12/2026, para crear el web app: escribe su dirección en `.env` y se niega a correr si ya hay una. Nunca `clasp deploy` a mano: crea otra dirección.

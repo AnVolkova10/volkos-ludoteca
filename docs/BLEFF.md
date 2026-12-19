@@ -24,6 +24,7 @@ La app reemplaza los papelitos, la lectura de letras ajenas, la votación y la c
 
 - **El mismo navegador:** recargar la página, bloquear el teléfono, cerrar la pestaña y volver a abrir la app: se sigue como el mismo jugador, con sus puntos. La ficha que lo identifica queda guardada en ese navegador.
 - **Otro navegador u otro teléfono** (se abrió el link dentro de WhatsApp y después en Chrome, una ventana de incógnito que se cerró, un teléfono sin batería): la ficha no está ahí. Quien creó la sala toca la puerta al lado de ese nombre, «Dejar volver a entrar», y durante dos minutos quien entre con el código y **ese mismo nombre** ocupa ese lugar, con sus puntos. El teléfono viejo queda afuera.
+- **Quien creó la sala** es la única persona que puede dejar volver a alguien, así que vuelve sola: en el teléfono nuevo pone el código y su mismo nombre, le dice que la partida ya empezó y le pide la clave de la colección. Con la clave, su lugar vuelve a ser suyo. Si ese teléfono ya tiene la clave, entra directo.
 - **Si no vuelve:** quien creó la sala lo saca con la cruz. Si era quien coordinaba, arranca una ronda nueva con el siguiente.
 
 ## Los puntos
@@ -75,7 +76,7 @@ Los del reglamento de Ruibal:
 
 - El 19/12, una partida del largo de una de verdad contra el backend publicado (`npm run bleff:table -- live 5 --minutes=35`): 35 minutos, 13 rondas, cinco teléfonos preguntando por la sala todo el tiempo. De 4.140 preguntas no falló ninguna; lo usual fue 0,9 s y una sola tardó más de 5 s (11 s). Todo lo entregado y votado llegó, y nada hubo que mandarlo de nuevo. Mientras tanto se jugó otra sala desde navegadores, también sin fallas.
 
-- El 19/12, con la versión 8: la misma mesa de cuatro en navegadores, más ordenar la mesa, probar entrar con la sala cerrada, volver a entrar desde otro teléfono y cerrar la pestaña y volver a abrir.
+- El 19/12, con la versión 8: la misma mesa de cuatro en navegadores, más ordenar la mesa, probar entrar con la sala cerrada, volver a entrar desde otro teléfono y cerrar la pestaña y volver a abrir. Con la versión 9, además, quien creó la sala volviendo desde otro teléfono con la clave: 35 comprobaciones.
 
 ## Lo que falta
 

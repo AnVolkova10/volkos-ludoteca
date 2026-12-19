@@ -6,7 +6,8 @@ Registro de lo ya hecho. El plan vivo está en [TODO.md](../TODO.md), en la raí
 
 - [x] Quien creó la sala ordena la mesa antes de empezar; el primero de la lista coordina primero. Al empezar no entra nadie más. Quien perdió su lugar vuelve a entrar con su nombre cuando quien creó la sala lo deja. Backend en la versión 8.
 - [x] 140 tests, lint y build. La mesa de cuatro en navegadores, con los casos nuevos: 33 comprobaciones.
-- [x] El control del acomodo 3D de la publicación pasó a correr solo con `--layout`: chocó con Ángela moviendo cajas.
+- [x] El control del acomodo 3D de la publicación pasó a correr solo con `--layout`: tres de esos controles fallaron mientras la pestaña `Layout` estaba cambiando. Lo que se vio en las copias quedó en «Cosas por cerrar».
+- [x] Backend en la versión 9: quien creó la sala vuelve sola desde otro teléfono, con la clave y su nombre.
 
 ## Los anotadores de FLIP 7 y TORITO (19/12/2026)
 

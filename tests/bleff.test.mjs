@@ -396,6 +396,24 @@ test('whoever made the room lets a player who lost their place come back in, wit
   assert.equal(game.server.post('bleffJoin', { code: game.code, name: 'C' }).ok, true, 'within them it is open');
 });
 
+test('whoever made the room comes back from another phone by themselves, with the key and their name', () => {
+  const game = table(['A', 'B', 'C']);
+  game.act('A', 'start');
+  const host = game.idOf('A');
+  for (const key of [undefined, '', 'no', 0, null]) assert.deepEqual(codes(game.server.post('bleffJoin', { code: game.code, name: 'A' }, key)), ['bleff_started'], 'without the key, or with a wrong one, the room is closed');
+  assert.deepEqual(codes(game.server.post('bleffJoin', { code: game.code, name: 'B' }, KEY)), ['bleff_started'], 'the key gives back the maker\'s place, and no other');
+  assert.deepEqual(codes(game.server.post('bleffJoin', { code: game.code, name: 'Z' }, KEY)), ['bleff_started']);
+  const back = game.server.post('bleffJoin', { code: game.code, name: 'a' }, KEY);
+  assert.equal(back.ok, true);
+  assert.deepEqual([back.data.view.me, back.data.view.host, back.data.view.players.length], [host, host, 3]);
+  assert.deepEqual(codes(game.server.post('bleffState', { code: game.code, token: game.tokens.A })), ['bleff_no_room'], 'the old phone is out');
+  // And goes on being who made the room: coordinates, lets others in, ends the game.
+  game.tokens.A = back.data.token;
+  assert.equal(game.act('A', 'word', { word: 'W', truth: 'T', bluff: 'X' }).data.phase, 'writing');
+  game.act('A', 'finish');
+  assert.equal(game.state('B').phase, 'lobby');
+});
+
 test('taking a player out: only whoever made the room, or the player themselves; a round without its coordinator starts again', () => {
   const game = table(['A', 'B', 'C', 'D']);
   game.act('A', 'start');

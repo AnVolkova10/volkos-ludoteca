@@ -12,6 +12,7 @@ export const bleffEn = {
   creating: 'Making it…',
   createHelp: 'Making a room asks for the key of the collection. Joining one does not.',
   key: 'Key',
+  makerBack: 'Did you make this room? Type the key and join with the same name: your place is yours again.',
   how: 'How it goes',
   howSteps: [
     'Whoever coordinates draws a card, picks a word and types its real definition.',

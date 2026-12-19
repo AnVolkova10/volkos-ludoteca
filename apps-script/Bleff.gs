@@ -189,7 +189,7 @@ function bleffRoute(action, body) {
   }
   return bleffLocked(action, function () {
     if (action === 'bleffCreate') return bleffCreate(action, payload);
-    if (action === 'bleffJoin') return bleffJoin(action, payload);
+    if (action === 'bleffJoin') return bleffJoin(action, payload, body.key);
     if (action === 'bleffAct') return bleffAct(action, payload);
     return bleffRefuse(action, 'unsupported_action', 'Acción no soportada: ' + action + '.');
   });
@@ -226,7 +226,7 @@ function bleffCreate(action, payload) {
 }
 
 // Joining with a token that is already in the room is coming back: the same player, after a reload.
-function bleffJoin(action, payload) {
+function bleffJoin(action, payload, key) {
   const room = bleffLoad(bleffText(payload.code, 8).toUpperCase());
   if (!room) return bleffRefuse(action, 'bleff_no_room', 'Esa sala no existe.');
   // A join whose answer was lost is sent again with the same number, made up by the phone: it is the same player
@@ -239,11 +239,14 @@ function bleffJoin(action, payload) {
   if (!name) return bleffRefuse(action, 'bleff_name', 'Falta tu nombre.');
   // Someone who lost their place (another browser, another phone) takes it again, with its points, when whoever
   // made the room has just let them: they come in with the name they had, and the old phone is out.
-  const seat = bleffReadmitted(room);
+  // Whoever made the room can lose their phone too, and nobody else could let them back in: with the key of the
+  // collection and the name they had, they take their place again by themselves. A wrong key is no key.
+  const isMaker = typeof key === 'string' && key !== '' && keyProblem(key) === null && room.players[room.host].name.toLowerCase() === name.toLowerCase();
+  const seat = isMaker ? room.host : bleffReadmitted(room);
   if (seat && room.players[seat].name.toLowerCase() === name.toLowerCase()) {
     room.players[seat].token = bleffRandom(24, 'abcdefghijklmnopqrstuvwxyz0123456789');
     room.players[seat].nonce = nonce;
-    room.readmit = null;
+    if (!isMaker) room.readmit = null;
     bleffSave(room);
     return jsonResponse(true, { token: room.players[seat].token, view: bleffView(room, seat) }, [], { action: action });
   }

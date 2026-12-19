@@ -14,6 +14,7 @@ export const bleffEs: BleffDictionary = {
   creating: 'Creándola…',
   createHelp: 'Crear una sala pide la clave de la colección. Entrar a una, no.',
   key: 'Clave',
+  makerBack: '¿Creaste vos esta sala? Poné la clave y entrá con tu mismo nombre: tu lugar vuelve a ser tuyo.',
   how: 'Cómo va',
   howSteps: [
     'Quien coordina saca una tarjeta, elige una palabra y escribe su definición verdadera.',
