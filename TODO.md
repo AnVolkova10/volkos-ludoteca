@@ -207,9 +207,9 @@ Mañana probablemente entre gente a la app. Su pedido, en sus palabras:
 En su orden de importancia:
 
 - [ ] La mini app de BLEFF: cada uno escribe su definición en su teléfono, quien coordina las lee, se vota en la app y se descubre de quién era cada una. El reglamento, leído el 19/12 (el link de la ficha está caído; hay otra copia que anda).
-- [ ] La vista 2D como una biblioteca: las cajas apiladas, con los colores y los tamaños de la 3D, las grandes abajo. Pensada para el teléfono; también en la compu.
-- [ ] Una paleta más modesta: menos color fuerte, siguiendo el azul de la 3D, con los colores de las opciones que venían de Notion, apagados.
-- [ ] Los modales (la ficha, los filtros, el formulario), más modestos y modernos.
+- [x] La vista 2D como una biblioteca (19/12): las mismas cajas de la 3D, con su color y su tamaño, acostadas en pilas, las grandes abajo, en estantes del ancho de la pantalla. En el teléfono se recorre hacia abajo; en la compu entra entera. Una carta suelta, que no tiene lugar para letras, muestra solo su emoji. Buscar o filtrar vuelve a apilar lo que queda. El orden es por tamaño: «Ordenar por» quedó solo en la lista.
+- [x] Una paleta más modesta (19/12): los colores de las opciones son los que Notion les da a sus etiquetas en fondo oscuro, apagados; un solo acento, arena, para lo que hay que hacer en cada pantalla; lo elegido entre varias cosas (la vista, el idioma, un tramo de tiempo) es un velo claro, sin color.
+- [x] Los modales, más modestos y modernos (19/12): la ficha, los filtros, el formulario y la clave son vidrio esmerilado sobre el cielo, con títulos más chicos y sin bloques de color. En la ficha, la caja dibujada pasó a ser un cuadrado del color de la caja con su emoji, y «Reglamento» dejó de ser un botón rojo.
 - [ ] El anotador de FLIP 7.
 - [ ] El anotador de TORITO.
 

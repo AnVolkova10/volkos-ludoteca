@@ -85,7 +85,7 @@ export function buildRoom(inner: number, shelves: number): Room {
 interface Sized { id: number; size: BoxSize }
 
 /** Piles of lying boxes, the longest at the bottom, none taller than a shelf allows. */
-function pile(boxes: Sized[]): Sized[][] {
+function pile(boxes: Sized[], bay = BAY): Sized[][] {
   const sorted = [...boxes].sort((a, b) => b.size.long - a.size.long || b.size.thick - a.size.thick || a.id - b.id);
   const piles: Sized[][] = [];
   const left = new Set(sorted);
@@ -96,7 +96,7 @@ function pile(boxes: Sized[]): Sized[][] {
     let height = base.size.thick;
     // On top goes whatever is not much shorter than the base, so a pile looks like a pile and not like a pyramid.
     for (const next of sorted) {
-      if (!left.has(next) || next.size.long < base.size.long * 0.62 || height + next.size.thick > BAY - 14) continue;
+      if (!left.has(next) || next.size.long < base.size.long * 0.62 || height + next.size.thick > bay - 14) continue;
       stack.push(next);
       left.delete(next);
       height += next.size.thick;
@@ -106,14 +106,14 @@ function pile(boxes: Sized[]): Sized[][] {
   return piles;
 }
 
-function fill(piles: Sized[][], inner: number): { placed: Placed[]; shelves: number } {
+function fill(piles: Sized[][], inner: number, bay = BAY): { placed: Placed[]; shelves: number } {
   const placed: Placed[] = [];
   let shelf = 0;
   let x = GAP;
   for (const stack of piles) {
     const width = stack[0].size.long;
     if (x + width + GAP > inner && x > GAP) { shelf += 1; x = GAP; }
-    let y = shelf * (BAY + BOARD) + BOARD;
+    let y = shelf * (bay + BOARD) + BOARD;
     for (const box of stack) {
       placed.push({ id: box.id, pose: 'lying', x: BOARD + x + Math.round((width - box.size.long) / 2), y, w: box.size.long, h: box.size.thick, d: box.size.deep });
       y += box.size.thick;
@@ -121,6 +121,29 @@ function fill(piles: Sized[][], inner: number): { placed: Placed[]; shelves: num
     x += width + GAP;
   }
   return { placed, shelves: shelf + 1 };
+}
+
+/**
+ * The flat shelf, for a phone: the same piles on shelves of a given width, as many shelves as it takes, to scroll
+ * through. No table and nothing to move: it is rebuilt from the games every time. The lowest shelf comes first in
+ * `boards`; y grows upwards, as everywhere here.
+ */
+export function shelve(boxes: Sized[], inner: number, bay = BAY): { width: number; height: number; shelves: number; boards: Block[]; placed: Placed[] } {
+  const widest = Math.max(0, ...boxes.map(box => box.size.long)) + GAP * 2;
+  const room = Math.max(inner, widest);
+  const { placed, shelves } = fill(pile(boxes, bay), room, bay);
+  const width = room + BOARD * 2;
+  // The top shelf holds what was left over: it is only as tall as its tallest pile, not a whole empty bay.
+  const topBase = (shelves - 1) * (bay + BOARD) + BOARD;
+  const topBay = Math.min(bay, Math.max(40, ...placed.filter(box => box.y >= topBase).map(box => box.y + box.h - topBase)) + 16);
+  const height = topBase + topBay + BOARD;
+  const boards: Block[] = [
+    ...Array.from({ length: shelves }, (_, level) => ({ x: 0, y: level * (bay + BOARD), w: width, h: BOARD, d: SHELF_DEPTH })),
+    { x: 0, y: height - BOARD, w: width, h: BOARD, d: SHELF_DEPTH },
+    { x: 0, y: 0, w: BOARD, h: height, d: SHELF_DEPTH },
+    { x: width - BOARD, y: 0, w: BOARD, h: height, d: SHELF_DEPTH },
+  ];
+  return { width, height, shelves, boards, placed };
 }
 
 /**

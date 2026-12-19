@@ -1,30 +1,37 @@
-/* The shelf. Every row has the same height, so the planks are one repeating background behind the boxes. */
-.shelf {
-  --box-w: clamp(62px, 17.500vw, 84px);
-  --plank: 11px;
-  --row: calc(var(--box-w) * 1.24 + var(--plank) + 12px);
+/* The shelf: the library seen from the front, flat. Boards and boxes are placed by their millimetres (Collection.tsx). */
+.case { padding: 4px 12px 0; }
+.shelves { position: relative; margin: 0 auto; }
+.board { position: absolute; background: linear-gradient(180deg, var(--wood), var(--wood-dark)); border-radius: 2px; }
+.board[data-upright='true'] { background: linear-gradient(90deg, var(--wood), var(--wood-dark)); }
+
+/* A box, lying: its own colour, a stripe of its second colour, its emoji and its name as it is written. */
+.box {
+  position: absolute;
   display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  column-gap: 7px;
-  padding: 0 14px;
-  background: repeating-linear-gradient(
-    to bottom,
-    transparent 0,
-    transparent calc(var(--row) - var(--plank)),
-    var(--wood) calc(var(--row) - var(--plank)),
-    var(--wood) calc(var(--row) - 4px),
-    var(--wood-dark) calc(var(--row) - 4px),
-    var(--wood-dark) var(--row)
-  );
+  align-items: center;
+  gap: 0.3em;
+  padding: 0 0.3em 0 calc(0.3em + 4px);
+  overflow: hidden;
+  border-radius: 3px;
+  background: linear-gradient(90deg, var(--stripe) 0 4px, transparent 4px), var(--box);
+  color: var(--box-ink);
+  font-weight: 750;
+  font-stretch: 75%;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16), inset 0 -1px 0 rgb(0 0 0 / 0.28);
+  transition: transform 120ms ease-out, filter 120ms ease-out;
 }
-.shelf li { display: flex; align-items: flex-end; height: var(--row); padding-bottom: var(--plank); }
-.slot { display: block; border-radius: 6px; transition: transform 140ms ease-out; }
-.slot:active { transform: translateY(-5px); }
+.boxEmoji { flex: none; font-size: 0.95em; }
+.box[data-bare='true'] { justify-content: center; padding: 0 0 0 4px; }
+/* A long name is squeezed before it is cut; whole, it is in the box's label and its tooltip. */
+.boxName { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.box:active { filter: brightness(1.18); }
+@media (hover: hover) { .box:hover { transform: translateX(3px); filter: brightness(1.12); } }
 /* Someone else has it: the box is in its place, faint. */
-.slot[data-away='true'] { opacity: 0.62; filter: grayscale(0.75); }
+.box[data-away='true'] { opacity: 0.6; filter: grayscale(0.75); }
 .rowAway { font-size: 12.500px; font-weight: 600; color: var(--muted); }
-@media (hover: hover) { .slot:hover { transform: translateY(-5px); } }
 
 /* The list. */
 .list { padding: 0 8px; }

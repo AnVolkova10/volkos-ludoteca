@@ -95,19 +95,22 @@ export function App() {
 
       <main className={styles.main} data-wide={view === 'space'}>
         {collection && view !== 'space' && (
-          <div className={styles.sortRow}>
+          <div className={styles.sortRow} data-plain={view === 'visual'}>
             {/* What was archived, for whoever edits: the way to bring a game back. */}
             {editing && archivedCount > 0 && (
               <button type="button" className={styles.archived} aria-pressed={showingArchived} onClick={() => setArchived(!showingArchived)}>
                 <Icon name="archive" size={16} />{showingArchived ? t.edit.backToShelf : t.edit.archivedCount(archivedCount)}
               </button>
             )}
-            <label className={styles.sort}>
-              <span>{t.sortBy}</span>
-              <select value={sort} onChange={event => setSort(event.target.value as SortKey)}>
-                {SORTS.map(key => <option key={key} value={key}>{t.sort[key]}</option>)}
-              </select>
-            </label>
+            {/* The shelf has an order of its own, by size: sorting is the list's. */}
+            {view === 'text' && (
+              <label className={styles.sort}>
+                <span>{t.sortBy}</span>
+                <select value={sort} onChange={event => setSort(event.target.value as SortKey)}>
+                  {SORTS.map(key => <option key={key} value={key}>{t.sort[key]}</option>)}
+                </select>
+              </label>
+            )}
           </div>
         )}
 

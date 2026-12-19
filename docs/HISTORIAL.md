@@ -2,6 +2,13 @@
 
 Registro de lo ya hecho. El plan vivo está en [TODO.md](../TODO.md), en la raíz.
 
+## Para el 20/12: una interfaz más modesta (19/12/2026)
+
+- [x] **La vista 2D es una biblioteca plana:** las cajas de la 3D, con su color y su tamaño, apiladas en estantes del ancho de la pantalla (`shelve`, en `src/domain/space.ts`). Salieron las cajas dibujadas de colores y el orden por número.
+- [x] **Paleta apagada y un solo acento.** Los colores de las opciones son los de las etiquetas de Notion en fondo oscuro; el acento es arena; lo elegido es un velo claro.
+- [x] **Paneles de vidrio:** la ficha, los filtros, el formulario y la clave. En la ficha, un cuadrado del color de la caja con el emoji en lugar de la caja dibujada.
+- [x] 111 tests, lint y build. Revisado en capturas de teléfono y de compu.
+
 ## El nombre: Volkoteca (19/12/2026)
 
 La hermana de Ángela sugirió el nombre y Ángela lo tomó. Hasta acá la app se llamaba «Volko's Ludoteca», y así figura en todo lo que sigue.

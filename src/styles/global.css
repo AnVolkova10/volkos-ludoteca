@@ -3,17 +3,18 @@
 :root {
   --font: 'Bricolage Grotesque Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 
-  /* The colours of the wooden pieces, and the ink that reads on each. Notion's option colours map onto them. */
-  --c-red: #d8392b;      --k-red: #fff;
-  --c-orange: #ef8a1f;   --k-orange: #2a1500;
-  --c-yellow: #f4c62a;   --k-yellow: #2a2100;
-  --c-green: #2f9e5a;    --k-green: #fff;
-  --c-blue: #2f6fd6;     --k-blue: #fff;
-  --c-purple: #7b4bc2;   --k-purple: #fff;
-  --c-pink: #e86aa6;     --k-pink: #36081f;
-  --c-brown: #8a5a36;    --k-brown: #fff;
-  --c-gray: #7d8794;     --k-gray: #fff;
-  --c-default: #e9e2d0;  --k-default: #2b2620;
+  /* The colours of the options: the ones Notion gives its tags on a dark page, each with letters that read on it.
+     Muted on purpose: nothing here shouts. */
+  --c-red: #6e3630;      --k-red: #ffd9d3;
+  --c-orange: #854c1d;   --k-orange: #ffe0c0;
+  --c-yellow: #89632a;   --k-yellow: #ffebbd;
+  --c-green: #2b593f;    --k-green: #cdeeda;
+  --c-blue: #28456c;     --k-blue: #cfe3ff;
+  --c-purple: #492f64;   --k-purple: #e6d7ff;
+  --c-pink: #69314c;     --k-pink: #ffd4e6;
+  --c-brown: #603b2c;    --k-brown: #f4ddcc;
+  --c-gray: #4a4f63;     --k-gray: #e8eaf2;
+  --c-default: #2b3360;  --k-default: #e6e9f7;
 
   --radius: 14px;
   --dock-height: 64px;
@@ -28,8 +29,11 @@
   --line: #36417e;
   --ink: #f4f0e4;
   --muted: #a9b1d8;
-  --accent: #d8392b;
-  --on-accent: #fff;
+  /* One accent, warm and quiet, like the heart of the Milky Way behind: for the one thing to do on each screen. */
+  --accent: #e2c58a;
+  --on-accent: #1b1608;
+  /* What is chosen among several (a view, a language, a step of time): a pale wash, no colour. */
+  --chosen: rgb(255 255 255 / 0.15);
   /* The shelves are dark blue wood, as in the 3D library. */
   --wood: #2f4a9c;
   --wood-dark: #1a2960;

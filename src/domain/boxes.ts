@@ -24,14 +24,3 @@ export function boxHue(game: Game): BoxHue {
   return BOX_HUES[(game.id * 4) % BOX_HUES.length];
 }
 
-/**
- * The five games of the first tournament go first in every test, with a box drawn for them.
- * These are stand-ins drawn in code, not the real covers: the real ones need photos of Ángela's boxes.
- */
-export const DRAWN_BOXES: Record<number, 'bleff' | 'torito' | 'wingspan' | 'flip7' | 'towers'> = {
-  39: 'bleff',
-  60: 'torito',
-  102: 'wingspan',
-  103: 'flip7',
-  111: 'towers',
-};

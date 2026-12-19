@@ -204,3 +204,27 @@ test('a layout is put back as it was left; a new game waits on the table; a box 
 
   for (const bad of [null, {}, { inner: 1000, shelves: 2 }, { inner: 1000, shelves: 2, spots: { 1: [0, 0] } }, { inner: 'x', shelves: 2, spots: {} }]) assert.equal(isLayout(bad), false);
 });
+
+test('the flat shelf: the same piles on shelves of the width given, as many as it takes, the big boxes lowest', async () => {
+  const { shelve } = await import('../src/domain/space.ts');
+  const all = boxes();
+  const narrow = shelve(all, 520, 250);
+  const wide = shelve(all, 1600, 250);
+  assert.equal(narrow.placed.length, all.length);
+  assert.ok(narrow.shelves > wide.shelves, 'a narrower shelf needs more of them');
+  for (const shelf of [narrow, wide]) {
+    for (const box of shelf.placed) {
+      assert.ok(box.x >= 18 && box.x + box.w <= shelf.width - 18, `box ${box.id} is between the sides`);
+      assert.ok(!shelf.boards.some(board => overlaps(box, board)), `box ${box.id} does not go through a board`);
+    }
+    for (let i = 0; i < shelf.placed.length; i += 1) for (let j = i + 1; j < shelf.placed.length; j += 1) assert.ok(!overlaps(shelf.placed[i], shelf.placed[j]));
+    const longest = Math.max(...shelf.placed.map(box => box.w));
+    assert.ok(shelf.placed.some(box => box.w === longest && box.y === 18), 'the longest box is on the lowest board');
+    assert.ok(shelf.height <= shelf.shelves * (250 + 18) + 18, 'never taller than whole bays');
+    assert.ok(shelf.height >= Math.max(...shelf.placed.map(box => box.y + box.h)) + 18, 'the top board is above every box');
+    assert.ok(shelf.boards.some(board => board.y === shelf.height - 18 && board.w === shelf.width), 'and closes the bookcase');
+  }
+  // A shelf narrower than the longest box widens to hold it.
+  assert.ok(shelve(all, 100, 250).width >= 420 + 24 + 36);
+  assert.deepEqual(shelve([], 520, 250).placed, []);
+});

@@ -1,7 +1,6 @@
 import { useEffect, useRef, type CSSProperties, type ReactNode, type TouchEvent } from 'react';
 import { goBack, navigate } from '@/app/router';
 import { useCatalog, useGames, type Catalog } from '@/app/useGames';
-import { BoxArt } from '@/components/BoxArt';
 import { Chip, hueStyle } from '@/components/Chip';
 import { Icon } from '@/components/Icon';
 import { Steps } from '@/components/Steps';
@@ -9,6 +8,7 @@ import { flagOf, listOf, numberOf, textOf } from '@/domain/filters';
 import { formatNumber, minutesLabel, nameFit, playersRange, safeLink } from '@/domain/format';
 import { fieldLabel, optionLabel, useLang, useT } from '@/i18n';
 import type { Dictionary } from '@/i18n/en';
+import { colourOf } from '@/domain/space';
 import { useEditing } from '@/store/useAccess';
 import { useCollection } from '@/store/useCollection';
 import type { Field, Game, Lang, Related } from '@/types';
@@ -123,7 +123,7 @@ export function GameSheet({ id, covered = false }: { id: number; covered?: boole
         </div>
 
         <header className={styles.hero}>
-          <span className={styles.heroBox}><BoxArt game={game} /></span>
+          <span className={styles.tile} style={{ '--box': colourOf(game, 'boxColor') || 'var(--surface-2)' } as CSSProperties} aria-hidden="true">{game.emoji}</span>
           <div className={styles.heroText}>
             <h1 id="ficha-name" className={styles.name} style={{ '--fit': nameFit(game.name, 11, 0.66) } as CSSProperties}>{game.name}</h1>
             {originalName && <p className={styles.original}>{originalName}</p>}

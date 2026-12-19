@@ -19,15 +19,16 @@
 .tools { display: flex; gap: 8px; }
 
 /* Two choices side by side: the view, the language. */
-.switch { display: inline-flex; padding: 3px; border-radius: 12px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); }
+.switch { display: inline-flex; padding: 3px; border-radius: 12px; background: color-mix(in srgb, var(--surface) 70%, transparent); box-shadow: inset 0 0 0 1px var(--line); backdrop-filter: blur(10px); }
 .switch button { display: grid; place-items: center; min-width: 38px; min-height: 38px; padding: 0 8px; border-radius: 9px; font-size: 13px; font-weight: 800; color: var(--muted); }
-.switch button[aria-pressed='true'] { background: var(--accent); color: var(--on-accent); }
+.switch button[aria-pressed='true'] { background: var(--chosen); color: var(--ink); }
 
 .main { max-width: 1100px; margin: 0 auto; }
 /* The 3D library takes the whole width of the screen. */
 .main[data-wide='true'] { max-width: none; }
 
 .sortRow { display: flex; align-items: center; justify-content: flex-end; gap: 10px; padding: 0 16px 8px; }
+.sortRow[data-plain='true']:empty { display: none; }
 .sort { display: flex; align-items: center; gap: 8px; margin-left: auto; font-size: 13px; font-weight: 600; color: var(--muted); }
 .archived { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 4px 12px; border-radius: 10px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); font-size: 13px; font-weight: 700; }
 .archived[aria-pressed='true'] { background: var(--ink); color: var(--bg); box-shadow: none; }
@@ -50,8 +51,9 @@
   height: var(--dock-height);
   padding: 8px;
   border-radius: 22px;
-  background: var(--surface);
+  background: color-mix(in srgb, var(--surface) 78%, transparent);
   box-shadow: var(--shadow), inset 0 0 0 1px var(--line);
+  backdrop-filter: blur(16px);
   transform: translateX(-50%);
 }
 .search {
@@ -71,7 +73,7 @@
 .search input::-webkit-search-cancel-button { display: none; }
 .search button { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; }
 .filters, .die { position: relative; display: grid; place-items: center; flex: none; width: 48px; height: 48px; border-radius: 14px; }
-.filters { background: var(--accent); color: var(--on-accent); }
+.filters { background: var(--surface-2); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
 .die { background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line); }
 .die:disabled { opacity: 0.4; cursor: default; }
 .badge {
@@ -84,8 +86,8 @@
   height: 20px;
   padding: 0 5px;
   border-radius: 999px;
-  background: var(--ink);
-  color: var(--bg);
+  background: var(--accent);
+  color: var(--on-accent);
   font-size: 12px;
   font-weight: 800;
 }
