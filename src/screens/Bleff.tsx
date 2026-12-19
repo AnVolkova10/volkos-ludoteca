@@ -4,6 +4,7 @@ import { pollWait, sameText } from '@/bleff/pace';
 import { idleFor, stir, useRoom, type Entry, type RoomView } from '@/bleff/room';
 import { Icon } from '@/components/Icon';
 import { Sky } from '@/components/Sky';
+import { Sure } from '@/components/Sure';
 import { pageTitle } from '@/domain/format';
 import { useT } from '@/i18n';
 import { useAccess } from '@/store/useAccess';
@@ -41,21 +42,6 @@ function useNow(ticking: boolean): number {
     return () => window.clearInterval(timer);
   }, [ticking]);
   return now;
-}
-
-/** A button for what cannot be undone: the first touch asks, the second does it. */
-function Sure({ children, onSure, className, disabled, ask = true }: { children: ReactNode; onSure: () => void; className: string; disabled?: boolean; ask?: boolean }) {
-  const t = useT().bleff;
-  const [armed, setArmed] = useState(false);
-  useEffect(() => {
-    if (!armed) return undefined;
-    const timer = window.setTimeout(() => setArmed(false), 3500);
-    return () => window.clearTimeout(timer);
-  }, [armed]);
-  const press = () => {
-    if (!ask || armed) { setArmed(false); onSure(); } else setArmed(true);
-  };
-  return <button type="button" className={className} disabled={disabled} data-armed={armed} onClick={press}>{armed ? t.sure : children}</button>;
 }
 
 /** A text field under its name. The name is a label of its own, beside the field and not around it. */

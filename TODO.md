@@ -213,8 +213,8 @@ En su orden de importancia:
 - [x] La vista 2D como una biblioteca (19/12): las mismas cajas de la 3D, con su color y su tamaño, acostadas en pilas, las grandes abajo, en estantes del ancho de la pantalla. En el teléfono se recorre hacia abajo; en la compu entra entera. Una carta suelta, que no tiene lugar para letras, muestra solo su emoji. Buscar o filtrar vuelve a apilar lo que queda. El orden es por tamaño: «Ordenar por» quedó solo en la lista.
 - [x] Una paleta más modesta (19/12): los colores de las opciones son los que Notion les da a sus etiquetas en fondo oscuro, apagados; un solo acento, arena, para lo que hay que hacer en cada pantalla; lo elegido entre varias cosas (la vista, el idioma, un tramo de tiempo) es un velo claro, sin color.
 - [x] Los modales, más modestos y modernos (19/12): la ficha, los filtros, el formulario y la clave son vidrio esmerilado sobre el cielo, con títulos más chicos y sin bloques de color. En la ficha, la caja dibujada pasó a ser un cuadrado del color de la caja con su emoji, y «Reglamento» dejó de ser un botón rojo.
-- [ ] El anotador de FLIP 7.
-- [ ] El anotador de TORITO.
+- [x] El anotador de FLIP 7 (19/12): <https://volkoteca.vercel.app/#/anotador/flip7>, y desde su ficha. Se tocan las cartas de cada uno y calcula solo, con el reglamento: los números, «×2», los «+», los 15 del Flip 7 y el que se pasó. Avisa quién ganó al terminar la ronda en que alguien llega a 200. Queda guardado en el teléfono que anota. [docs/ANOTADOR.md](docs/ANOTADOR.md).
+- [x] El anotador de TORITO (19/12): <https://volkoteca.vercel.app/#/anotador/torito>, y desde su ficha. Los puntos de cada ronda se escriben, y pueden ser negativos; la meta la pone la mesa. No calcula solo: el puntaje de TORITO no está escrito en ningún lugar que se pueda leer (solo hay un video). Que calcule solo pasa a «Cosas por cerrar».
 
 ## Sprint 4 - Anotador y partidas
 
@@ -270,6 +270,7 @@ Ver [docs/TORNEO.md](docs/TORNEO.md).
 | Snake Papel (21): Ángela no dijo cómo es su caja | Ángela | Una hoja de papel blanca |
 | El reglamento de BLEFF cargado en su ficha ya no existe (el PDF de ruibalgames.com da 404). Hay otra copia que anda: `https://d26lpennugtm8s.cloudfront.net/stores/117/811/rte/Instrucciones-Bleff.pdf` | Ángela | Lo cambia ella desde el lápiz, o lo pide |
 | BLEFF: jugar una ronda con teléfonos de verdad antes de la reunión del 20/12. Las pruebas fueron con teléfonos simulados | Ángela | Si algo falla en la mesa, los papelitos de siempre |
+| TORITO: cómo se puntúa, según el reglamento de la caja (cuánto da cada animal, el torito rojo, los negros y el espantapájaros, y a cuánto se juega). Con eso el anotador calcula solo | Ángela | Sigue de carga libre |
 | BLEFF: cuatro decisiones tomadas por Claude el 19/12, en la tabla de [docs/BLEFF.md](docs/BLEFF.md) (la votación, el final, la definición inventada, el reloj) | Ángela | Quedan como están |
 | LetraColor (37) y RAPIGRAMA (38) los tiene Aldi ahora (Ángela, 18/12). En la app es el campo «Quién lo tiene ahora», que hoy está vacío en los dos | Ángela | Lo carga ella desde la app |
 

@@ -93,6 +93,7 @@ export function GameSheet({ id, covered = false }: { id: number; covered?: boole
   const age = textOf(game, 'age');
   const originalName = textOf(game, 'originalName');
   const manual = safeLink(textOf(game, 'manual'));
+  const miniApp = miniAppOf(game.name);
   const companionValue = textOf(game, 'companionApp');
   const companion = safeLink(companionValue);
   const companionName = textOf(game, 'companionAppName');
@@ -167,7 +168,7 @@ export function GameSheet({ id, covered = false }: { id: number; covered?: boole
             ? <a className={styles.action} href={companion} target="_blank" rel="noopener noreferrer"><Icon name="phone" size={26} /><span>{companionName || t.ficha.companion}</span></a>
             : <span className={`${styles.action} ${styles.off}`}><Icon name="phone" size={26} /><span>{companionValue ? t.ficha.noCompanion : t.ficha.companionUnknown}</span></span>}
           {/* A game with a mini app of its own: one touch to play it with a phone each. */}
-          {miniAppOf(game.name) && <a className={`${styles.action} ${styles.wide}`} href={`#${miniAppOf(game.name)}`}><Icon name="die" size={26} /><span>{t.ficha.miniApp}</span></a>}
+          {miniApp && <a className={`${styles.action} ${styles.wide}`} href={`#${miniApp.route}`}><Icon name={miniApp.kind === 'play' ? 'die' : 'list'} size={26} /><span>{miniApp.kind === 'play' ? t.ficha.miniApp : t.ficha.scorer}</span></a>}
         </div>
 
         <div className={styles.badges}>

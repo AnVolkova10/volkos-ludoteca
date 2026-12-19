@@ -2,10 +2,17 @@
 
 Registro de lo ya hecho. El plan vivo está en [TODO.md](../TODO.md), en la raíz.
 
+## Los anotadores de FLIP 7 y TORITO (19/12/2026)
+
+- [x] `#/anotador/flip7` calcula solo con el reglamento; `#/anotador/torito` es de carga libre, porque su puntaje no está escrito en ningún lugar que se pueda leer. El detalle, en [ANOTADOR.md](ANOTADOR.md).
+- [x] Quedan guardados en el teléfono que anota; no tocan el backend.
+- [x] El link «Anotador» en la ficha de cada uno.
+- [x] 138 tests, lint y build. Recorridos en un teléfono simulado: 24 comprobaciones.
+
 ## BLEFF, con un teléfono cada uno (19/12/2026)
 
 - [x] La mini app, en `#/bleff`: sala con código, escribir, revisar, leer, votar y revelar, con los puntos del reglamento. El detalle, en [BLEFF.md](BLEFF.md).
-- [x] Backend en la versión 6: `apps-script/Bleff.gs`. Las salas viven en las propiedades del script y nunca abren la planilla. Los controles de siempre de la publicación pasaron antes y después.
+- [x] Backend en la versión 7 (la 6 trajo las salas; la 7, que un «Entrar» repetido sea el mismo jugador y que una sala leída vuelva a la caché): `apps-script/Bleff.gs`. Las salas viven en las propiedades del script y nunca abren la planilla. Los controles de siempre de la publicación pasaron antes y después.
 - [x] 130 tests (19 de BLEFF), lint y build. Mesas de 4, 5 y 6 contra Google, y cuatro teléfonos simulados en navegadores contra el backend publicado.
 - [x] El link desde la ficha de BLEFF.
 
