@@ -29,7 +29,7 @@ La app es una sola página: el título cambia mientras se navega, pero la descri
 |---|---|
 | Título | Volko's Ludoteca |
 | Descripción | La ludoteca de Volko: todos sus juegos de mesa, para elegir qué jugar. |
-| Imagen | `public/og.jpg`, de 1200 × 630: cajas de colores en un estante, sobre papel crema, y el nombre |
+| Imagen | `public/og.jpg`, de 1200 × 630: cajas de colores en un estante azul, sobre el azul oscuro de la app con estrellas, y el nombre |
 | Texto alternativo de la imagen | Cajas de juegos en un estante y el nombre Volko's Ludoteca |
 | Sitio | Volko's Ludoteca |
 | Idioma | `es_AR`, con `en_US` como alternativo |
