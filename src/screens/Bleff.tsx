@@ -436,7 +436,6 @@ function Room({ view }: { view: RoomView }) {
                 {player.id === view.me && <i>{t.you}</i>}
                 {view.phase !== 'lobby' && player.id === view.coord && <i data-coord="true">{t.coordinating}</i>}
               </span>
-              {view.round > 0 && <b>{player.score}</b>}
               {/* Before starting, whoever made the room puts the table in order. */}
               {isHost && inLobby && (
                 <span className={styles.order}>
@@ -451,6 +450,10 @@ function Room({ view }: { view: RoomView }) {
               {isHost && player.id !== view.me && (
                 <Sure className={styles.remove} disabled={busy} onSure={() => void act('drop', { player: player.id })}><span className="visually-hidden">{t.remove(player.name)}</span><Icon name="close" size={16} /></Sure>
               )}
+              {/* The points go last: with or without buttons before them, every row's points sit on the same edge. */}
+              {view.round > 0 && <b>{player.score}</b>}
+              {/* The maker's own row has no cross: its place is kept, so the arrows of every row line up. */}
+              {isHost && inLobby && player.id === view.me && <span className={styles.gap} aria-hidden="true" />}
             </li>
           ))}
         </ul>

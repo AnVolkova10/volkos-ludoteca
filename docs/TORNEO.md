@@ -36,6 +36,8 @@ Un juego puede servir para más de una disciplina (Bleff está en dos), pero en 
 
 ## Torneo I · Diciembre de 2026
 
+**Se jugó el 20/12, con cuatro personas y cuatro juegos. Cómo salió, los tiempos y lo que dejó para la app: [TORNEO_I_2026-12-20.md](TORNEO_I_2026-12-20.md).**
+
 Según las notas de Ángela del 17/12, con sus propias etiquetas. El texto completo está en [TORNEO_NOTAS_2026-12-17.md](TORNEO_NOTAS_2026-12-17.md).
 
 - **Selección definida:** Torito, Wingspan, 5 Torres, Bleff y Flip 7.

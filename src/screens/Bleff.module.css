@@ -182,3 +182,5 @@ textarea.hand { min-height: 3.400em; }
 :global(:root[data-theme='bleff']) :is(.entry, .revealed li, .own, .problem, .notice, .mark, .order button, .remove) { border-radius: 3px; }
 /* A word in the ear, under the slip. */
 .tip { margin: -2px 4px 0; font-size: 14.500px; font-style: italic; color: var(--muted); }
+/* As wide as the cross it stands in for. */
+.gap { flex: none; width: 36px; }

@@ -224,6 +224,19 @@ En su orden de importancia:
 - [x] Una pista debajo del papelito de BLEFF (Ángela, 19/12: «una pista muy corta que diga: si es una palabra corta, hacé que escribís para que nadie te tome el tiempo ;) o algo así»). Quedó: «Si es corta, hacé que seguís escribiendo: que nadie te tome el tiempo ;)».
 - [x] La app toma el idioma del navegador (Ángela, 19/12). Antes quedaba fijo el de la primera visita. Ahora sigue al navegador (el primero de sus idiomas que la app hable; si no habla ninguno, castellano) hasta que alguien toca EN o ES en ese dispositivo, y ahí queda el elegido.
 
+## Después del Torneo I, jugado el 20/12
+
+Se jugó con cuatro personas y cuatro juegos; ganó Ant. Todo lo que contó Ángela, con su audio entero: [docs/TORNEO_I_2026-12-20.md](docs/TORNEO_I_2026-12-20.md). BLEFF se jugó con la app y «salió bárbaro». Lo que anotó para la app:
+
+- [x] Igualar la escritura (20/12, backend versión 10). «Me gustaría que todas las oraciones empiecen con mayúscula. Mejor saquemos puntos, después vemos cómo queda. Si hay un punto en el final, saquémoslo.» Lo que se entrega se guarda con mayúscula al principio y sin punto al final; también la definición de la tarjeta, para que no se distinga de las demás.
+- [x] Que quien coordina no invente una definición (20/12). «No quiero hacer eso, porque para mí tiene una ventaja agregar una palabra sabiendo la definición verdadera. Que no invente el coordinador.» La variante quedó apagada.
+- [x] El puntaje desalineado para quien creó la sala (20/12): los puntos van últimos en cada fila, y en la sala de espera las flechas de todas las filas quedan en línea.
+- [ ] **Para charlar:** votar en orden y en voz alta. «Las votaciones tienen que ser en el orden que se está. Votarse a sí mismo es una estrategia. No quiero que el juego se adapte a la aplicación, sino al revés.» Propuesta de Claude en la conversación del 20/12.
+- [ ] **Para charlar:** más dinamismo, menos pausas. «A veces se sentía que tal vez íbamos a haber hecho más rápido con papeles. Ahora revisa, ahora lee, ahora vota. Hay cosas que tal vez se pueden hacer a la vez.» Su idea: escribir mientras quien coordina todavía carga la palabra, y que ese texto pase al papelito cuando llega.
+- [ ] **Para charlar:** animaciones.
+- [ ] **Para charlar:** que la partida de BLEFF no se pierda. «No se debe haber guardado en la aplicación, ¿no?» Hoy la sala guarda solo los puntos, y mientras existe.
+- [ ] **Para el torneo en la app:** que cada uno tenga un color en cada edición (en esta, Ant rojo, Ailo verde, Yani violeta, Aldi azul), y que los tiempos reales entren en el plan: cuatro juegos llevaron casi cinco horas.
+
 ## Sprint 4 - Anotador y partidas
 
 - [ ] Anotador básico: jugadores, rondas, total y quién ganó.
@@ -277,7 +290,8 @@ Ver [docs/TORNEO.md](docs/TORNEO.md).
 | El dueño por defecto de cada juego figura como «Ángela» | Ángela | Queda |
 | Snake Papel (21): Ángela no dijo cómo es su caja | Ángela | Una hoja de papel blanca |
 | El reglamento de BLEFF cargado en su ficha ya no existe (el PDF de ruibalgames.com da 404). Hay otra copia que anda: `https://d26lpennugtm8s.cloudfront.net/stores/117/811/rte/Instrucciones-Bleff.pdf` | Ángela | Lo cambia ella desde el lápiz, o lo pide |
-| BLEFF: jugar una ronda con teléfonos de verdad antes de la reunión del 20/12. Las pruebas fueron con teléfonos simulados | Ángela | Si algo falla en la mesa, los papelitos de siempre |
+| BLEFF se jugó con teléfonos de verdad en el Torneo I, el 20/12: cuatro personas, hasta la letra O. «Salió bárbaro» | Ángela | Hecho |
+| Del Torneo I faltan: la foto del papelito de Wingspan, la foto de la puntuación de 5 TORRES, la foto del puntaje desalineado de BLEFF, si «Ailo» va con Y, confirmar que la última fue Aldi (el audio dice Ailo, las cuentas dicen Aldi) y lo demás que le quedó por contar | Ángela | Lo manda cuando pueda; va a [docs/TORNEO_I_2026-12-20.md](docs/TORNEO_I_2026-12-20.md) |
 | El acomodo de la biblioteca 3D cambió solo entre dos formas, el 19/12. Lo que se ve en las copias de `.sheets-backups/`: a las 05:47 la pestaña `Layout` tenía una sala de 1800 mm y 3 estantes; a las 06:45, una de 700 mm y 7 estantes, con 108 cajas en otro lugar; a las 06:49, otra vez 1800 y 3, con 27 cajas distintas de las de las 05:47; desde las 06:50, 41 distintas. Una sala angosta y alta es la que arma una pantalla angosta: lo más probable es que dos dispositivos con la clave (uno ancho y uno angosto) hayan guardado cada uno su acomodo encima del otro. Ángela lo confirmó el 19/12: tenía la 3D abierta en el teléfono. Nada se restauró, y así se queda: «dejalo como está ahora, ya está bueno» | Ángela | Queda el acomodo actual. Falta decidir la **propuesta:** que un dispositivo cuya pantalla arma otra sala no guarde encima del acomodo de otro sin avisar |
 | Los controles de la publicación guardaban un acomodo de prueba en la pestaña `Layout` de verdad y la dejaban como la habían leído. El 19/12, a las 06:46, tres de esos controles fallaron (no quedó anotado cuáles) mientras la pestaña estaba cambiando; la segunda corrida, a las 06:49, pasó entera. Si entre que leyeron y que repusieron alguien guardó un acomodo, ese guardado se pisó. Desde entonces ese control solo corre con `--layout` | Claude | **Propuesta:** que ese control use una pestaña aparte, de prueba, y nunca la de verdad |
 | TORITO: cómo se puntúa, según el reglamento de la caja (cuánto da cada animal, el torito rojo, los negros y el espantapájaros, y a cuánto se juega). Con eso el anotador calcula solo | Ángela | Sigue de carga libre |

@@ -105,6 +105,7 @@ Dichos por Ángela el 11/12/2026:
 - [DESIGN_DIRECTION.md](DESIGN_DIRECTION.md): la dirección de diseño, elegida el 18/12.
 - [TORNEO.md](TORNEO.md): el torneo de juegos. Las notas de Ángela del 17/12, enteras, en [TORNEO_NOTAS_2026-12-17.md](TORNEO_NOTAS_2026-12-17.md) y [TORNEO_II.md](TORNEO_II.md). La conversación de donde salió, entera, en [TORNEO_CONVERSACION.md](TORNEO_CONVERSACION.md).
 - [ANOTADOR.md](ANOTADOR.md): los anotadores de FLIP 7 y TORITO.
+- [TORNEO_I_2026-12-20.md](TORNEO_I_2026-12-20.md): el Torneo I como se jugó: resultados, tiempos y lo que Ángela anotó para la app, con su audio entero.
 - [BLEFF.md](BLEFF.md): la mini app de BLEFF, con un teléfono cada uno: cómo va, cómo está hecha y cómo se probó.
 - [TITULOS.md](TITULOS.md): títulos, descripciones, ícono y vista previa, como propuesta.
 - [HISTORIAL.md](HISTORIAL.md): lo ya hecho, sprint por sprint.

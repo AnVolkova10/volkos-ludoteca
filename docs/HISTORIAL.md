@@ -2,6 +2,12 @@
 
 Registro de lo ya hecho. El plan vivo está en [TODO.md](../TODO.md), en la raíz.
 
+## Después del Torneo I (20/12/2026)
+
+- [x] El torneo, anotado como lo contó Ángela: [TORNEO_I_2026-12-20.md](TORNEO_I_2026-12-20.md).
+- [x] BLEFF, backend en la versión 10: las definiciones se guardan con mayúscula al principio y sin punto al final; quien coordina ya no inventa una definición; el puntaje de quien creó la sala quedó alineado.
+- [x] 144 tests, lint y build. La mesa de cuatro en navegadores: 39 comprobaciones.
+
 ## La impronta de BLEFF y de FLIP 7 (19/12/2026)
 
 - [x] Un tema por mini app (`src/app/theme.ts` y el final de `src/styles/global.css`): BLEFF en papel de diario, con su papelito para escribir a mano; FLIP 7 con los colores de su caja y cada número con el color de su carta.

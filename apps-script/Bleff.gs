@@ -8,7 +8,9 @@
 
 const BLEFF_PREFIX = 'BLEFF_';
 // So a room always fits in one property (9 kB) and a broken request cannot fill the store.
-const BLEFF_LIMITS = { readmitSeconds: 120, players: 8, name: 24, word: 60, text: 280, rooms: 12, hours: 30, writeSeconds: 90, toStart: 3, cacheSeconds: 21600 };
+// inventUpTo: with this many players or fewer the coordinator also hands in an invented definition, the rulebook's
+// variant for 3 or 4. It is 0, never: whoever invents knowing the true one has an advantage (Ángela, 20/12).
+const BLEFF_LIMITS = { inventUpTo: 0, readmitSeconds: 120, players: 8, name: 24, word: 60, text: 280, rooms: 12, hours: 30, writeSeconds: 90, toStart: 3, cacheSeconds: 21600 };
 // No I and no O: they read as 1 and 0 when a code is said aloud.
 const BLEFF_LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
 
@@ -72,13 +74,26 @@ function bleffText(value, limit) {
   return typeof value === 'string' ? value.replace(/\s+/g, ' ').trim().slice(0, limit) : '';
 }
 
+// A definition as it is read and voted: it starts with a capital and has no full stop at the end, whoever wrote it.
+// At the table one could tell a player by a small first letter or a careful full stop (Ángela, 20/12).
+function bleffSentence(value, limit) {
+  const text = bleffText(value, limit).replace(/[.\u2026\s]+$/, '');
+  for (let index = 0; index < text.length; index++) {
+    const letter = text.charAt(index);
+    // A definition that starts with a number has no first letter to raise.
+    if (letter >= '0' && letter <= '9') return text;
+    if (letter.toLowerCase() !== letter.toUpperCase()) return text.slice(0, index) + letter.toUpperCase() + text.slice(index + 1);
+  }
+  return text;
+}
+
 // A new round: nothing written, nobody has voted, and whoever coordinates has to choose the word.
 function bleffNewRound(room, coord) {
   room.round += 1;
   room.phase = 'word';
   room.coord = coord;
   // With three or four at the table the coordinator also hands in a definition of their own invention.
-  room.variant = room.order.length <= 4;
+  room.variant = room.order.length <= BLEFF_LIMITS.inventUpTo;
   room.word = '';
   room.truth = '';
   room.bluff = '';
@@ -327,8 +342,8 @@ function bleffAct(action, payload) {
   if (act === 'word') {
     if (!isCoord || room.phase !== 'word') return done();
     const word = bleffText(payload.word, BLEFF_LIMITS.word);
-    const truth = bleffText(payload.truth, BLEFF_LIMITS.text);
-    const bluff = bleffText(payload.bluff, BLEFF_LIMITS.text);
+    const truth = bleffSentence(payload.truth, BLEFF_LIMITS.text);
+    const bluff = bleffSentence(payload.bluff, BLEFF_LIMITS.text);
     if (!word || !truth) return bleffRefuse(action, 'bleff_word', 'Falta la palabra o su definición verdadera.');
     if (room.variant && !bluff) return bleffRefuse(action, 'bleff_bluff', 'Con tres o cuatro jugadores, quien coordina también inventa una definición.');
     room.word = word;
@@ -340,7 +355,7 @@ function bleffAct(action, payload) {
   }
   if (act === 'write') {
     if (isCoord || room.phase !== 'writing') return done();
-    const text = bleffText(payload.text, BLEFF_LIMITS.text);
+    const text = bleffSentence(payload.text, BLEFF_LIMITS.text);
     room.entries = room.entries.filter(function (entry) { return entry.by !== me; });
     if (text) room.entries.push({ id: bleffRandom(6, 'abcdefghijklmnopqrstuvwxyz'), by: me, text: text });
     return save();

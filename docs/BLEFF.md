@@ -22,7 +22,7 @@ Como el juego, sin copiarlo (Ángela, 19/12: «que se sienta como jugar el juego
 1. **La sala.** Alguien con la clave de la colección crea la sala y recibe un código de cuatro letras. Los demás entran con el código o con el link que se comparte desde la sala; solo ponen su nombre. Hacen falta tres para empezar y entran hasta ocho.
    - **El orden** lo pone quien creó la sala, con las flechas, antes de empezar: como están sentados. El primero de la lista coordina la primera ronda, aunque no sea quien creó la sala; después, el que le sigue, y da la vuelta.
    - **Al empezar, la sala se cierra:** ese orden vale para toda la partida y no entra nadie más. Para sumar a alguien hay que terminar la partida, que vuelve a la sala de espera con los puntos en cero.
-2. **La palabra.** Quien coordina escribe la palabra y su definición verdadera, que solo ve esa persona. Con tres o cuatro en la mesa también inventa una definición propia (la variante del reglamento).
+2. **La palabra.** Quien coordina escribe la palabra y su definición verdadera, que solo ve esa persona. No inventa ninguna definición propia, tampoco con tres o cuatro en la mesa (Ángela, 20/12: «tiene una ventaja agregar una palabra sabiendo la definición verdadera»).
 3. **Escribir.** Cada uno escribe su definición en su teléfono. Corre un reloj de un minuto y medio, como el de arena: avisa, pero no corta. Quien coordina ve quién entregó y cierra cuando quiere. Hasta que cierra, cada uno puede cambiar la suya.
 4. **Revisar.** Quien coordina ve las definiciones sin nombre. Si alguien escribió el significado verdadero, la marca: se aparta, esa persona gana 3 puntos y no vota. Si marca más de una, la ronda se anula, cada una gana sus 3 y se saca otra tarjeta.
 5. **Leer.** Las definiciones aparecen numeradas en el teléfono de quien coordina, mezcladas una sola vez, con la verdadera entre ellas. Las lee en voz alta las veces que haga falta. Los demás no ven nada todavía.
@@ -36,6 +36,10 @@ Como el juego, sin copiarlo (Ángela, 19/12: «que se sienta como jugar el juego
 - **Quien creó la sala** es la única persona que puede dejar volver a alguien, así que vuelve sola: en el teléfono nuevo pone el código y su mismo nombre, le dice que la partida ya empezó y le pide la clave de la colección. Con la clave, su lugar vuelve a ser suyo. Si ese teléfono ya tiene la clave, entra directo.
 - **Si no vuelve:** quien creó la sala lo saca con la cruz. Si era quien coordinaba, arranca una ronda nueva con el siguiente.
 
+## Todas las definiciones se escriben igual
+
+Desde el 20/12, lo que se entrega se guarda con mayúscula al principio y sin punto al final, y también la definición de la tarjeta. En la mesa se reconocía a una jugadora porque empezaba con minúscula y a otra porque terminaba con punto. Los signos del medio no se tocan, ni la palabra.
+
 ## Los puntos
 
 Los del reglamento de Ruibal:
@@ -45,7 +49,7 @@ Los del reglamento de Ruibal:
 - 3 puntos si escribiste el significado verdadero (se aparta y no votás).
 - 3 puntos para quien coordina, solo si nadie eligió la verdadera.
 - Votar la propia se puede y no da nada.
-- Con tres o cuatro jugadores, la definición inventada por quien coordina gana 1 punto por voto, salvo que todos la voten: ahí gana solo los 3.
+- La variante del reglamento para tres o cuatro, en la que quien coordina también inventa una definición, está apagada desde el 20/12 (`inventUpTo: 0` en `apps-script/Bleff.gs`). El código y sus pruebas quedan, por si alguna vez se quiere.
 
 ## Lo que decidió Ángela (19/12)
 
@@ -61,7 +65,7 @@ Los del reglamento de Ruibal:
 |---|---|---|
 | La votación | Secreta y a la vez, cada uno en su teléfono | Por turno y en voz alta, como dice el reglamento, con la app solo anotando |
 | El final | La app lleva los puntos y los peones se mueven en el tablero de verdad | Que la app diga quién ganó (hace falta saber cuántas casillas hay hasta GRAN BLEFF) |
-| La definición inventada de quien coordina | Sola, cuando son cuatro o menos | Elegirla al crear la sala |
+| La definición inventada de quien coordina | Decidido por Ángela el 20/12: nunca | |
 | El minuto y medio | Avisa y quien coordina cierra | Que corte solo |
 
 ## Cómo está hecho
