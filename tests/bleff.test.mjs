@@ -29,10 +29,9 @@ function upToVote(game, coord, written, { correct = [], bluff = 'Invented by the
   assert.equal(game.act(coord, 'word', { word: 'ZANGOLOTINO', truth: 'The true meaning', bluff }).ok, true);
   for (const [name, text] of Object.entries(written)) assert.equal(game.act(name, 'write', { text }).ok, true);
   game.act(coord, 'close');
-  const review = game.state(coord).review;
-  const marked = review.filter(entry => correct.some(name => written[name] === entry.text)).map(entry => entry.id);
-  game.act(coord, 'read', { correct: marked });
-  if (game.state(coord).phase === 'reading') game.act(coord, 'openVote');
+  const handed = game.state(coord).reading;
+  const marked = handed.filter(entry => correct.some(name => written[name] === entry.text)).map(entry => entry.id);
+  game.act(coord, 'openVote', { correct: marked });
 }
 
 /** The id of the definition with that text, as the voter sees it. */
@@ -101,15 +100,9 @@ test('before the reveal no phone is told who wrote what, and only the coordinato
   assert.deepEqual(leaks(JSON.stringify(game.state('A'))), ['The true meaning']);
   assert.deepEqual(game.state('E').wrote.sort(), [game.idOf('B'), game.idOf('C'), game.idOf('D')].sort(), 'who has handed in is public');
 
-  // Review: the coordinator sees the definitions without a name.
+  // Reading: only on the coordinator's phone, everything handed in and the true one among them, with no names.
   game.act('A', 'close');
-  const review = game.state('A').review;
-  assert.deepEqual(review.map(entry => entry.text).sort(), ['From B', 'From C', 'From D']);
-  assert.deepEqual(Object.keys(review[0]).sort(), ['id', 'text']);
-  assert.equal(game.state('B').review, undefined);
-
-  // Reading: only on the coordinator's phone, the true one among them, no names.
-  game.act('A', 'read', { correct: [] });
+  assert.deepEqual(Object.keys(game.state('A').reading[0]).sort(), ['id', 'text']);
   assert.deepEqual(game.state('A').reading.map(entry => entry.text).sort(), ['From B', 'From C', 'From D', 'The true meaning']);
   assert.equal(game.state('B').reading, undefined);
   assert.deepEqual(leaks(JSON.stringify(game.state('B'))), ['From B']);
@@ -145,7 +138,6 @@ test('what is handed in is kept with a capital first and no full stop at the end
   game.act('D', 'write', { text: '  ¿quién   sabe?  ' });
   assert.equal(game.state('B').mine, 'Pájaro de las sierras');
   game.act('A', 'close');
-  game.act('A', 'read', { correct: [] });
   assert.deepEqual(game.state('A').reading.map(entry => entry.text).sort(), ['Guiso espeso de zapallo', 'Muchacho que se hace el niño', 'Pájaro de las sierras', '¿Quién sabe?'], 'four to read: no invention from the coordinator');
   assert.equal(game.state('B').word, 'zangolotino', 'the word is left as it was typed');
 });
@@ -167,7 +159,6 @@ test('the word goes first, and its true definition is copied while the others wr
   assert.equal(JSON.stringify(game.state('B')).includes('The true meaning'), false, 'and only the coordinator is told');
   game.act('A', 'close');
   game.act('A', 'truth', { truth: 'too late' });
-  game.act('A', 'read', { correct: [] });
   assert.deepEqual(game.state('A').reading.map(entry => entry.text).sort(), ['From B', 'The true meaning']);
 });
 
@@ -179,7 +170,6 @@ test('votes are cast one at a time, round the table from whoever sits after the 
   for (const coord of ['A', 'B']) {
     game.act(coord, 'word', { word: 'W', truth: 'T' });
     game.act(coord, 'close');
-    game.act(coord, 'read');
     game.act(coord, 'openVote');
     game.act(coord, 'reveal');
     game.act(coord, 'next');
@@ -219,6 +209,35 @@ test('the coordinator passes over a voter whose phone died, and a voter who leav
   assert.equal(game.state('A').turn, '');
   game.act('A', 'reveal');
   assert.deepEqual(game.scores(), { A: 0, B: 0, C: 2, E: 2 });
+});
+
+test('the coordinator looks the definitions over and reads them on one screen; a true one is set aside with the vote', () => {
+  const game = table(['A', 'B', 'C', 'D', 'E']);
+  game.act('A', 'start');
+  game.act('A', 'word', { word: 'W', truth: 'the true meaning' });
+  for (const [name, text] of [['B', 'B knew it'], ['C', 'from C'], ['D', 'from D'], ['E', 'from E']]) game.act(name, 'write', { text });
+  game.act('A', 'close');
+  const all = game.state('A').reading;
+  assert.deepEqual(all.map(entry => entry.text).sort(), ['B knew it', 'From C', 'From D', 'From E', 'The true meaning'], 'everything handed in, and the card\'s');
+  assert.equal(game.state('B').reading, undefined, 'nobody else sees them yet');
+  const id = text => all.find(entry => entry.text === text).id;
+  // The card's own definition cannot be set aside, nor can something that was not handed in.
+  game.act('A', 'openVote', { correct: [id('B knew it'), id('The true meaning'), 'nothing'] });
+  const voting = game.state('C');
+  assert.equal(voting.phase, 'voting');
+  assert.deepEqual(voting.reading.map(entry => entry.text).sort(), ['From C', 'From D', 'From E', 'The true meaning'], 'the one set aside is not among those read');
+  assert.deepEqual(voting.reading, all.filter(entry => entry.text !== 'B knew it'), 'and the rest keep the order they were read in');
+  assert.deepEqual(voting.aside, [game.idOf('B')], 'everyone is told who wrote the true meaning, as at the table');
+  assert.equal(game.state('A').toVote, 3);
+  // Two true ones: the round is void, with the vote never opened.
+  const two = table(['A', 'B', 'C', 'D']);
+  two.act('A', 'start');
+  two.act('A', 'word', { word: 'W', truth: 'T' });
+  for (const name of ['B', 'C', 'D']) two.act(name, 'write', { text: name + ' knew it' });
+  two.act('A', 'close');
+  two.act('A', 'openVote', { correct: two.state('A').reading.filter(entry => entry.text !== 'T' && entry.text !== 'D knew it').map(entry => entry.id) });
+  assert.deepEqual([two.state('D').phase, two.state('D').result.isVoid], ['reveal', true]);
+  assert.deepEqual(two.scores(), { A: 0, B: 3, C: 3, D: 0 });
 });
 
 test('the points of a round: 1 for each vote received, 2 for voting the true one, and nothing for voting your own', () => {
@@ -333,7 +352,6 @@ test('the next round is coordinated by the next one at the table, and the points
   assert.equal(game.state('A').coord, game.idOf('C'));
   game.act('C', 'word', { word: 'W', truth: 'T', bluff: 'X' });
   game.act('C', 'close');
-  game.act('C', 'read');
   game.act('C', 'openVote');
   game.act('C', 'reveal');
   game.act('C', 'next');
@@ -362,11 +380,9 @@ test('what arrives twice, late, or from whoever may not, changes nothing', () =>
   game.act('A', 'close');
   game.act('C', 'write', { text: 'Too late' });
   assert.equal(game.state('C').mine, '', 'nothing is handed in after the coordinator closes');
-  game.act('B', 'read');
-  assert.equal(game.state('A').phase, 'review');
-  game.act('A', 'read', { correct: [] });
-  game.act('A', 'read', { correct: [] });
-  assert.equal(game.state('A').reading.length, 2, 'reading twice does not add the true definition twice');
+  assert.equal(game.state('A').phase, 'reading');
+  game.act('A', 'close');
+  assert.equal(game.state('A').reading.length, 2, 'closing twice does not add the true definition twice');
   game.act('B', 'openVote');
   assert.equal(game.state('A').phase, 'reading');
   game.act('A', 'openVote');
@@ -439,7 +455,6 @@ test('whoever made the room puts the players in order, and the first one coordin
     const coord = game.state('A').players.find(player => player.id === game.state('A').coord).name;
     game.act(coord, 'word', { word: 'W', truth: 'T', bluff: 'X' });
     game.act(coord, 'close');
-    game.act(coord, 'read');
     game.act(coord, 'openVote');
     game.act(coord, 'reveal');
     game.act(coord, 'next');
@@ -571,7 +586,6 @@ test('texts are cut to their limit, and the fullest room fits in one property', 
   game.act(names[0], 'word', { word: long, truth: long });
   names.slice(1).forEach((name, index) => game.act(name, 'write', { text: index + long }));
   game.act(names[0], 'close');
-  game.act(names[0], 'read', { correct: [] });
   game.act(names[0], 'openVote');
   const reading = game.state(names[1]).reading;
   assert.equal(reading.length, 8);

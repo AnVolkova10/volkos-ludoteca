@@ -154,10 +154,6 @@ function bleffView(room, me) {
   const mine = room.entries.filter(function (entry) { return entry.by === me; })[0];
   view.mine = mine ? mine.text : '';
   if (isCoord && room.phase !== 'reveal') { view.truth = room.truth; view.bluff = room.bluff; }
-  // The coordinator checks what was handed in, without names, to set a true definition aside.
-  if (isCoord && room.phase === 'review') {
-    view.review = room.entries.filter(function (entry) { return entry.by !== 'truth' && entry.by !== 'bluff'; }).map(function (entry) { return { id: entry.id, text: entry.text }; });
-  }
   // The definitions to read aloud, in an order shuffled once: the coordinator's phone first, everyone's to vote.
   if ((isCoord && room.phase === 'reading') || room.phase === 'voting') {
     const byId = {};
@@ -173,6 +169,8 @@ function bleffView(room, me) {
     view.myVote = room.votes[me] || '';
     view.canVote = view.turn === me;
     view.toVote = waiting.length;
+    // Who wrote the true meaning is no secret at the table: they take their 3 points and sit the vote out.
+    view.aside = room.entries.filter(function (entry) { return entry.correct; }).map(function (entry) { return entry.by; });
     view.ballots = waiting.filter(function (id) { return room.votes[id]; }).map(function (id) { return { by: id, entry: room.votes[id] }; });
   }
   // The reveal: whose each definition was, who voted it, and what the round gave each one.
@@ -390,19 +388,11 @@ function bleffAct(action, payload) {
   if (act === 'close') {
     if (!isCoord || room.phase !== 'writing') return done();
     if (!room.truth) return bleffRefuse(action, 'bleff_truth', 'Falta la definición verdadera: copiala de la tarjeta.');
-    room.phase = 'review';
-    return save();
-  }
-  if (act === 'read') {
-    // The coordinator says which of the definitions handed in are the true one, if any, and reading begins.
-    if (!isCoord || room.phase !== 'review') return done();
-    const correct = Array.isArray(payload.correct) ? payload.correct : [];
-    room.entries.forEach(function (entry) { entry.correct = correct.indexOf(entry.id) !== -1; });
+    // Everything handed in and the card's definition, in an order shuffled once: the coordinator looks them over
+    // in silence, as with the paper slips, sets aside a true one if there is any, and reads the rest aloud.
     room.entries.push({ id: bleffRandom(6, 'abcdefghijklmnopqrstuvwxyz'), by: 'truth', text: room.truth });
     if (room.variant) room.entries.push({ id: bleffRandom(6, 'abcdefghijklmnopqrstuvwxyz'), by: 'bluff', text: room.bluff });
-    if (room.entries.filter(function (entry) { return entry.correct; }).length > 1) return bleffReveal(room, save);
-    // Read in an order shuffled once, the same on every phone. A true definition handed in is not read.
-    const ids = room.entries.filter(function (entry) { return !entry.correct; }).map(function (entry) { return entry.id; });
+    const ids = room.entries.map(function (entry) { return entry.id; });
     for (let index = ids.length - 1; index > 0; index--) {
       const other = Math.floor(Math.random() * (index + 1));
       const kept = ids[index]; ids[index] = ids[other]; ids[other] = kept;
@@ -413,6 +403,13 @@ function bleffAct(action, payload) {
   }
   if (act === 'openVote') {
     if (!isCoord || room.phase !== 'reading') return done();
+    // With the vote, the coordinator says which of the definitions handed in are the true one, if any. Such a
+    // definition was not read: it is set aside, its writer earns 3 points and does not vote. More than one voids
+    // the round. The card's own definition is never one of them.
+    const correct = Array.isArray(payload.correct) ? payload.correct : [];
+    room.entries.forEach(function (entry) { entry.correct = entry.by !== 'truth' && entry.by !== 'bluff' && correct.indexOf(entry.id) !== -1; });
+    if (room.entries.filter(function (entry) { return entry.correct; }).length > 1) return bleffReveal(room, save);
+    room.reading = room.reading.filter(function (id) { return room.entries.some(function (entry) { return entry.id === id && !entry.correct; }); });
     const aside = room.entries.filter(function (entry) { return entry.correct; }).map(function (entry) { return entry.by; });
     const from = room.order.indexOf(room.coord);
     room.turns = [];

@@ -190,3 +190,10 @@ textarea.hand { min-height: 3.400em; }
 .turnOf[data-mine='true'] { color: var(--accent); }
 .voters { justify-self: start; font-size: 13.500px; font-weight: 700; color: var(--accent); }
 .entry[data-vote='true'][aria-pressed='true'] .voters { color: var(--on-accent); }
+
+/* Looking the definitions over before reading them: the question, and the one set aside, which is not read. */
+.ask { font-size: 19px; font-weight: 800; line-height: 1.2; }
+.entries > li[data-aside='true'] { counter-increment: none; }
+.entry[data-aside='true'] { opacity: 0.62; }
+.entry[data-aside='true']::before { content: '—'; }
+.entry[data-aside='true'] p { text-decoration: line-through; }

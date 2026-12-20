@@ -319,39 +319,38 @@ function Room({ view }: { view: RoomView }) {
         )}
       </>
     );
-  } else if (view.phase === 'review') {
-    const entries = view.review ?? [];
+  } else if (view.phase === 'reading') {
+    const entries = view.reading ?? [];
     const marked = correct.filter(id => entries.some(entry => entry.id === id));
     body = isCoord ? (
       <section className={styles.card}>
         <p className={styles.word} data-small="true">{view.word}</p>
+        {/* As with the paper slips: look them over in silence, set aside a true one if there is any, read the rest. */}
         <dl className={styles.own}><dt>{t.yourTruth}</dt><dd>{view.truth}</dd></dl>
+        <p className={styles.ask}>{t.askCorrect}</p>
         <p className={styles.small}>{t.reviewHelp}</p>
-        {entries.length === 0 && <p className={styles.small}>{t.nobodyWrote}</p>}
-        <Numbered entries={entries} render={entry => (
-          <div className={styles.entry} data-chosen={marked.includes(entry.id)}>
-            <p>{entry.text}</p>
-            <button type="button" className={styles.mark} aria-pressed={marked.includes(entry.id)} onClick={() => setCorrect(marked.includes(entry.id) ? marked.filter(id => id !== entry.id) : [...marked, entry.id])}>
-              {marked.includes(entry.id) && <Icon name="check" size={15} />}{t.isCorrect}
-            </button>
-          </div>
-        )} />
+        <ol className={styles.entries}>
+          {entries.map(entry => {
+            const aside = marked.includes(entry.id);
+            return (
+              <li key={entry.id} data-aside={aside}>
+                <div className={styles.entry} data-big="true" data-aside={aside}>
+                  <p>{entry.text}</p>
+                  {entry.text === view.truth
+                    ? <span className={styles.tag}>{t.fromCard}</span>
+                    : (
+                      <button type="button" className={styles.mark} aria-pressed={aside} onClick={() => setCorrect(aside ? marked.filter(id => id !== entry.id) : [...marked, entry.id])}>
+                        {aside && <Icon name="check" size={15} />}{aside ? t.notRead : t.isCorrect}
+                      </button>
+                    )}
+                </div>
+              </li>
+            );
+          })}
+        </ol>
         {marked.length > 1 && <p className={styles.problem}>{t.voidWarning}</p>}
-        <Sure className={styles.primary} disabled={busy} ask={marked.length > 0} onSure={() => void act('read', { correct: marked })}>{marked.length > 1 ? t.voidRound : t.startReading}</Sure>
-      </section>
-    ) : (
-      <>
-        <section className={styles.card} data-center="true"><p className={styles.word}>{view.word}</p></section>
-        <Waiting>{t.reviewing(coordName)}</Waiting>
-      </>
-    );
-  } else if (view.phase === 'reading') {
-    body = isCoord ? (
-      <section className={styles.card}>
-        <p className={styles.word} data-small="true">{view.word}</p>
         <p className={styles.small}>{t.readHelp}</p>
-        <Numbered entries={view.reading ?? []} render={entry => <div className={styles.entry} data-big="true"><p>{entry.text}</p></div>} />
-        <button type="button" className={styles.primary} disabled={busy} onClick={() => void act('openVote')}>{t.openVote}</button>
+        <Sure className={styles.primary} disabled={busy} ask={marked.length > 0} onSure={() => void act('openVote', { correct: marked })}>{marked.length > 1 ? t.voidRound : t.openVote}</Sure>
       </section>
     ) : (
       <>
@@ -366,15 +365,15 @@ function Room({ view }: { view: RoomView }) {
     const ballots = view.ballots ?? [];
     const turn = view.turn ?? '';
     const myTurn = view.canVote === true;
-    // Whoever wrote the true meaning was set aside: their definition is not among the ones read, and they do not vote.
-    const setAside = !isCoord && view.mine !== '' && !entries.some(entry => entry.text === view.mine);
+    // Whoever wrote the true meaning was set aside: 3 points, and no vote. Everyone is told, as at the table.
+    const aside = view.aside ?? [];
     body = (
       <section className={styles.card}>
         <p className={styles.word} data-small="true">{view.word}</p>
         {/* One at a time and aloud, round the table: every phone says whose turn it is and shows each vote as it is cast. */}
         <p className={styles.turnOf} data-mine={myTurn} role="status">{turn === '' ? t.allVoted : myTurn ? t.yourTurn : t.turnOf(nameOf(turn))}</p>
         {myTurn && <p className={styles.small}>{t.voteHelp}</p>}
-        {setAside && <p className={styles.small}>{t.asideHelp}</p>}
+        {aside.length > 0 && <p className={styles.notice}>{aside.includes(view.me) ? t.asideHelp : t.asideOf(aside.map(nameOf).join(', '))}</p>}
         <Numbered entries={entries} render={entry => {
           const voters = ballots.filter(ballot => ballot.entry === entry.id).map(ballot => nameOf(ballot.by));
           const inside = (

@@ -7,7 +7,8 @@ Registro de lo ya hecho. El plan vivo está en [TODO.md](../TODO.md), en la raí
 - [x] El torneo, anotado como lo contó Ángela: [TORNEO_I_2026-12-20.md](TORNEO_I_2026-12-20.md).
 - [x] BLEFF, backend en la versión 10: las definiciones se guardan con mayúscula al principio y sin punto al final; quien coordina ya no inventa una definición; el puntaje de quien creó la sala quedó alineado.
 - [x] Versión 11: la palabra primero (quien coordina copia la definición mientras los demás escriben) y votar en orden y en voz alta.
-- [x] 147 tests, lint y build. La mesa de cuatro en navegadores: 43 comprobaciones.
+- [x] Versión 12: mirar las definiciones y leerlas, en una sola pantalla; al votar, todos se enteran de quién escribió la verdadera.
+- [x] 148 tests, lint y build. La mesa de cuatro en navegadores: 44 comprobaciones.
 
 ## La impronta de BLEFF y de FLIP 7 (19/12/2026)
 

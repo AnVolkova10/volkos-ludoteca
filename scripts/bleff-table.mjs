@@ -120,11 +120,10 @@ async function play() {
       ]);
       must(seen.every(view => view.phase === 'writing'), 'A phone saw another phase while writing.');
       const closed = await act(coord, 'close');
-      must(closed.review.length === others.length, `Only ${closed.review.length} of ${others.length} definitions landed.`);
-      await pause(15);
-      const reading = (await act(coord, 'read', { correct: [] })).reading;
-      await pause(40);
-      await act(coord, 'openVote');
+      must(closed.reading.length === others.length + 1, `Only ${closed.reading.length - 1} of ${others.length} definitions landed.`);
+      const reading = closed.reading;
+      await pause(55);
+      await act(coord, 'openVote', { correct: [] });
       await pause(20);
       const truth = reading.find(entry => entry.text.startsWith('La verdadera')).id;
       // Everyone votes in the same instant: the first for the next one's definition, the rest for the true one.

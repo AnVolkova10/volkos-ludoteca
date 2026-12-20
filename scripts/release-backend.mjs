@@ -216,7 +216,11 @@ async function checks(target) {
     const index = now.tabs.Games.findIndex((row, position) => position > 0 && Number(row[header.indexOf('id')]) === CHECK_ID);
     if (index !== -1) await now.api.deleteRows(now.sheets.find(tab => tab.title === 'Games').sheetId, index + 1);
     const after = readWithBackend(collectionTabs((await openSheet()).tabs)).data;
-    expect('the throwaway row is gone and the sheet is as it was', isDeepStrictEqual(after, before));
+    // The 3D library's layout is saved by whoever is moving boxes right now: unless these checks wrote to it
+    // themselves (--layout), a change there is someone using the app, not something these checks did.
+    const games = data => ({ ...data, layout: null });
+    expect('the throwaway row is gone and the sheet is as it was', WITH_LAYOUT ? isDeepStrictEqual(after, before) : isDeepStrictEqual(games(after), games(before)));
+    if (!WITH_LAYOUT && !isDeepStrictEqual(after.layout, before.layout)) console.log('  ---- the layout of the 3D library changed meanwhile: someone is moving boxes. These checks did not touch it.');
   }
 
   if (failed > 0) return miss(`${failed} check(s) failed on the ${target} web app.`);

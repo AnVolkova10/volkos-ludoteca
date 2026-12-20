@@ -4,7 +4,7 @@ import { postAction } from '@/services/api';
 // BLEFF on this phone: which room it is in, what the backend last said about it, and what it is sending.
 // The backend decides everything (apps-script/Bleff.gs): who may do what, the points, and what this phone is told.
 
-export type Phase = 'lobby' | 'word' | 'writing' | 'review' | 'reading' | 'voting' | 'reveal';
+export type Phase = 'lobby' | 'word' | 'writing' | 'reading' | 'voting' | 'reveal';
 export interface Player { id: string; name: string; score: number }
 export interface Entry { id: string; text: string }
 /** `by` is a player's id, 'truth' for the card's definition or 'bluff' for the one the coordinator invented. */
@@ -27,7 +27,6 @@ export interface RoomView {
   mine: string;
   truth?: string;
   bluff?: string;
-  review?: Entry[];
   reading?: Entry[];
   myVote?: string;
   canVote?: boolean;
@@ -35,6 +34,8 @@ export interface RoomView {
   /** While voting: whose turn it is ('' when everyone has voted) and the votes already cast, in the order they were. */
   turn?: string;
   ballots?: { by: string; entry: string }[];
+  /** While voting: who wrote the true meaning and so does not vote. */
+  aside?: string[];
   /** Only for whoever made the room: the player they are letting back in, and until when (the backend's clock). */
   readmit?: { player: string; until: number };
   result?: { isVoid: boolean; truth: string; gained: Record<string, number>; entries: Revealed[] };
