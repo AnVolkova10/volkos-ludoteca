@@ -184,3 +184,9 @@ textarea.hand { min-height: 3.400em; }
 .tip { margin: -2px 4px 0; font-size: 14.500px; font-style: italic; color: var(--muted); }
 /* As wide as the cross it stands in for. */
 .gap { flex: none; width: 36px; }
+
+/* Voting in turn: whose turn it is, large, and who voted what under each definition. */
+.turnOf { font-size: 20px; font-weight: 800; line-height: 1.15; }
+.turnOf[data-mine='true'] { color: var(--accent); }
+.voters { justify-self: start; font-size: 13.500px; font-weight: 700; color: var(--accent); }
+.entry[data-vote='true'][aria-pressed='true'] .voters { color: var(--on-accent); }

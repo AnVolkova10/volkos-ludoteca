@@ -101,6 +101,9 @@ function bleffNewRound(room, coord) {
   room.entries = [];
   room.reading = [];
   room.votes = {};
+  // Who votes, in the order they do it, and whom the coordinator passed over.
+  room.turns = [];
+  room.skipped = [];
   room.result = null;
 }
 
@@ -164,10 +167,13 @@ function bleffView(room, me) {
   // Whoever made the room is told whom they are letting back in, and until when.
   if (me === room.host && bleffReadmitted(room)) view.readmit = { player: room.readmit.player, until: room.readmit.until };
   if (room.phase === 'voting') {
+    // One at a time and aloud, as at the table: whose turn it is, and every vote already cast, for everyone to see.
+    const waiting = bleffVoters(room);
+    view.turn = bleffTurn(room);
     view.myVote = room.votes[me] || '';
-    view.canVote = !isCoord && !(mine && mine.correct);
-    // How many votes are expected: everyone who plays, but the coordinator and whoever was set aside.
-    view.toVote = room.order.length - 1 - room.entries.filter(function (entry) { return entry.correct; }).length;
+    view.canVote = view.turn === me;
+    view.toVote = waiting.length;
+    view.ballots = waiting.filter(function (id) { return room.votes[id]; }).map(function (id) { return { by: id, entry: room.votes[id] }; });
   }
   // The reveal: whose each definition was, who voted it, and what the round gave each one.
   if (room.phase === 'reveal' && room.result) {
@@ -219,6 +225,17 @@ function bleffWho(room, token) {
 // The player whom whoever made the room is letting back in right now, or '' when nobody.
 function bleffReadmitted(room) {
   return room.readmit && room.readmit.until > Date.now() && room.players[room.readmit.player] ? room.readmit.player : '';
+}
+
+// Those who vote this round, in order: round the table from whoever sits after the coordinator. Not the
+// coordinator, nor whoever wrote the true meaning, nor anyone passed over or gone.
+function bleffVoters(room) {
+  return (room.turns || []).filter(function (id) { return room.players[id] && (room.skipped || []).indexOf(id) === -1; });
+}
+
+// Whose turn it is to vote, or '' when everyone has.
+function bleffTurn(room) {
+  return bleffVoters(room).filter(function (id) { return !room.votes[id]; })[0] || '';
 }
 
 function bleffAdd(room, name, nonce) {
@@ -344,7 +361,9 @@ function bleffAct(action, payload) {
     const word = bleffText(payload.word, BLEFF_LIMITS.word);
     const truth = bleffSentence(payload.truth, BLEFF_LIMITS.text);
     const bluff = bleffSentence(payload.bluff, BLEFF_LIMITS.text);
-    if (!word || !truth) return bleffRefuse(action, 'bleff_word', 'Falta la palabra o su definición verdadera.');
+    // The word goes first, said aloud, so everyone starts writing; its true definition is copied from the card
+    // meanwhile (the «truth» act). Sending both at once still works.
+    if (!word) return bleffRefuse(action, 'bleff_word', 'Falta la palabra.');
     if (room.variant && !bluff) return bleffRefuse(action, 'bleff_bluff', 'Con tres o cuatro jugadores, quien coordina también inventa una definición.');
     room.word = word;
     room.truth = truth;
@@ -360,8 +379,17 @@ function bleffAct(action, payload) {
     if (text) room.entries.push({ id: bleffRandom(6, 'abcdefghijklmnopqrstuvwxyz'), by: me, text: text });
     return save();
   }
+  if (act === 'truth') {
+    // The true definition, copied from the card while the others write. It can be corrected until writing closes.
+    if (!isCoord || room.phase !== 'writing') return done();
+    const copied = bleffSentence(payload.truth, BLEFF_LIMITS.text);
+    if (!copied) return bleffRefuse(action, 'bleff_truth', 'Falta la definición verdadera: copiala de la tarjeta.');
+    room.truth = copied;
+    return save();
+  }
   if (act === 'close') {
     if (!isCoord || room.phase !== 'writing') return done();
+    if (!room.truth) return bleffRefuse(action, 'bleff_truth', 'Falta la definición verdadera: copiala de la tarjeta.');
     room.phase = 'review';
     return save();
   }
@@ -385,14 +413,28 @@ function bleffAct(action, payload) {
   }
   if (act === 'openVote') {
     if (!isCoord || room.phase !== 'reading') return done();
+    const aside = room.entries.filter(function (entry) { return entry.correct; }).map(function (entry) { return entry.by; });
+    const from = room.order.indexOf(room.coord);
+    room.turns = [];
+    for (let step = 1; step < room.order.length; step++) {
+      const id = room.order[(from + step) % room.order.length];
+      if (aside.indexOf(id) === -1) room.turns.push(id);
+    }
+    room.skipped = [];
     room.phase = 'voting';
     return save();
   }
   if (act === 'vote') {
-    const mine = room.entries.filter(function (entry) { return entry.by === me; })[0];
-    if (isCoord || room.phase !== 'voting' || (mine && mine.correct)) return done();
+    // Only whoever's turn it is, and once: a vote said aloud is said.
+    if (room.phase !== 'voting' || bleffTurn(room) !== me) return done();
     if (room.reading.indexOf(payload.entry) === -1) return bleffRefuse(action, 'bleff_vote', 'Esa definición no está entre las que se leyeron.');
     room.votes[me] = payload.entry;
+    return save();
+  }
+  if (act === 'skip') {
+    // The coordinator, or whoever made the room, passes over the one whose turn it is: a phone that died.
+    if ((!isCoord && !isHost) || room.phase !== 'voting' || payload.player !== bleffTurn(room)) return done();
+    room.skipped.push(payload.player);
     return save();
   }
   if (act === 'reveal') {

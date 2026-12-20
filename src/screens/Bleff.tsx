@@ -232,7 +232,7 @@ function Room({ view }: { view: RoomView }) {
     );
   } else if (view.phase === 'word') {
     body = isCoord ? (
-      <form className={styles.stack} onSubmit={event => { event.preventDefault(); void act('word', { word, truth, bluff }); }}>
+      <form className={styles.stack} onSubmit={event => { event.preventDefault(); void act('word', { word, bluff }); }}>
         <h2 className={styles.turn}>{t.youCoordinate}</h2>
         <p className={styles.small}>{t.wordHelp}</p>
         {/* The coordinator's slip: what the card says, copied by hand. */}
@@ -243,10 +243,6 @@ function Room({ view }: { view: RoomView }) {
               <label htmlFor="slip-word">{t.word}</label>
               <input id="slip-word" className={styles.hand} type="text" value={word} maxLength={60} autoComplete="off" autoCapitalize="characters" spellCheck={false} onChange={event => setWord(event.target.value)} />
             </div>
-            <div className={styles.slipRow} data-tall="true">
-              <label htmlFor="slip-truth">{t.truth}</label>
-              <textarea id="slip-truth" className={styles.hand} value={truth} maxLength={TEXT_MAX} rows={3} autoCapitalize="sentences" onChange={event => setTruth(event.target.value)} />
-            </div>
             {view.variant && (
               <div className={styles.slipRow} data-tall="true">
                 <label htmlFor="slip-bluff">{t.bluff}</label>
@@ -256,7 +252,7 @@ function Room({ view }: { view: RoomView }) {
           </div>
         </div>
         {view.variant && <p id="slip-bluff-help" className={styles.small}>{t.bluffHelp}</p>}
-        <button type="submit" className={styles.primary} disabled={busy || word.trim() === '' || truth.trim() === '' || (view.variant && bluff.trim() === '')}>{t.sayWord}</button>
+        <button type="submit" className={styles.primary} disabled={busy || word.trim() === '' || (view.variant && bluff.trim() === '')}>{t.sayWord}</button>
       </form>
     ) : <Waiting>{t.choosing(coordName)}</Waiting>;
   } else if (view.phase === 'writing') {
@@ -268,17 +264,34 @@ function Room({ view }: { view: RoomView }) {
           <p className={styles.clock} data-up={timeUp} role="timer"><Icon name="hourglass" size={22} />{timeUp ? t.timeUp : clock}</p>
         </section>
         {isCoord ? (
+          <>
+            <form className={styles.stack} onSubmit={event => { event.preventDefault(); void act('truth', { truth }); }}>
+              <div className={styles.slip}>
+                <p className={styles.slipHead} aria-hidden="true">{t.title}</p>
+                <div className={styles.slipTable}>
+                  <div className={styles.slipRow}>
+                    <span className={styles.slipKey}>{t.word}</span>
+                    <span className={styles.hand}>{view.word}</span>
+                  </div>
+                  <div className={styles.slipRow} data-tall="true">
+                    <label htmlFor="slip-truth">{t.truth}</label>
+                    <textarea id="slip-truth" className={styles.hand} value={truth} maxLength={TEXT_MAX} rows={3} autoCapitalize="sentences" placeholder={t.truthHelp} onFocus={showButton} onChange={event => setTruth(event.target.value)} />
+                  </div>
+                </div>
+              </div>
+              <button type="submit" className={view.truth ? styles.secondary : styles.primary} disabled={busy || truth.trim() === '' || sameText(truth, view.truth ?? '')}>{sending === 'truth' ? t.sending : view.truth ? t.changeTruth : t.saveTruth}</button>
+              {view.truth && <p className={styles.small} data-done="true"><Icon name="check" size={15} />{t.truthSaved}</p>}
+            </form>
           <section className={styles.card}>
-            <dl className={styles.own}>
-              <dt>{t.yourTruth}</dt><dd>{view.truth}</dd>
-              {view.variant && <><dt>{t.yourBluff}</dt><dd>{view.bluff}</dd></>}
-            </dl>
+            {view.variant && <dl className={styles.own}><dt>{t.yourBluff}</dt><dd>{view.bluff}</dd></dl>}
             <p className={styles.label}>{t.handedCount(view.wrote.length, writers.length)}</p>
             <ul className={styles.people}>
               {writers.map(player => <li key={player.id} data-done={view.wrote.includes(player.id)}>{view.wrote.includes(player.id) && <Icon name="check" size={15} />}{player.name}</li>)}
             </ul>
-            <Sure className={styles.primary} disabled={busy} ask={missing > 0 && !timeUp} onSure={() => void act('close')}>{missing > 0 ? t.closeAnyway(missing) : t.closeWriting}</Sure>
+            <Sure className={styles.primary} disabled={busy || !view.truth} ask={missing > 0 && !timeUp} onSure={() => void act('close')}>{missing > 0 ? t.closeAnyway(missing) : t.closeWriting}</Sure>
+            {!view.truth && <p className={styles.small}>{t.truthFirst}</p>}
           </section>
+          </>
         ) : (
           <form className={styles.stack} onSubmit={event => { event.preventDefault(); void act('write', { text: mine }); }}>
             {/* The player's slip, as the paper one of the box is filled in: the word, the definition, the name. */}
@@ -350,22 +363,37 @@ function Room({ view }: { view: RoomView }) {
     const entries = view.reading ?? [];
     const expected = view.toVote ?? 0;
     const missing = Math.max(0, expected - view.voted.length);
+    const ballots = view.ballots ?? [];
+    const turn = view.turn ?? '';
+    const myTurn = view.canVote === true;
+    // Whoever wrote the true meaning was set aside: their definition is not among the ones read, and they do not vote.
+    const setAside = !isCoord && view.mine !== '' && !entries.some(entry => entry.text === view.mine);
     body = (
       <section className={styles.card}>
         <p className={styles.word} data-small="true">{view.word}</p>
-        <p className={styles.small}>{isCoord ? t.coordVoteHelp : view.canVote ? t.voteHelp : t.asideHelp}</p>
-        <Numbered entries={entries} render={entry => view.canVote ? (
-          <button type="button" className={styles.entry} data-vote="true" aria-pressed={(picked || view.myVote) === entry.id} disabled={busy} onClick={() => { setPicked(entry.id); void act('vote', { entry: entry.id }).then(() => setPicked('')); }}>
-            <p>{entry.text}</p>
-            {entry.text === view.mine && <span className={styles.tag}>{t.yours}</span>}
-          </button>
-        ) : <div className={styles.entry} data-big={isCoord}><p>{entry.text}</p></div>} />
+        {/* One at a time and aloud, round the table: every phone says whose turn it is and shows each vote as it is cast. */}
+        <p className={styles.turnOf} data-mine={myTurn} role="status">{turn === '' ? t.allVoted : myTurn ? t.yourTurn : t.turnOf(nameOf(turn))}</p>
+        {myTurn && <p className={styles.small}>{t.voteHelp}</p>}
+        {setAside && <p className={styles.small}>{t.asideHelp}</p>}
+        <Numbered entries={entries} render={entry => {
+          const voters = ballots.filter(ballot => ballot.entry === entry.id).map(ballot => nameOf(ballot.by));
+          const inside = (
+            <>
+              <p>{entry.text}</p>
+              {entry.text === view.mine && <span className={styles.tag}>{t.yours}</span>}
+              {voters.length > 0 && <span className={styles.voters}>{t.votedBy(voters.join(', '), voters.length)}</span>}
+            </>
+          );
+          return myTurn
+            ? <button type="button" className={styles.entry} data-vote="true" aria-pressed={picked === entry.id} disabled={busy} onClick={() => setPicked(entry.id)}>{inside}</button>
+            : <div className={styles.entry} data-big={isCoord}>{inside}</div>;
+        }} />
+        {/* Touching one chooses it; this button casts the vote, which is then said and done. */}
+        {myTurn && <button type="button" className={styles.primary} disabled={busy || picked === ''} onClick={() => void act('vote', { entry: picked })}>{picked ? t.castVote(entries.findIndex(entry => entry.id === picked) + 1) : t.pickOne}</button>}
+        {(isCoord || isHost) && turn !== '' && <Sure className={styles.quiet} disabled={busy} onSure={() => void act('skip', { player: turn })}>{t.skip(nameOf(turn))}</Sure>}
         {isCoord && (
           <>
             <p className={styles.label}>{t.votedCount(view.voted.length, expected)}</p>
-            <ul className={styles.people}>
-              {view.voted.map(id => <li key={id} data-done="true"><Icon name="check" size={15} />{nameOf(id)}</li>)}
-            </ul>
             <Sure className={styles.primary} disabled={busy} ask={missing > 0} onSure={() => void act('reveal')}>{missing > 0 ? t.revealAnyway(missing) : t.reveal}</Sure>
           </>
         )}

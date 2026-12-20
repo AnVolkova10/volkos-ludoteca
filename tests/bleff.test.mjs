@@ -123,14 +123,16 @@ test('before the reveal no phone is told who wrote what, and only the coordinato
     const state = game.state(name);
     assert.equal(state.truth, undefined);
     assert.equal(state.result, undefined);
-    assert.equal(state.canVote, true);
+    assert.equal(state.canVote, name === 'B', 'only whoever\'s turn it is can vote');
   }
   assert.equal(game.state('A').canVote, false, 'the coordinator does not vote');
-  // Who voted is public; what they voted is not.
+  // A vote is said aloud: everyone sees who voted what, as it is cast.
+  assert.equal(game.state('C').turn, game.idOf('B'), 'B sits after the coordinator: B votes first');
   game.act('B', 'vote', { entry: entryWith(game, 'B', 'From C') });
   const seenByC = game.state('C');
   assert.deepEqual(seenByC.voted, [game.idOf('B')]);
-  assert.equal(seenByC.myVote, '');
+  assert.deepEqual(seenByC.ballots, [{ by: game.idOf('B'), entry: entryWith(game, 'C', 'From C') }]);
+  assert.deepEqual([seenByC.turn, seenByC.canVote, seenByC.myVote], [game.idOf('C'), true, '']);
   assert.equal(game.state('B').myVote, entryWith(game, 'B', 'From C'));
 });
 
@@ -146,6 +148,77 @@ test('what is handed in is kept with a capital first and no full stop at the end
   game.act('A', 'read', { correct: [] });
   assert.deepEqual(game.state('A').reading.map(entry => entry.text).sort(), ['Guiso espeso de zapallo', 'Muchacho que se hace el niño', 'Pájaro de las sierras', '¿Quién sabe?'], 'four to read: no invention from the coordinator');
   assert.equal(game.state('B').word, 'zangolotino', 'the word is left as it was typed');
+});
+
+test('the word goes first, and its true definition is copied while the others write', () => {
+  const game = table(['A', 'B', 'C']);
+  game.act('A', 'start');
+  assert.deepEqual(codes(game.act('A', 'word', { word: '  ' })), ['bleff_word']);
+  assert.equal(game.act('A', 'word', { word: 'ZANGOLOTINO' }).data.phase, 'writing');
+  assert.equal(game.state('B').word, 'ZANGOLOTINO');
+  game.act('B', 'write', { text: 'from B' });
+  assert.deepEqual(codes(game.act('A', 'close')), ['bleff_truth'], 'writing does not close without the true definition');
+  assert.deepEqual(codes(game.act('A', 'truth', { truth: ' . ' })), ['bleff_truth']);
+  game.act('B', 'truth', { truth: 'from B, who does not coordinate' });
+  assert.equal(game.state('A').truth, '');
+  game.act('A', 'truth', { truth: 'the first copy' });
+  game.act('A', 'truth', { truth: 'the true meaning.' });
+  assert.equal(game.state('A').truth, 'The true meaning', 'it can be corrected until writing closes');
+  assert.equal(JSON.stringify(game.state('B')).includes('The true meaning'), false, 'and only the coordinator is told');
+  game.act('A', 'close');
+  game.act('A', 'truth', { truth: 'too late' });
+  game.act('A', 'read', { correct: [] });
+  assert.deepEqual(game.state('A').reading.map(entry => entry.text).sort(), ['From B', 'The true meaning']);
+});
+
+test('votes are cast one at a time, round the table from whoever sits after the coordinator', () => {
+  const game = table(['A', 'B', 'C', 'D', 'E']);
+  const ids = Object.fromEntries(['A', 'B', 'C', 'D', 'E'].map(name => [name, game.idOf(name)]));
+  game.act('A', 'start');
+  // Round 1 is voided-free: move on to a round coordinated by C, so the order wraps round the table: D, E, A, B.
+  for (const coord of ['A', 'B']) {
+    game.act(coord, 'word', { word: 'W', truth: 'T' });
+    game.act(coord, 'close');
+    game.act(coord, 'read');
+    game.act(coord, 'openVote');
+    game.act(coord, 'reveal');
+    game.act(coord, 'next');
+  }
+  upToVote(game, 'C', { A: 'from A', B: 'B knew it', D: 'from D', E: 'from E' }, { correct: ['B'] });
+  const truth = entryWith(game, 'A', 'The true meaning');
+  assert.equal(game.state('A').toVote, 3, 'D, E and A: not the coordinator, nor B, who wrote the true one');
+  const turns = [];
+  for (const name of ['A', 'E', 'D', 'D', 'A', 'E', 'A']) {
+    const before = game.state('C').turn;
+    game.act(name, 'vote', { entry: truth });
+    if (game.state('C').turn !== before) turns.push(name);
+  }
+  assert.deepEqual(turns, ['D', 'E', 'A'], 'whoever tries out of turn is not heard');
+  assert.deepEqual(game.state('B').ballots.map(ballot => ballot.by), [ids.D, ids.E, ids.A]);
+  assert.equal(game.state('B').turn, '', 'everyone has voted');
+});
+
+test('the coordinator passes over a voter whose phone died, and a voter who leaves is not waited for', () => {
+  const game = table(['A', 'B', 'C', 'D', 'E']);
+  game.act('A', 'start');
+  upToVote(game, 'A', { B: 'from B', C: 'from C', D: 'from D', E: 'from E' });
+  const truth = entryWith(game, 'B', 'The true meaning');
+  game.act('C', 'skip', { player: game.idOf('B') });
+  assert.equal(game.state('A').turn, game.idOf('B'), 'a player does not pass anyone over');
+  game.act('A', 'skip', { player: game.idOf('C') });
+  assert.equal(game.state('A').turn, game.idOf('B'), 'only whoever\'s turn it is can be passed over');
+  game.act('A', 'skip', { player: game.idOf('B') });
+  game.act('A', 'skip', { player: game.idOf('B') });
+  assert.deepEqual([game.state('A').turn, game.state('A').toVote], [game.idOf('C'), 3], 'passed over once, and one vote less to wait for');
+  game.act('B', 'vote', { entry: truth });
+  assert.deepEqual(game.state('A').voted, []);
+  game.act('C', 'vote', { entry: truth });
+  game.act('A', 'drop', { player: game.idOf('D') });
+  assert.deepEqual([game.state('A').turn, game.state('A').toVote], [game.idOf('E'), 2]);
+  game.act('E', 'vote', { entry: truth });
+  assert.equal(game.state('A').turn, '');
+  game.act('A', 'reveal');
+  assert.deepEqual(game.scores(), { A: 0, B: 0, C: 2, E: 2 });
 });
 
 test('the points of a round: 1 for each vote received, 2 for voting the true one, and nothing for voting your own', () => {
@@ -252,8 +325,8 @@ test('the next round is coordinated by the next one at the table, and the points
   assert.equal(next.word, '');
   assert.equal(next.result, undefined);
   upToVote(game, 'B', { A: 'From A', C: 'From C again' });
-  game.act('A', 'vote', { entry: entryWith(game, 'A', 'From C again') });
   game.act('C', 'vote', { entry: entryWith(game, 'C', 'The true meaning') });
+  game.act('A', 'vote', { entry: entryWith(game, 'A', 'From C again') });
   game.act('B', 'reveal');
   assert.deepEqual(game.scores(), { A: 0, B: 3, C: 3 });
   game.act('B', 'next');
@@ -297,16 +370,18 @@ test('what arrives twice, late, or from whoever may not, changes nothing', () =>
   game.act('B', 'openVote');
   assert.equal(game.state('A').phase, 'reading');
   game.act('A', 'openVote');
-  assert.deepEqual(codes(game.act('C', 'vote', { entry: 'not-an-entry' })), ['bleff_vote']);
+  assert.deepEqual(codes(game.act('B', 'vote', { entry: 'not-an-entry' })), ['bleff_vote']);
   game.act('A', 'vote', { entry: entryWith(game, 'C', 'Second thoughts') });
-  assert.deepEqual(game.state('A').voted, []);
   game.act('C', 'vote', { entry: entryWith(game, 'C', 'Second thoughts') });
-  game.act('C', 'vote', { entry: entryWith(game, 'C', 'The true meaning') });
+  assert.deepEqual(game.state('A').voted, [], 'neither the coordinator nor someone out of turn votes');
+  game.act('B', 'vote', { entry: entryWith(game, 'B', 'Second thoughts') });
+  game.act('B', 'vote', { entry: entryWith(game, 'B', 'The true meaning') });
+  assert.equal(game.state('B').myVote, entryWith(game, 'B', 'Second thoughts'), 'a vote said aloud is said: it is not changed');
   game.act('B', 'reveal');
   assert.equal(game.state('A').phase, 'voting');
   game.act('A', 'reveal');
   game.act('A', 'reveal');
-  assert.deepEqual(game.scores(), { A: 0, B: 0, C: 2, D: 0, E: 0 }, 'a vote can be changed until the reveal, and the points are added once');
+  assert.deepEqual(game.scores(), { A: 3, B: 0, C: 0, D: 0, E: 0 }, 'B voted their own, nobody found the true one, and the points are added once');
   // A request of a round that is over.
   const old = game.state('A').round;
   game.act('A', 'next');

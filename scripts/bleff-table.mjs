@@ -109,11 +109,13 @@ async function play() {
       const coord = NAMES.indexOf(table.players.find(player => player.id === table.coord).name);
       const others = NAMES.map((_, seat) => seat).filter(seat => seat !== coord);
       await pause(20);
-      await act(coord, 'word', { word: 'ZANGOLOTINO', truth: `La verdadera, ronda ${round}`, bluff: 'La que inventa quien coordina' });
+      await act(coord, 'word', { word: 'ZANGOLOTINO' });
       await pause(45);
       // Everyone hands in their definition in the same instant, while everyone's phone keeps asking for the state.
-      const [, seen] = await Promise.all([
+      const [, , seen] = await Promise.all([
         Promise.all(others.map(seat => act(seat, 'write', { text: `Definición de ${NAMES[seat]}, ronda ${round}` }))),
+        // The coordinator copies the card's definition in that same instant.
+        act(coord, 'truth', { truth: `La verdadera, ronda ${round}` }),
         Promise.all(NAMES.map((_, seat) => state(seat))),
       ]);
       must(seen.every(view => view.phase === 'writing'), 'A phone saw another phase while writing.');
@@ -129,7 +131,15 @@ async function play() {
       const fooled = others[0];
       const liar = others[1];
       const lie = reading.find(entry => entry.text === `Definición de ${NAMES[liar]}, ronda ${round}`).id;
-      await Promise.all(others.map(seat => act(seat, 'vote', { entry: seat === fooled ? lie : truth })));
+      // One at a time, in the order the backend says; everyone else tries out of turn in that same instant, in vain.
+      for (let tries = 0; tries <= others.length; tries++) {
+        const now = await state(coord);
+        must(now.voted.length <= others.length, 'More votes than voters.');
+        if (!now.turn) break;
+        must(tries < others.length, 'The turn never came round to everyone.');
+        // Whoever's turn it is votes; several turns can pass in one go, as each vote hands the turn on.
+        await Promise.all(others.map(other => act(other, 'vote', { entry: other === fooled ? lie : truth })));
+      }
       const revealed = await act(coord, 'reveal');
       must(revealed.voted.length === others.length, `Only ${revealed.voted.length} of ${others.length} votes landed.`);
       others.forEach(seat => { if (seat !== fooled) expected[seat] += 2; });

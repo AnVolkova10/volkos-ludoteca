@@ -32,6 +32,9 @@ export interface RoomView {
   myVote?: string;
   canVote?: boolean;
   toVote?: number;
+  /** While voting: whose turn it is ('' when everyone has voted) and the votes already cast, in the order they were. */
+  turn?: string;
+  ballots?: { by: string; entry: string }[];
   /** Only for whoever made the room: the player they are letting back in, and until when (the backend's clock). */
   readmit?: { player: string; until: number };
   result?: { isVoid: boolean; truth: string; gained: Record<string, number>; entries: Revealed[] };

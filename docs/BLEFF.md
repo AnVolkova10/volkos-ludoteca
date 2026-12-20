@@ -22,11 +22,11 @@ Como el juego, sin copiarlo (Ángela, 19/12: «que se sienta como jugar el juego
 1. **La sala.** Alguien con la clave de la colección crea la sala y recibe un código de cuatro letras. Los demás entran con el código o con el link que se comparte desde la sala; solo ponen su nombre. Hacen falta tres para empezar y entran hasta ocho.
    - **El orden** lo pone quien creó la sala, con las flechas, antes de empezar: como están sentados. El primero de la lista coordina la primera ronda, aunque no sea quien creó la sala; después, el que le sigue, y da la vuelta.
    - **Al empezar, la sala se cierra:** ese orden vale para toda la partida y no entra nadie más. Para sumar a alguien hay que terminar la partida, que vuelve a la sala de espera con los puntos en cero.
-2. **La palabra.** Quien coordina escribe la palabra y su definición verdadera, que solo ve esa persona. No inventa ninguna definición propia, tampoco con tres o cuatro en la mesa (Ángela, 20/12: «tiene una ventaja agregar una palabra sabiendo la definición verdadera»).
+2. **La palabra.** Quien coordina carga solo la palabra, la dice en voz alta y arranca. Mientras los demás ya escriben, copia en su papelito la definición verdadera de la tarjeta, que solo ve esa persona; no puede cerrar la escritura hasta guardarla (Ángela, 20/12: «la palabra primero re va»). No inventa ninguna definición propia, tampoco con tres o cuatro en la mesa («tiene una ventaja agregar una palabra sabiendo la definición verdadera»).
 3. **Escribir.** Cada uno escribe su definición en su teléfono. Corre un reloj de un minuto y medio, como el de arena: avisa, pero no corta. Quien coordina ve quién entregó y cierra cuando quiere. Hasta que cierra, cada uno puede cambiar la suya.
 4. **Revisar.** Quien coordina ve las definiciones sin nombre. Si alguien escribió el significado verdadero, la marca: se aparta, esa persona gana 3 puntos y no vota. Si marca más de una, la ronda se anula, cada una gana sus 3 y se saca otra tarjeta.
 5. **Leer.** Las definiciones aparecen numeradas en el teléfono de quien coordina, mezcladas una sola vez, con la verdadera entre ellas. Las lee en voz alta las veces que haga falta. Los demás no ven nada todavía.
-6. **Votar.** Quien coordina abre la votación y todos ven la misma lista, en el mismo orden. Cada uno toca la que cree verdadera y puede cambiar hasta que se revela. Se ve quién ya votó, no qué votó. Quien coordina no vota.
+6. **Votar.** De a uno y en voz alta, en el orden de la mesa, empezando por quien sigue a quien coordina (desde el 20/12; antes, todos a la vez y en secreto). Cada teléfono dice a quién le toca y muestra cada voto apenas se hace. A quien le toca, toca una y confirma con «Votar la N»: un voto dicho no se cambia. Votarse a una misma vale, y es parte del juego: se dice el voto para arrastrar a los demás. Quien coordina no vota, y puede saltear a alguien si se le murió el teléfono.
 7. **Revelar.** Se ve de quién era cada una, quién la votó, lo que ganó cada uno en la ronda y el total. Coordina el siguiente de la mesa.
 
 ## Volver a entrar
@@ -63,7 +63,7 @@ Los del reglamento de Ruibal:
 
 | Tema | Cómo quedó | La otra opción |
 |---|---|---|
-| La votación | Secreta y a la vez, cada uno en su teléfono | Por turno y en voz alta, como dice el reglamento, con la app solo anotando |
+| La votación | Decidido por Ángela el 20/12: en orden y en voz alta, como dice el reglamento. «No quiero que el juego se adapte a la aplicación, sino al revés» | |
 | El final | La app lleva los puntos y los peones se mueven en el tablero de verdad | Que la app diga quién ganó (hace falta saber cuántas casillas hay hasta GRAN BLEFF) |
 | La definición inventada de quien coordina | Decidido por Ángela el 20/12: nunca | |
 | El minuto y medio | Avisa y quien coordina cierra | Que corte solo |
