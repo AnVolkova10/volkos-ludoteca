@@ -161,3 +161,42 @@ input[type='search']:focus-visible, input[type='text']:focus-visible, input[type
 :root[data-theme='flip7'] .surface { background: var(--surface); box-shadow: 0 0 0 2px #2a2466, 0 6px 0 rgb(8 60 60 / 0.25); }
 /* Georgia's own figures hang below the line and its zero reads as an «o»: points are set in lining figures. */
 :root[data-theme='bleff'] body { font-variant-numeric: lining-nums tabular-nums; }
+
+/* TORITO: the near-black of its box with cream lines, and cream cards with red, orange and blue. */
+:root[data-theme='torito'] {
+  --bg: #211d1c;
+  --bg-deep: #161312;
+  --surface: #f6eedc;
+  --surface-2: #fffaf0;
+  --line: #f6eedc;
+  --ink: #f6eedc;
+  --muted: #cdc4b2;
+  --accent: #f39a4b;
+  --on-accent: #211d1c;
+  --chosen: rgb(246 238 220 / 0.2);
+  --c-red: #e8473b;
+  --k-red: #fff7ea;
+  --shadow: 0 8px 18px rgb(0 0 0 / 0.45);
+  color-scheme: dark;
+}
+:root[data-theme='torito'] body {
+  /* Thin cream lines curving across the black, and a grain of dots, drawn here. */
+  background:
+    radial-gradient(circle at 1px 1px, rgb(246 238 220 / 0.07) 1px, transparent 1.500px) 0 0 / 9px 9px,
+    repeating-radial-gradient(circle at 115% -10%, transparent 0 15px, rgb(246 238 220 / 0.16) 15px 17px),
+    var(--bg);
+  background-attachment: fixed;
+}
+:root[data-theme='torito'] .surface {
+  --ink: #211d1c;
+  --muted: #6d655b;
+  --line: #211d1c;
+  --bg: #fffaf0;
+  --accent: #e8473b;
+  --on-accent: #fff7ea;
+  --chosen: rgb(33 29 28 / 0.1);
+  color: var(--ink);
+  background: var(--surface);
+  backdrop-filter: none;
+  box-shadow: 0 0 0 2px #211d1c, 0 6px 0 rgb(0 0 0 / 0.4);
+}

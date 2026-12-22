@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { emptyHand, emptySheet, flip7Points, isOver, isSheet, leaders, toggleNumber, totals } from '../src/domain/score.ts';
+import { TORITO_ANIMALS, closersOf, closes, emptyHand, emptySheet, flip7Points, isOver, isSheet, leaders, toggleNumber, toritoReady, totals, withRound, withoutLastRound } from '../src/domain/score.ts';
 
 test('FLIP 7: the numbers add up, x2 doubles them, the + cards come after, and seven numbers give 15 more', () => {
   assert.equal(flip7Points(emptyHand()), 0);
@@ -36,6 +36,28 @@ test('the totals, who is ahead, and when the game is over', () => {
   assert.deepEqual(leaders(sheet), [1], 'the highest total wins, not whoever got there first');
   assert.equal(isOver({ ...sheet, target: null }), false, 'without a target the table decides when it ends');
   assert.deepEqual(totals({ players: ['A', 'B'], target: null, rounds: [[10, -20], [-5, 30]] }), [5, 10], 'points can be lost');
+});
+
+test('TORITO: six animals worth 100 to 50, and a round is ready when everyone has one or the scarecrow', () => {
+  assert.deepEqual(TORITO_ANIMALS.map(animal => animal.points), [100, 90, 80, 70, 60, 50]);
+  assert.equal(toritoReady([100, null, 0]), false);
+  assert.equal(toritoReady([100, 50, 0]), true, 'the scarecrow is a choice too: it scores nothing');
+  assert.equal(toritoReady([]), false);
+});
+
+test('who closed each round is kept beside the points, and goes with the round when it is taken back', () => {
+  let sheet = { players: ['A', 'B', 'C'], target: 200, rounds: [[10, 20, 30]] };
+  assert.deepEqual(closersOf(sheet), [null], 'a sheet kept before this was noted has nobody');
+  sheet = withRound(sheet, [100, 0, 60], 0);
+  sheet = withRound(sheet, [0, 90, 50], 1);
+  sheet = withRound(sheet, [100, 70, 0], 0);
+  assert.deepEqual(closersOf(sheet), [null, 0, 1, 0]);
+  assert.deepEqual(closes(sheet), [2, 1, 0]);
+  assert.deepEqual(totals(sheet), [210, 180, 140]);
+  assert.equal(isSheet(sheet), true);
+  sheet = withoutLastRound(sheet);
+  assert.deepEqual([sheet.rounds.length, closersOf(sheet)], [3, [null, 0, 1]]);
+  assert.equal(isSheet({ ...sheet, closers: [null, 0, 7] }), false, 'a closer who is not at the table is not a sheet');
 });
 
 test('what is kept on the device is a sheet, or it is not used', () => {

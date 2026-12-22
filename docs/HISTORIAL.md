@@ -2,6 +2,12 @@
 
 Registro de lo ya hecho. El plan vivo está en [TODO.md](../TODO.md), en la raíz.
 
+## El anotador de TORITO (22/12/2026)
+
+- [x] Un anotador propio: un toque por jugador sobre el animal que puntúa, o el espantapájaros; quién agarró el torito rojo; los colores de la caja y de cada carta. El detalle, en [ANOTADOR.md](ANOTADOR.md).
+- [x] La carga libre de puntos, que usaba solo TORITO, se sacó.
+- [x] 150 tests, lint y build. Los anotadores, recorridos en un teléfono simulado: 34 comprobaciones.
+
 ## Después del Torneo I (20/12/2026)
 
 - [x] El torneo, anotado como lo contó Ángela: [TORNEO_I_2026-12-20.md](TORNEO_I_2026-12-20.md).

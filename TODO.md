@@ -240,6 +240,15 @@ Se jugó con cuatro personas y cuatro juegos; ganó Ant. Todo lo que contó Áng
 - [ ] **Para charlar:** que la partida de BLEFF no se pierda. «No se debe haber guardado en la aplicación, ¿no?» Hoy la sala guarda solo los puntos, y mientras existe.
 - [ ] **Para el torneo en la app:** que cada uno tenga un color en cada edición (en esta, Ant rojo, Aylo verde, Yani violeta, Aldi azul), y que los tiempos reales entren en el plan: cuatro juegos llevaron casi cinco horas.
 
+## El anotador de TORITO, para el portfolio (22/12)
+
+Ángela: «Quiero que te leas las reglas del Torito y, así como hicimos con el Bleff, personalicemos el anotador de Torito. Si tenés que mejorar como hiciste con el Flip 7, hacelo; anotar sabiendo que solo se suma 100, 90, 80, 70, 60 y 50; los colores, los animales. Intentá hacer un buen anotador, que lo necesito para el portfolio, para mandarle CV a Neptuno Games. También dejame fotos, así adjunto esas fotos.»
+
+- [x] El anotador propio (22/12): todos en una pantalla, un toque por jugador, sobre el animal que puntúa (toro 100, conejo 90, chancho 80, oveja 70, gata 60, ratón 50) o el espantapájaros (no puntúa). Se marca quién agarró el torito rojo en cada ronda. Con los colores de la caja y de cada carta, sacados de sus fotos. [docs/ANOTADOR.md](docs/ANOTADOR.md).
+- [x] Las reglas: no están escritas en la web. Se usó lo que describe una tienda, las cartas de Ángela y lo que ella dijo; lo que no se sabe quedó anotado.
+- [x] Sin copiar el logo, las ilustraciones ni las cartas de Neptuno: los animales son pictogramas comunes.
+- [x] Las fotos para adjuntar: en `.data/portfolio/torito/`, que git ignora. Cinco pantallas en un teléfono y una lámina con cuatro juntas. Los nombres son inventados.
+
 ## Sprint 4 - Anotador y partidas
 
 - [ ] Anotador básico: jugadores, rondas, total y quién ganó.
@@ -297,7 +306,7 @@ Ver [docs/TORNEO.md](docs/TORNEO.md).
 | Del Torneo I faltan: la foto del papelito de Wingspan, la foto de la puntuación de 5 TORRES, capturas de BLEFF y de TORITO, y lo demás que le quedó por contar. Ya confirmó que la última fue Aldi y que Aylo va con Y | Ángela | Lo manda cuando pueda; va a [docs/TORNEO_I_2026-12-20.md](docs/TORNEO_I_2026-12-20.md) |
 | El acomodo de la biblioteca 3D cambió solo entre dos formas, el 19/12. Lo que se ve en las copias de `.sheets-backups/`: a las 05:47 la pestaña `Layout` tenía una sala de 1800 mm y 3 estantes; a las 06:45, una de 700 mm y 7 estantes, con 108 cajas en otro lugar; a las 06:49, otra vez 1800 y 3, con 27 cajas distintas de las de las 05:47; desde las 06:50, 41 distintas. Una sala angosta y alta es la que arma una pantalla angosta: lo más probable es que dos dispositivos con la clave (uno ancho y uno angosto) hayan guardado cada uno su acomodo encima del otro. Ángela lo confirmó el 19/12: tenía la 3D abierta en el teléfono. Nada se restauró, y así se queda: «dejalo como está ahora, ya está bueno» | Ángela | Queda el acomodo actual. Falta decidir la **propuesta:** que un dispositivo cuya pantalla arma otra sala no guarde encima del acomodo de otro sin avisar |
 | Los controles de la publicación guardaban un acomodo de prueba en la pestaña `Layout` de verdad y la dejaban como la habían leído. El 19/12, a las 06:46, tres de esos controles fallaron (no quedó anotado cuáles) mientras la pestaña estaba cambiando; la segunda corrida, a las 06:49, pasó entera. Si entre que leyeron y que repusieron alguien guardó un acomodo, ese guardado se pisó. Desde entonces ese control solo corre con `--layout` | Claude | **Propuesta:** que ese control use una pestaña aparte, de prueba, y nunca la de verdad |
-| TORITO: cómo se puntúa, según el reglamento de la caja (cuánto da cada animal, el torito rojo, los negros y el espantapájaros, y a cuánto se juega). Con eso el anotador calcula solo | Ángela | Sigue de carga libre |
+| TORITO: el anotador ya suma solo (22/12), con lo que dijo Ángela y lo que describe una tienda. Sigue sin estar por escrito qué animal puntúa quien agarró un torito negro y a cuántos puntos se juega según el reglamento: el anotador no lo necesita | Ángela | Si lo cuenta, se anota en [docs/ANOTADOR.md](docs/ANOTADOR.md) |
 | BLEFF: cuatro decisiones tomadas por Claude el 19/12, en la tabla de [docs/BLEFF.md](docs/BLEFF.md) (la votación, el final, la definición inventada, el reloj) | Ángela | Quedan como están |
 | LetraColor (37) y RAPIGRAMA (38) los tiene Aldi ahora (Ángela, 18/12). En la app es el campo «Quién lo tiene ahora», que hoy está vacío en los dos | Ángela | Lo carga ella desde la app |
 

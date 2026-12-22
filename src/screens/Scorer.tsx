@@ -4,7 +4,7 @@ import { Icon } from '@/components/Icon';
 import { Sky } from '@/components/Sky';
 import { Sure } from '@/components/Sure';
 import { pageTitle } from '@/domain/format';
-import { FLIP7_NUMBERS, FLIP7_PLUS, emptyHand, emptySheet, flip7Points, isOver, isSheet, leaders, toggleNumber, totals, type Flip7Hand, type ScoredGame, type Sheet } from '@/domain/score';
+import { FLIP7_NUMBERS, FLIP7_PLUS, TORITO_ANIMALS, TORITO_SCARECROW, closersOf, closes, emptyHand, emptySheet, flip7Points, isOver, isSheet, leaders, toggleNumber, toritoReady, totals, withRound, withoutLastRound, type Flip7Hand, type ScoredGame, type Sheet } from '@/domain/score';
 import { useT } from '@/i18n';
 import { usePrefs } from '@/store/usePrefs';
 import shell from './Bleff.module.css';
@@ -18,6 +18,17 @@ import styles from './Scorer.module.css';
 const FLIP7_TONES = ['#e2406c', '#b39a88', '#c2cf2c', '#e23b55', '#2bb3ac', '#41ad43', '#a9347f', '#e0675c', '#98c94f', '#f08a2c', '#e53a34', '#6e93dc', '#8f6c57'];
 const FLIP7_MODIFIER_TONE = '#f08a1e';
 const tone = (colour: string) => ({ '--tone': colour }) as CSSProperties;
+// TORITO's animals: the colour of each one's cards (Ángela's photos of 22/12) and a pictogram of our own choosing.
+// The game's drawings are not copied.
+const TORITO_LOOK: Record<string, { colour: string; sign: string }> = {
+  bull: { colour: '#ee5f55', sign: '🐂' },
+  rabbit: { colour: '#f39a4b', sign: '🐇' },
+  pig: { colour: '#efc243', sign: '🐖' },
+  sheep: { colour: '#93c94c', sign: '🐑' },
+  cat: { colour: '#5da6da', sign: '🐈' },
+  mouse: { colour: '#ee8fc1', sign: '🐁' },
+};
+const BAR_COLOURS: Record<string, string> = { flip7: '#0f9c99', torito: '#211d1c' };
 
 const keyOf = (game: ScoredGame) => `volkoteca:score:${game.key}`;
 
@@ -58,16 +69,18 @@ export default function Scorer({ game }: { game: ScoredGame }) {
   const { lang, setLang } = usePrefs();
   const [sheet, setSheet] = useState(() => readSheet(game));
   const [name, setName] = useState('');
-  // The round being scored: null when none; for FLIP 7 a hand per player and whose turn it is, else what was typed.
+  // The round being scored: null when none. For FLIP 7, a hand per player and whose turn it is. For TORITO, what each
+  // player scores (an animal's points, 0 for the scarecrow, null while not chosen) and who took the red bull.
   const [hands, setHands] = useState<Flip7Hand[] | null>(null);
-  const [typed, setTyped] = useState<string[] | null>(null);
+  const [picks, setPicks] = useState<(number | null)[] | null>(null);
+  const [closer, setCloser] = useState<number | null>(null);
   const [seat, setSeat] = useState(0);
 
   useEffect(() => { document.title = pageTitle(t.pageTitle(game.title)); }, [t, game.title]);
   useEffect(() => { document.documentElement.lang = lang; }, [lang]);
-  // FLIP 7 wears its colours; a game without a theme of its own keeps the app's night sky.
-  const themed = game.key === 'flip7';
-  useTheme(themed ? 'flip7' : null, '#0f9c99');
+  // Each game wears its colours; one without a theme of its own would keep the app's night sky.
+  const themed = game.key in BAR_COLOURS;
+  useTheme(themed ? game.key : null, BAR_COLOURS[game.key] ?? '');
   const keep = (next: Sheet) => {
     setSheet(next);
     try { localStorage.setItem(keyOf(game), JSON.stringify(next)); } catch { /* storage unavailable: it lasts while the page is open */ }
@@ -77,7 +90,9 @@ export default function Scorer({ game }: { game: ScoredGame }) {
   const ahead = leaders(sheet);
   const over = isOver(sheet);
   const started = sheet.rounds.length > 0;
-  const scoring = hands !== null || typed !== null;
+  const scoring = hands !== null || picks !== null;
+  const closed = closes(sheet);
+  const whoClosed = closersOf(sheet);
   const last = sheet.rounds.at(-1);
 
   const addPlayer = (event: FormEvent) => {
@@ -90,18 +105,23 @@ export default function Scorer({ game }: { game: ScoredGame }) {
   const open = () => {
     setSeat(0);
     if (game.entry === 'flip7') setHands(sheet.players.map(() => emptyHand()));
-    else setTyped(sheet.players.map(() => ''));
+    else { setPicks(sheet.players.map(() => null)); setCloser(null); }
   };
-  const close = () => { setHands(null); setTyped(null); };
-  const save = (round: number[]) => { keep({ ...sheet, rounds: [...sheet.rounds, round] }); close(); };
-  const numberOf = (text: string) => { const value = Number(text.replace(',', '.')); return text.trim() !== '' && Number.isFinite(value) ? Math.round(value) : 0; };
+  const close = () => { setHands(null); setPicks(null); };
+  const save = (round: number[], by: number | null = null) => { keep(withRound(sheet, round, by)); close(); };
+  const pick = (index: number, value: number) => {
+    if (!picks) return;
+    setPicks(picks.map((other, at) => (at === index ? value : other)));
+    // The scarecrow and the red bull do not go together.
+    if (value === TORITO_SCARECROW && closer === index) setCloser(null);
+  };
 
   return (
     <div className={shell.page}>
       {!themed && <Sky />}
       <nav className={shell.nav}>
         <a href="#/" className={shell.back}><Icon name="back" size={18} />{t.home}</a>
-        <div className={shell.switch} role="group" aria-label={all.language}>
+        <div className={themed ? `${shell.switch} surface` : shell.switch} role="group" aria-label={all.language}>
           <button type="button" aria-pressed={lang === 'en'} onClick={() => setLang('en')} lang="en">EN</button>
           <button type="button" aria-pressed={lang === 'es'} onClick={() => setLang('es')} lang="es">ES</button>
         </div>
@@ -138,19 +158,33 @@ export default function Scorer({ game }: { game: ScoredGame }) {
             </div>
           </section>
         )}
-        {typed && (
-          <form className={`${shell.card} surface`} onSubmit={event => { event.preventDefault(); save(typed.map(numberOf)); }}>
+        {/* TORITO: everyone on one screen, one touch each: the animal that player scores, or the scarecrow. */}
+        {picks && (
+          <form className={`${shell.card} surface`} onSubmit={event => { event.preventDefault(); if (toritoReady(picks)) save(picks, closer); }}>
             <h2 className={shell.turn}>{t.round(sheet.rounds.length + 1)}</h2>
+            <p className={shell.small}>{t.toritoHelp}</p>
             {sheet.players.map((player, index) => (
-              <div key={player} className={styles.typedRow}>
-                <label htmlFor={`score-${index}`}>{player}</label>
-                <button type="button" className={styles.sign} aria-pressed={typed[index].startsWith('-')} aria-label={t.minus} onClick={() => setTyped(typed.map((text, other) => (other !== index ? text : text.startsWith('-') ? text.slice(1) : `-${text}`)))}>±</button>
-                <input id={`score-${index}`} type="text" inputMode="numeric" autoComplete="off" placeholder="0" value={typed[index]} onChange={event => setTyped(typed.map((text, other) => (other === index ? event.target.value.replace(/[^\d-]/g, '').replace(/(?!^)-/g, '').slice(0, 6) : text)))} />
+              <div key={player} className={styles.toritoRow} role="group" aria-label={player}>
+                <div className={styles.toritoWho}>
+                  <span>{player}</span>
+                  <button type="button" className={styles.redBull} aria-pressed={closer === index} disabled={picks[index] === TORITO_SCARECROW} onClick={() => setCloser(closer === index ? null : index)} aria-label={t.redBull} title={t.redBull}>🐂</button>
+                  <b>{picks[index] === null ? '—' : picks[index]}</b>
+                </div>
+                <div className={styles.animals}>
+                  {TORITO_ANIMALS.map(animal => (
+                    <button key={animal.key} type="button" className={styles.animal} style={tone(TORITO_LOOK[animal.key].colour)} aria-pressed={picks[index] === animal.points} onClick={() => pick(index, animal.points)} aria-label={`${t.animals[animal.key]}, ${animal.points}`}>
+                      <span aria-hidden="true">{TORITO_LOOK[animal.key].sign}</span><b>{animal.points}</b>
+                    </button>
+                  ))}
+                  <button type="button" className={styles.animal} data-kind="scarecrow" aria-pressed={picks[index] === TORITO_SCARECROW} onClick={() => pick(index, TORITO_SCARECROW)} aria-label={t.scarecrow} title={t.scarecrow}>
+                    <span aria-hidden="true">✕</span><b>0</b>
+                  </button>
+                </div>
               </div>
             ))}
             <div className={styles.steps}>
               <button type="button" className={shell.secondary} onClick={close}>{t.cancel}</button>
-              <button type="submit" className={shell.primary}>{t.save}</button>
+              <button type="submit" className={shell.primary} disabled={!toritoReady(picks)}>{t.save}</button>
             </div>
           </form>
         )}
@@ -191,7 +225,7 @@ export default function Scorer({ game }: { game: ScoredGame }) {
             <ul>
               {sheet.players.map((player, index) => (
                 <li key={player} className="surface" data-ahead={ahead.includes(index)}>
-                  <span className={styles.player}>{player}{last && <i>{last[index] >= 0 ? `+${last[index]}` : last[index]}</i>}</span>
+                  <span className={styles.player}>{player}{last && <i>{last[index] >= 0 ? `+${last[index]}` : last[index]}</i>}{closed[index] > 0 && <em title={t.redBulls(closed[index])} aria-label={t.redBulls(closed[index])}>🐂 {closed[index]}</em>}</span>
                   {sheet.target !== null && !over && <small>{t.toGo(Math.max(0, sheet.target - points[index]))}</small>}
                   <b>{points[index]}</b>
                 </li>
@@ -210,15 +244,15 @@ export default function Scorer({ game }: { game: ScoredGame }) {
                 <table>
                   <thead><tr><th />{sheet.players.map(player => <th key={player} scope="col">{player}</th>)}</tr></thead>
                   <tbody>
-                    {sheet.rounds.map((round, index) => <tr key={index}><th scope="row">{index + 1}</th>{round.map((value, column) => <td key={column}>{value}</td>)}</tr>)}
+                    {sheet.rounds.map((round, index) => <tr key={index}><th scope="row">{index + 1}</th>{round.map((value, column) => <td key={column} data-closer={whoClosed[index] === column}>{value}</td>)}</tr>)}
                     <tr data-total="true"><th scope="row">{t.total}</th>{points.map((value, column) => <td key={column}>{value}</td>)}</tr>
                   </tbody>
                 </table>
               </div>
             </details>
             <div className={shell.exits}>
-              <Sure className={shell.quiet} onSure={() => keep({ ...sheet, rounds: sheet.rounds.slice(0, -1) })}>{t.undo}</Sure>
-              <Sure className={shell.quiet} onSure={() => keep({ ...sheet, rounds: [] })}>{t.newGame}</Sure>
+              <Sure className={shell.quiet} onSure={() => keep(withoutLastRound(sheet))}>{t.undo}</Sure>
+              <Sure className={shell.quiet} onSure={() => keep({ ...sheet, rounds: [], closers: [] })}>{t.newGame}</Sure>
             </div>
           </>
         )}
