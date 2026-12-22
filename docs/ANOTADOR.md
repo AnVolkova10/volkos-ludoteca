@@ -5,14 +5,14 @@ Un anotador lleva los puntos de una partida en un solo teléfono, ronda por rond
 | Juego | Dirección | Cómo anota |
 |---|---|---|
 | FLIP 7 | <https://volkoteca.vercel.app/#/anotador/flip7> | Calcula solo: se tocan las cartas que cada uno tiene delante |
-| TORITO | <https://volkoteca.vercel.app/#/anotador/torito> | Un toque por jugador: el animal que puntúa (100 a 50) o el espantapájaros |
+| TORITO | <https://volkoteca.vercel.app/#/anotador/torito> | Quién agarró el torito y con qué animal: solo esa persona suma (100 a 50) |
 
 Se llega también desde la ficha de cada juego, con «Anotador».
 
 ## Cómo va
 
 1. Se cargan los jugadores (de 2 a 18). Quedan para la partida siguiente.
-2. «Anotar la ronda»: en FLIP 7, jugador por jugador; en TORITO, todos en una pantalla, un toque cada uno.
+2. «Anotar la ronda»: en FLIP 7, jugador por jugador; en TORITO, quién agarró el torito y con qué animal.
 3. La tabla muestra el total, lo que dio la última ronda y cuánto falta. Quien va adelante queda marcado.
 4. Cuando alguien llega a la meta al terminar una ronda, dice quién ganó: el total más alto, no quien llegó primero.
 5. «Rondas» abre la tabla entera. Se puede borrar la última ronda y empezar una partida nueva.
@@ -36,9 +36,13 @@ Con los colores del juego (Ángela, 19/12: «me interesa muchísimo que tengan l
 
 ## TORITO
 
-Desde el 22/12 tiene un anotador propio (Ángela: «así como hicimos con el Bleff, personalicemos el anotador de Torito; anotar sabiendo que solo se suma 100, 90, 80, 70, 60 y 50; los colores, los animales»).
+Tiene un anotador propio desde el 22/12. La primera versión de ese día estaba mal y Ángela la corrigió: «Solo hay que sumar uno. No sé por qué los demás también suman animales, si no deberían sumar animales: uno solo es el que suma, el que gana el torito. De última hay que decir quién tiene el espantapájaros. Tiene que ser algo más sencillo y más lindo: ponés "Ana ganó el torito" y ahí se le abre para elegir. Y se juega a 300 puntos, que es el oficial.»
 
-**Cómo anota:** todos en una pantalla, un toque por jugador. Cada fila tiene los seis animales con su valor y su color, y el espantapájaros:
+**Cómo anota una ronda,** en tres toques:
+
+1. **¿Quién agarró el torito?** Un botón por jugador.
+2. **¿Con qué animal?** Seis fichas, cada una con el color de sus cartas y su valor.
+3. La ronda, dicha de vuelta («Ana, Toro, +100»), y **¿quién se quedó con el espantapájaros?**, que se puede no anotar. «Guardar la ronda».
 
 | Animal | Puntos | Color de sus cartas |
 |---|---|---|
@@ -48,17 +52,16 @@ Desde el 22/12 tiene un anotador propio (Ángela: «así como hicimos con el Ble
 | Oveja | 70 | Verde |
 | Gata | 60 | Celeste |
 | Ratón | 50 | Rosa |
-| Espantapájaros | 0 | No puntúa esa ronda |
 
-Además se puede marcar quién agarró el torito rojo, uno por ronda: no suma puntos, queda anotado. La tabla muestra cuántos toritos rojos lleva cada uno, y la de rondas, quién lo agarró en cada una. La ronda no se guarda hasta que todos tienen un animal o el espantapájaros. La meta la pone la mesa (en el Torneo I jugaron a 200).
+Solo suma quien agarró el torito. El espantapájaros no cambia los puntos: queda anotado. La tabla muestra el total, cuánto falta, cuántos toritos agarró cada uno y cuántas veces se quedó con el espantapájaros; «Rondas» lista quién agarró el torito en cada una y con qué animal. Se juega a 300, y la mesa puede cambiarlo (en el Torneo I jugaron a 200).
 
-**De dónde salen las reglas.** El reglamento no está escrito en ningún lugar que se pueda leer en la web: la ficha de la editorial y las tiendas solo lo describen, y el link de la ficha es un video. Lo que se usó:
+**De dónde salen las reglas.** Claude no tiene el reglamento: no está escrito en la web (la ficha de la editorial y las tiendas solo lo describen, y el link de la ficha es un video) y en las fotos de Ángela están la caja, las fichas y las cartas, no el manual. Lo que se usó:
 
-- Los valores y los colores, de las cartas de Ángela (sus fotos del 22/12).
-- De la descripción de una tienda (Ludogonia): quien junta 9 cartas del mismo animal agarra el torito rojo; los demás tienen que agarrar un torito blanco y negro «para no quedarse sin ficha y poder puntuar»; quien se equivoca o se queda sin ficha se lleva el espantapájaros, «lo que provoca que no puedas puntuar en esta ronda».
-- De Ángela: solo se suman 100, 90, 80, 70, 60 y 50.
+- Los valores y los colores, de las cartas (fotos del 22/12).
+- De Ángela: solo suma quien agarra el torito, el valor de su animal; se juega a 300; el espantapájaros se dice.
+- Una tienda (Ludogonia) dice que los demás agarran un torito blanco y negro «para no quedarse sin ficha y poder puntuar». De ahí salió el error de la primera versión, que les sumaba un animal a todos. No es así como se juega.
 
-Lo que no se sabe por escrito, y el anotador no necesita: qué animal puntúa quien agarró un torito negro (se toca el que corresponda) y a cuántos puntos se juega según el reglamento.
+Queda sin saber, hasta ver el manual: qué hace exactamente el espantapájaros (si quita algo o solo deja sin ganar) y para qué sirven los toritos negros.
 
 **Cómo se ve:** el negro de la caja con líneas crema, y tarjetas crema con rojo, naranja y celeste. Los animales son pictogramas comunes (emoji), no los dibujos del juego: no se copió el logo, ni las ilustraciones ni las cartas.
 

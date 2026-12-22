@@ -2,21 +2,22 @@
 // (src/screens/Scorer.tsx) only shows this and keeps it on the device.
 
 /** What a scorekeeper knows about a game: how a round is entered, and to how many points it plays (null: the table says). */
-export interface ScoredGame { key: string; title: string; entry: 'flip7' | 'torito'; target: number | null }
+export interface ScoredGame { key: string; title: string; entry: 'flip7' | 'torito'; target: number | null; freeTarget?: boolean }
 
 export const SCORED_GAMES: Record<string, ScoredGame> = {
   // FLIP 7 (The Op, 2024): the game ends at the end of the round in which someone reaches 200.
   flip7: { key: 'flip7', title: 'FLIP 7', entry: 'flip7', target: 200 },
-  // TORITO (Neptuno Games, 2025): each player who took a bull token scores the value of an animal; whoever is left
-  // with the scarecrow scores nothing. The table says to how many it plays.
-  torito: { key: 'torito', title: 'TORITO', entry: 'torito', target: null },
+  // TORITO (Neptuno Games, 2025): only whoever takes the bull scores in a round, the value of the animal they
+  // gathered. It is played to 300; the table can play to less (Ángela, 22/12).
+  torito: { key: 'torito', title: 'TORITO', entry: 'torito', target: 300, freeTarget: true },
 };
 
 /**
  * A game being scored: who plays, to how many points (null: no end), and the points of each round, by player.
- * `closers`: for the games that have one, who closed each round (in TORITO, who took the red bull), or null.
+ * `closers`: for the games that have one, who closed each round (in TORITO, who took the bull), or null.
+ * `scarecrows`: in TORITO, who was left with the scarecrow in each round, or null when it was not noted.
  */
-export interface Sheet { players: string[]; target: number | null; rounds: number[][]; closers?: (number | null)[] }
+export interface Sheet { players: string[]; target: number | null; rounds: number[][]; closers?: (number | null)[]; scarecrows?: (number | null)[] }
 
 export const emptySheet = (target: number | null): Sheet => ({ players: [], target, rounds: [] });
 
@@ -26,7 +27,8 @@ export function isSheet(value: unknown): value is Sheet {
   return Array.isArray(players) && players.every(name => typeof name === 'string')
     && (target === null || (typeof target === 'number' && Number.isFinite(target)))
     && Array.isArray(rounds) && rounds.every(round => Array.isArray(round) && round.length === players.length && round.every(points => typeof points === 'number' && Number.isFinite(points)))
-    && isClosers((value as Record<string, unknown>).closers, players.length);
+    && isClosers((value as Record<string, unknown>).closers, players.length)
+    && isClosers((value as Record<string, unknown>).scarecrows, players.length);
 }
 
 const isClosers = (closers: unknown, seats: number): boolean =>
@@ -38,11 +40,20 @@ export const closersOf = (sheet: Sheet): (number | null)[] => sheet.rounds.map((
 /** How many rounds each player closed. */
 export const closes = (sheet: Sheet): number[] => sheet.players.map((_, seat) => closersOf(sheet).filter(closer => closer === seat).length);
 
-/** A round is added, with who closed it; and the last one is taken back. Both keep the two lists the same length. */
-export const withRound = (sheet: Sheet, round: number[], closer: number | null = null): Sheet => ({ ...sheet, rounds: [...sheet.rounds, round], closers: [...closersOf(sheet), closer] });
-export const withoutLastRound = (sheet: Sheet): Sheet => ({ ...sheet, rounds: sheet.rounds.slice(0, -1), closers: closersOf(sheet).slice(0, -1) });
+/** Who was left with the scarecrow in each round, one per round. */
+export const scarecrowsOf = (sheet: Sheet): (number | null)[] => sheet.rounds.map((_, round) => sheet.scarecrows?.[round] ?? null);
 
-// TORITO: six animals, each with the value printed on its cards. A player who scores in a round scores one of them.
+/** How many times each player was left with the scarecrow. */
+export const scares = (sheet: Sheet): number[] => sheet.players.map((_, seat) => scarecrowsOf(sheet).filter(scared => scared === seat).length);
+
+/** A round is added, with who closed it and who took the scarecrow; and the last one is taken back. The lists stay the same length. */
+export const withRound = (sheet: Sheet, round: number[], closer: number | null = null, scarecrow: number | null = null): Sheet =>
+  ({ ...sheet, rounds: [...sheet.rounds, round], closers: [...closersOf(sheet), closer], scarecrows: [...scarecrowsOf(sheet), scarecrow] });
+export const withoutLastRound = (sheet: Sheet): Sheet =>
+  ({ ...sheet, rounds: sheet.rounds.slice(0, -1), closers: closersOf(sheet).slice(0, -1), scarecrows: scarecrowsOf(sheet).slice(0, -1) });
+
+// TORITO: six animals, each with the value printed on its cards. Whoever gathers nine of one takes the bull and
+// scores that animal's value; nobody else scores in that round.
 export const TORITO_ANIMALS = [
   { key: 'bull', points: 100 },
   { key: 'rabbit', points: 90 },
@@ -51,11 +62,12 @@ export const TORITO_ANIMALS = [
   { key: 'cat', points: 60 },
   { key: 'mouse', points: 50 },
 ] as const;
-/** What the scarecrow leaves: nothing. */
-export const TORITO_SCARECROW = 0;
 
-/** A TORITO round can be saved when every player has an animal or the scarecrow. */
-export const toritoReady = (picks: (number | null)[]): picks is number[] => picks.length > 0 && picks.every(pick => pick !== null);
+/** A TORITO round: the animal's points for whoever took the bull, and nothing for the rest. */
+export const toritoRound = (seats: number, winner: number, points: number): number[] => Array.from({ length: seats }, (_, seat) => (seat === winner ? points : 0));
+
+/** The animal a round was won with, by its points. */
+export const toritoAnimal = (points: number) => TORITO_ANIMALS.find(animal => animal.points === points) ?? null;
 
 export const totals = (sheet: Sheet): number[] => sheet.players.map((_, seat) => sheet.rounds.reduce((sum, round) => sum + round[seat], 0));
 

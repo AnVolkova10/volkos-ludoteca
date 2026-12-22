@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { TORITO_ANIMALS, closersOf, closes, emptyHand, emptySheet, flip7Points, isOver, isSheet, leaders, toggleNumber, toritoReady, totals, withRound, withoutLastRound } from '../src/domain/score.ts';
+import { SCORED_GAMES, TORITO_ANIMALS, closersOf, closes, emptyHand, emptySheet, flip7Points, isOver, isSheet, leaders, scarecrowsOf, scares, toggleNumber, toritoAnimal, toritoRound, totals, withRound, withoutLastRound } from '../src/domain/score.ts';
 
 test('FLIP 7: the numbers add up, x2 doubles them, the + cards come after, and seven numbers give 15 more', () => {
   assert.equal(flip7Points(emptyHand()), 0);
@@ -38,26 +38,34 @@ test('the totals, who is ahead, and when the game is over', () => {
   assert.deepEqual(totals({ players: ['A', 'B'], target: null, rounds: [[10, -20], [-5, 30]] }), [5, 10], 'points can be lost');
 });
 
-test('TORITO: six animals worth 100 to 50, and a round is ready when everyone has one or the scarecrow', () => {
+test('TORITO: only whoever takes the bull scores, the value of their animal, and it is played to 300', () => {
   assert.deepEqual(TORITO_ANIMALS.map(animal => animal.points), [100, 90, 80, 70, 60, 50]);
-  assert.equal(toritoReady([100, null, 0]), false);
-  assert.equal(toritoReady([100, 50, 0]), true, 'the scarecrow is a choice too: it scores nothing');
-  assert.equal(toritoReady([]), false);
+  assert.deepEqual(toritoRound(4, 2, 90), [0, 0, 90, 0]);
+  assert.equal(toritoAnimal(60).key, 'cat');
+  assert.equal(toritoAnimal(55), null);
+  assert.deepEqual([SCORED_GAMES.torito.target, SCORED_GAMES.torito.freeTarget], [300, true]);
+  let sheet = emptySheet(300);
+  sheet = { ...sheet, players: ['A', 'B', 'C'] };
+  for (const [winner, points, scarecrow] of [[0, 100, 2], [1, 90, null], [0, 80, 1], [2, 70, 0], [0, 100, 1]]) sheet = withRound(sheet, toritoRound(3, winner, points), winner, scarecrow);
+  assert.deepEqual(totals(sheet), [280, 90, 70]);
+  assert.equal(isOver(sheet), false);
+  sheet = withRound(sheet, toritoRound(3, 0, 50), 0, null);
+  assert.deepEqual([totals(sheet)[0], isOver(sheet), leaders(sheet)], [330, true, [0]]);
+  assert.deepEqual(closes(sheet), [4, 1, 1], 'how many bulls each one took');
+  assert.deepEqual(scares(sheet), [1, 2, 1], 'and how many scarecrows');
 });
 
-test('who closed each round is kept beside the points, and goes with the round when it is taken back', () => {
+test('who closed each round and who took the scarecrow are kept beside the points, and go with the round when it is taken back', () => {
   let sheet = { players: ['A', 'B', 'C'], target: 200, rounds: [[10, 20, 30]] };
-  assert.deepEqual(closersOf(sheet), [null], 'a sheet kept before this was noted has nobody');
-  sheet = withRound(sheet, [100, 0, 60], 0);
-  sheet = withRound(sheet, [0, 90, 50], 1);
-  sheet = withRound(sheet, [100, 70, 0], 0);
-  assert.deepEqual(closersOf(sheet), [null, 0, 1, 0]);
-  assert.deepEqual(closes(sheet), [2, 1, 0]);
-  assert.deepEqual(totals(sheet), [210, 180, 140]);
+  assert.deepEqual([closersOf(sheet), scarecrowsOf(sheet)], [[null], [null]], 'a sheet kept before this was noted has nobody');
+  sheet = withRound(sheet, [100, 0, 0], 0, 2);
+  sheet = withRound(sheet, [0, 90, 0], 1);
+  assert.deepEqual([closersOf(sheet), scarecrowsOf(sheet)], [[null, 0, 1], [null, 2, null]]);
   assert.equal(isSheet(sheet), true);
   sheet = withoutLastRound(sheet);
-  assert.deepEqual([sheet.rounds.length, closersOf(sheet)], [3, [null, 0, 1]]);
-  assert.equal(isSheet({ ...sheet, closers: [null, 0, 7] }), false, 'a closer who is not at the table is not a sheet');
+  assert.deepEqual([sheet.rounds.length, closersOf(sheet), scarecrowsOf(sheet)], [2, [null, 0], [null, 2]]);
+  assert.equal(isSheet({ ...sheet, closers: [null, 7] }), false, 'a closer who is not at the table is not a sheet');
+  assert.equal(isSheet({ ...sheet, scarecrows: [null, -1] }), false);
 });
 
 test('what is kept on the device is a sheet, or it is not used', () => {

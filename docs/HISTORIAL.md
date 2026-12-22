@@ -4,9 +4,9 @@ Registro de lo ya hecho. El plan vivo está en [TODO.md](../TODO.md), en la raí
 
 ## El anotador de TORITO (22/12/2026)
 
-- [x] Un anotador propio: un toque por jugador sobre el animal que puntúa, o el espantapájaros; quién agarró el torito rojo; los colores de la caja y de cada carta. El detalle, en [ANOTADOR.md](ANOTADOR.md).
+- [x] Un anotador propio, rehecho el mismo día por lo que corrigió Ángela: solo suma quien agarra el torito. Tres toques por ronda: quién lo agarró, con qué animal y, si se quiere, el espantapájaros. A 300. Los colores de la caja y de cada carta. El detalle, en [ANOTADOR.md](ANOTADOR.md).
 - [x] La carga libre de puntos, que usaba solo TORITO, se sacó.
-- [x] 150 tests, lint y build. Los anotadores, recorridos en un teléfono simulado: 34 comprobaciones.
+- [x] 150 tests, lint y build. Los anotadores, recorridos en un teléfono simulado: 32 comprobaciones.
 
 ## Después del Torneo I (20/12/2026)
 
