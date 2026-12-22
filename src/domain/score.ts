@@ -8,7 +8,8 @@ export const SCORED_GAMES: Record<string, ScoredGame> = {
   // FLIP 7 (The Op, 2024): the game ends at the end of the round in which someone reaches 200.
   flip7: { key: 'flip7', title: 'FLIP 7', entry: 'flip7', target: 200 },
   // TORITO (Neptuno Games, 2025): only whoever takes the bull scores in a round, the value of the animal they
-  // gathered. It is played to 300; the table can play to less (Ángela, 22/12).
+  // gathered; unless they held the scarecrow, and then nobody scores. Whoever is left without a bull takes the
+  // scarecrow into the next round. It is played to 300; the table can play to less (Ángela, 22/12).
   torito: { key: 'torito', title: 'TORITO', entry: 'torito', target: 300, freeTarget: true },
 };
 
@@ -62,6 +63,12 @@ export const TORITO_ANIMALS = [
   { key: 'cat', points: 60 },
   { key: 'mouse', points: 50 },
 ] as const;
+
+/**
+ * Who holds the scarecrow now: whoever was left with it in the last round, or null when that was not noted (and
+ * before the first round). Whoever holds it and takes the bull scores nothing (Ángela, 22/12).
+ */
+export const toritoHolder = (sheet: Sheet): number | null => scarecrowsOf(sheet).at(-1) ?? null;
 
 /** A TORITO round: the animal's points for whoever took the bull, and nothing for the rest. */
 export const toritoRound = (seats: number, winner: number, points: number): number[] => Array.from({ length: seats }, (_, seat) => (seat === winner ? points : 0));

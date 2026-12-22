@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { SCORED_GAMES, TORITO_ANIMALS, closersOf, closes, emptyHand, emptySheet, flip7Points, isOver, isSheet, leaders, scarecrowsOf, scares, toggleNumber, toritoAnimal, toritoRound, totals, withRound, withoutLastRound } from '../src/domain/score.ts';
+import { SCORED_GAMES, TORITO_ANIMALS, toritoHolder, closersOf, closes, emptyHand, emptySheet, flip7Points, isOver, isSheet, leaders, scarecrowsOf, scares, toggleNumber, toritoAnimal, toritoRound, totals, withRound, withoutLastRound } from '../src/domain/score.ts';
 
 test('FLIP 7: the numbers add up, x2 doubles them, the + cards come after, and seven numbers give 15 more', () => {
   assert.equal(flip7Points(emptyHand()), 0);
@@ -53,6 +53,19 @@ test('TORITO: only whoever takes the bull scores, the value of their animal, and
   assert.deepEqual([totals(sheet)[0], isOver(sheet), leaders(sheet)], [330, true, [0]]);
   assert.deepEqual(closes(sheet), [4, 1, 1], 'how many bulls each one took');
   assert.deepEqual(scares(sheet), [1, 2, 1], 'and how many scarecrows');
+});
+
+test('TORITO: the scarecrow stays with whoever was left with it, until the next round says otherwise', () => {
+  let sheet = { ...emptySheet(300), players: ['A', 'B', 'C'] };
+  assert.equal(toritoHolder(sheet), null, 'nobody holds it before the first round');
+  sheet = withRound(sheet, toritoRound(3, 0, 100), 0, 2);
+  assert.equal(toritoHolder(sheet), 2);
+  // C, who holds it, takes the bull: nobody scores, and the scarecrow goes to B.
+  sheet = withRound(sheet, toritoRound(3, 2, 0), 2, 1);
+  assert.deepEqual([totals(sheet), toritoHolder(sheet), closes(sheet)], [[100, 0, 0], 1, [1, 0, 1]]);
+  sheet = withRound(sheet, toritoRound(3, 0, 90), 0, null);
+  assert.equal(toritoHolder(sheet), null, 'a round where it was not said leaves it unknown');
+  assert.equal(toritoHolder(withoutLastRound(sheet)), 1, 'and taking that round back brings it back');
 });
 
 test('who closed each round and who took the scarecrow are kept beside the points, and go with the round when it is taken back', () => {

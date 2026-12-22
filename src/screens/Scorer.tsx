@@ -4,7 +4,7 @@ import { Icon } from '@/components/Icon';
 import { Sky } from '@/components/Sky';
 import { Sure } from '@/components/Sure';
 import { pageTitle } from '@/domain/format';
-import { FLIP7_NUMBERS, FLIP7_PLUS, TORITO_ANIMALS, closersOf, closes, emptyHand, emptySheet, flip7Points, isOver, isSheet, leaders, scarecrowsOf, scares, toggleNumber, toritoAnimal, toritoRound, totals, withRound, withoutLastRound, type Flip7Hand, type ScoredGame, type Sheet } from '@/domain/score';
+import { FLIP7_NUMBERS, FLIP7_PLUS, TORITO_ANIMALS, closersOf, closes, emptyHand, emptySheet, flip7Points, isOver, isSheet, leaders, scarecrowsOf, scares, toggleNumber, toritoAnimal, toritoHolder, toritoRound, totals, withRound, withoutLastRound, type Flip7Hand, type ScoredGame, type Sheet } from '@/domain/score';
 import { useT } from '@/i18n';
 import { usePrefs } from '@/store/usePrefs';
 import shell from './Bleff.module.css';
@@ -94,6 +94,8 @@ export default function Scorer({ game }: { game: ScoredGame }) {
   const scared = scares(sheet);
   const whoClosed = closersOf(sheet);
   const whoScared = scarecrowsOf(sheet);
+  // Who holds the scarecrow going into the round being scored: if they take the bull, they score nothing.
+  const holder = toritoHolder(sheet);
   const last = sheet.rounds.at(-1);
 
   const addPlayer = (event: FormEvent) => {
@@ -159,7 +161,13 @@ export default function Scorer({ game }: { game: ScoredGame }) {
             <p className={styles.stepOf}>{t.round(sheet.rounds.length + 1)}</p>
             <h2 className={styles.ask}>{t.whoWon}</h2>
             <div className={styles.choices}>
-              {sheet.players.map((player, index) => <button key={player} type="button" className={styles.choice} onClick={() => setTorito({ ...torito, winner: index })}>{player}</button>)}
+              {sheet.players.map((player, index) => (
+                // Whoever holds the scarecrow says so on their button: touching it skips the animal, as they score nothing.
+                <button key={player} type="button" className={styles.choice} data-scared={index === holder} onClick={() => setTorito({ winner: index, points: index === holder ? 0 : null, scarecrow: null })}>
+                  <span>{player}</span>
+                  {index === holder && <em><Icon name="scarecrow" size={18} />{t.hasScarecrow}</em>}
+                </button>
+              ))}
             </div>
             <button type="button" className={shell.secondary} onClick={close}>{t.cancel}</button>
           </section>
@@ -187,20 +195,30 @@ export default function Scorer({ game }: { game: ScoredGame }) {
           return (
             <section className={`${shell.card} surface ${styles.step}`}>
               <p className={styles.stepOf}>{t.round(sheet.rounds.length + 1)}</p>
-              <div className={styles.won} style={look ? tone(look.colour) : undefined}>
-                <span aria-hidden="true">{look?.sign}</span>
-                <p><strong>{sheet.players[winner]}</strong><em>{animal ? t.animals[animal.key] : ''}</em></p>
-                <b>+{torito.points}</b>
-              </div>
+              {animal ? (
+                <div className={styles.won} style={look ? tone(look.colour) : undefined}>
+                  <span aria-hidden="true">{look?.sign}</span>
+                  <p><strong>{sheet.players[winner]}</strong><em>{t.animals[animal.key]}</em></p>
+                  <b>+{torito.points}</b>
+                </div>
+              ) : (
+                // They took the bull holding the scarecrow: no animal, no points.
+                <div className={styles.won} data-scared="true">
+                  <span aria-hidden="true"><Icon name="scarecrow" size={40} /></span>
+                  <p><strong>{sheet.players[winner]}</strong><em>{t.hadScarecrow}</em></p>
+                  <b>+0</b>
+                </div>
+              )}
               <div className={styles.scare} role="group" aria-label={t.scarecrowAsk}>
-                <p className={shell.label}>{t.scarecrowAsk}</p>
+                <p className={shell.label}><Icon name="scarecrow" size={16} /> {t.scarecrowAsk}</p>
                 <div className={styles.chips}>
                   <button type="button" className={styles.chip} aria-pressed={torito.scarecrow === null} onClick={() => setTorito({ ...torito, scarecrow: null })}>{t.nobody}</button>
                   {sheet.players.map((player, index) => index !== winner && <button key={player} type="button" className={styles.chip} aria-pressed={torito.scarecrow === index} onClick={() => setTorito({ ...torito, scarecrow: index })}>{player}</button>)}
                 </div>
               </div>
+              <p className={shell.small}>{t.scarecrowHelp}</p>
               <div className={styles.steps}>
-                <button type="button" className={shell.secondary} onClick={() => setTorito({ ...torito, points: null, scarecrow: null })}>{t.back}</button>
+                <button type="button" className={shell.secondary} onClick={() => setTorito({ winner: animal ? winner : null, points: null, scarecrow: null })}>{t.back}</button>
                 <button type="button" className={shell.primary} onClick={() => save(toritoRound(sheet.players.length, winner, torito.points ?? 0), winner, torito.scarecrow)}>{t.save}</button>
               </div>
             </section>
@@ -248,7 +266,8 @@ export default function Scorer({ game }: { game: ScoredGame }) {
                     {/* What the last round gave. In TORITO only one scores: the rest show nothing, not a zero. */}
                     {last && (game.entry !== 'torito' || last[index] > 0) && <i>{last[index] >= 0 ? `+${last[index]}` : last[index]}</i>}
                     {closed[index] > 0 && <em title={t.redBulls(closed[index])} aria-label={t.redBulls(closed[index])}>🐂 {closed[index]}</em>}
-                    {scared[index] > 0 && <em data-kind="scarecrow" title={t.scarecrows(scared[index])} aria-label={t.scarecrows(scared[index])}>✕ {scared[index]}</em>}
+                    {scared[index] > 0 && <em data-kind="scarecrow" title={t.scarecrows(scared[index])} aria-label={t.scarecrows(scared[index])}><Icon name="scarecrow" size={15} /> {scared[index]}</em>}
+                    {started && !over && index === holder && <em data-kind="holder">{t.hasScarecrow}</em>}
                   </span>
                   {sheet.target !== null && !over && <small>{t.toGo(Math.max(0, sheet.target - points[index]))}</small>}
                   <b>{points[index]}</b>
@@ -271,10 +290,10 @@ export default function Scorer({ game }: { game: ScoredGame }) {
                     const animal = winner === null ? null : toritoAnimal(round[winner]);
                     return (
                       <li key={index}>
-                        <span aria-hidden="true">{animal ? TORITO_LOOK[animal.key].sign : '·'}</span>
+                        <span aria-hidden="true">{animal ? TORITO_LOOK[animal.key].sign : <Icon name="scarecrow" size={22} />}</span>
                         <p>
                           <strong>{winner === null ? '—' : sheet.players[winner]}</strong>
-                          {animal && <em>{t.animals[animal.key]}</em>}
+                          <em>{animal ? t.animals[animal.key] : t.hadScarecrow}</em>
                           {whoScared[index] !== null && <small>{t.scarecrowOf(sheet.players[whoScared[index] ?? 0])}</small>}
                         </p>
                         <b>+{winner === null ? 0 : round[winner]}</b>

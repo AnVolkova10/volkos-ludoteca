@@ -40,9 +40,9 @@ Tiene un anotador propio desde el 22/12. La primera versión de ese día estaba 
 
 **Cómo anota una ronda,** en tres toques:
 
-1. **¿Quién agarró el torito?** Un botón por jugador.
+1. **¿Quién agarró el torito?** Un botón por jugador. El de quien tiene el espantapájaros lo dice.
 2. **¿Con qué animal?** Seis fichas, cada una con el color de sus cartas y su valor.
-3. La ronda, dicha de vuelta («Ana, Toro, +100»), y **¿quién se quedó con el espantapájaros?**, que se puede no anotar. «Guardar la ronda».
+3. La ronda, dicha de vuelta («Ana, Toro, +100»), y **¿quién se queda con el espantapájaros?**, que se puede no anotar. «Guardar la ronda».
 
 | Animal | Puntos | Color de sus cartas |
 |---|---|---|
@@ -53,15 +53,22 @@ Tiene un anotador propio desde el 22/12. La primera versión de ese día estaba 
 | Gata | 60 | Celeste |
 | Ratón | 50 | Rosa |
 
-Solo suma quien agarró el torito. El espantapájaros no cambia los puntos: queda anotado. La tabla muestra el total, cuánto falta, cuántos toritos agarró cada uno y cuántas veces se quedó con el espantapájaros; «Rondas» lista quién agarró el torito en cada una y con qué animal. Se juega a 300, y la mesa puede cambiarlo (en el Torneo I jugaron a 200).
+Solo suma quien agarró el torito. La tabla muestra el total, cuánto falta, cuántos toritos agarró cada uno, cuántas veces se quedó con el espantapájaros y quién lo tiene ahora; «Rondas» lista quién agarró el torito en cada una y con qué animal. Se juega a 300, y la mesa puede cambiarlo (en el Torneo I jugaron a 200).
+
+**El espantapájaros** (Ángela, 22/12: «Yo tengo el espantapájaros. Llego, agarré el torito rojo, y no sumo puntos. Y el espantapájaros pasa para el que no lo agarró. Por eso está bueno marcar quién se queda con el espantapájaros»):
+
+- Al final de cada ronda se lo lleva quien se quedó sin torito. El anotador recuerda quién lo tiene.
+- Si quien lo tiene agarra el torito en la ronda siguiente, no suma: al tocar su nombre, el anotador saltea el animal y anota la ronda en cero. El torito igual le cuenta en sus estadísticas.
+- Si en una ronda no se anota quién se lo queda, el anotador deja de saber quién lo tiene, y no le quita puntos a nadie.
+- No hay un emoji de espantapájaros: es un dibujo propio, en `src/components/Icon.tsx`.
 
 **De dónde salen las reglas.** Claude no tiene el reglamento: no está escrito en la web (la ficha de la editorial y las tiendas solo lo describen, y el link de la ficha es un video) y en las fotos de Ángela están la caja, las fichas y las cartas, no el manual. Lo que se usó:
 
 - Los valores y los colores, de las cartas (fotos del 22/12).
-- De Ángela: solo suma quien agarra el torito, el valor de su animal; se juega a 300; el espantapájaros se dice.
+- De Ángela: solo suma quien agarra el torito, el valor de su animal; se juega a 300; quien tiene el espantapájaros y agarra el torito no suma, y el espantapájaros pasa a quien se quedó sin torito.
 - Una tienda (Ludogonia) dice que los demás agarran un torito blanco y negro «para no quedarse sin ficha y poder puntuar». De ahí salió el error de la primera versión, que les sumaba un animal a todos. No es así como se juega.
 
-Queda sin saber, hasta ver el manual: qué hace exactamente el espantapájaros (si quita algo o solo deja sin ganar) y para qué sirven los toritos negros.
+Queda sin saber, hasta ver el manual: para qué sirven los toritos negros. El anotador no lo necesita.
 
 **Cómo se ve:** el negro de la caja con líneas crema, y tarjetas crema con rojo, naranja y celeste. Los animales son pictogramas comunes (emoji), no los dibujos del juego: no se copió el logo, ni las ilustraciones ni las cartas.
 
