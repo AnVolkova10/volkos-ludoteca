@@ -69,7 +69,7 @@ node scripts/seal-pawn.mjs --quitar             # borra el archivo sellado
 
 ## Qué falta
 
-- Que Ángela compare el tablero de `.data/peon/campana-1.json` con su hoja impresa: se copió de una captura.
-- Confirmar con el reglamento el crédito a los autores.
-- Jugarlo en un celular de verdad: todo se probó en Chrome de escritorio simulando tamaños.
+- Ángela comparó el tablero con su hoja impresa, confirmó el crédito a los autores con el reglamento y lo jugó en su celular (28/12).
+- Las dudas de reglas de la tabla de arriba, para la editorial.
 - Si la editorial dice que sí: las demás hojas, comparar puntajes de la hoja de la semana y comprar vidas con monedas entre hojas.
+- Bajar la muestra cuando corresponda: `node scripts/seal-pawn.mjs --quitar`, y publicar.

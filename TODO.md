@@ -265,7 +265,7 @@ Pedido de Ángela: pasar a la web un juego para una persona, de tirar dados y an
 - [x] Nada se corre de lugar cuando cambia un número o se tira el dado: el renglón de qué hacer y el botón tienen lugar fijo.
 - [x] Para mostrarla sin subir la hoja: `node scripts/seal-pawn.mjs --hasta AAAA-MM-DD` la cifra en `public/peon/hojas.sealed` y da el link con la llave (`#/peon?llave=…`). Sin la llave la página no muestra nada; pasada la fecha, avisa que la muestra ya no está; `--quitar` la baja. La hoja sigue sin ir a git tal cual.
 - [x] Un cartel dice qué es: debajo del título, «versión web de prueba», y la primera vez que alguien entra, un panel «Qué es esto» (una prueba hecha para el autor, que no se vende ni está publicada, con el diseño sin trabajar). Las reglas, en el botón «?».
-- [x] **No está enlazada desde ninguna ficha** (no figura en `src/domain/miniApps.ts`) y **la hoja del juego no está en git**: vive en `.data/peon/`, con las reglas escritas y las dudas (`.data/peon/REGLAS.md`). **Todavía no está publicada:** cuando se publique, sin la llave del link la página va a decir que no hay ninguna hoja. Es contenido de la editorial.
+- [x] **No está enlazada desde ninguna ficha** (no figura en `src/domain/miniApps.ts`) y **la hoja del juego no está en git**: vive en `.data/peon/`, con las reglas escritas y las dudas (`.data/peon/REGLAS.md`). Publicada el 28/12 con la hoja sellada: sin la llave del link la página dice que no hay ninguna hoja. Es contenido de la editorial.
 - [x] Revisada el 28/12 por la sesión de Volkoteca, que encontró tres fallas, ya arregladas y con prueba donde se puede: «Empezar de nuevo» con el dado en el aire traía de vuelta la partida anterior; un movimiento cobraba una vida donde la regla dice que el camino se cierra (ahora el peón se detiene antes); y no se ofrecía una dirección cuando la moneda para pagar una casilla usada se juntaba en ese mismo movimiento.
 - [x] Con su doc, [docs/PEON.md](docs/PEON.md), y su fila en [docs/TITULOS.md](docs/TITULOS.md).
 
@@ -296,8 +296,7 @@ Ver [docs/TORNEO.md](docs/TORNEO.md).
 
 | Qué | Quién decide | Default para seguir |
 |---|---|---|
-| La Campaña del Peón (28/12): publicar la muestra. Es subir los commits y la hoja sellada; hace público el nombre del juego, el crédito y el resumen de reglas, y deja la hoja cifrada en el historial ([docs/PEON.md](docs/PEON.md)) | Ángela | No se publica hasta que lo diga |
-| La Campaña del Peón: el tablero de `.data/peon/campana-1.json` se copió de una captura, y falta confirmar el crédito a los autores | Ángela | Compararlos con la hoja impresa y el reglamento antes de mostrarla |
+| La Campaña del Peón: la muestra está publicada desde el 28/12, sellada, con aviso de vencimiento el 31/1/2027 ([docs/PEON.md](docs/PEON.md)). Ángela dijo que sí después de comparar el tablero y el crédito y de jugarla en su celular. Cuándo se baja | Ángela | Se baja cuando la editorial lo pida o ella lo diga: `node scripts/seal-pawn.mjs --quitar` y publicar. Revisarlo el 31/1/2027 |
 | La Campaña del Peón: las dudas de reglas de la tabla de [docs/PEON.md](docs/PEON.md), empezando por si el 2 es un salto de caballo o dos | La editorial | Vale lo que está en `PAWN_RULES` |
 | La Campaña del Peón, si la editorial dice que sí: las demás hojas (son datos), comparar puntajes de la hoja de la semana y comprar vidas con monedas entre hojas | Ángela y la editorial | No se hace todavía |
 | La pestaña vacía «Hoja 1» de la planilla | Ángela | Queda: no molesta, y no se borra nada suyo sin pedirlo |
