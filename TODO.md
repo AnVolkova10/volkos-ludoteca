@@ -258,6 +258,9 @@ Pedido de Ángela: pasar a la web un juego para una persona, de tirar dados y an
 - [x] Veintitrés pruebas, una por regla (`tests/pawn.test.mjs`), con tableros inventados.
 - [x] La pantalla, en `#/peon` (`src/screens/Pawn.tsx`): el juego tira los dados, solo ofrece las jugadas que se pueden hacer, lleva las vidas, las monedas y el reloj, y guarda la partida y la mejor marca en el dispositivo. En español y en inglés. Los dibujos son propios.
 - [x] No tiene «deshacer», a propósito: es lo que hace que una partida ganada valga.
+- [x] Entra entera en la pantalla, sin scrollear: en el celular las partes van apiladas y se juega tocando las casillas iluminadas; en una pantalla ancha el tablero va a la izquierda y lo demás al costado, con flechas. El tablero ocupa lo que sobra. Probado con partidas automáticas en seis tamaños, de 360 × 560 a 1920 × 950.
+- [x] En una batalla y en un cofre el juego se detiene y tira quien juega: primero su dado, después el del rival. Los números ya los resolvió el motor al mover; la pantalla los muestra de a uno y las vidas y monedas esperan al dado.
+- [x] Un cartel dice qué es: debajo del título, «versión web de prueba», y la primera vez que alguien entra, un panel «Qué es esto» (una prueba hecha para el autor, que no se vende ni está publicada, con el diseño sin trabajar). Las reglas, en el botón «?».
 - [x] **No está enlazada desde ninguna ficha** (no figura en `src/domain/miniApps.ts`) y **la hoja del juego no está en git**: vive en `.data/peon/`, con las reglas escritas y las dudas (`.data/peon/REGLAS.md`). En el sitio publicado la página dice que no hay ninguna hoja cargada. Es contenido de la editorial: se publica cuando ellos digan que sí.
 
 Queda para cuando conteste la editorial, anotado en «Cosas por cerrar»: las dudas de reglas de `.data/peon/REGLAS.md`, cómo se les muestra, y las demás hojas.
