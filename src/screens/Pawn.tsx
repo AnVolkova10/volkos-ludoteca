@@ -138,14 +138,15 @@ function Game({ level }: { level: PawnLevel }) {
 
   useEffect(() => { localStorage.setItem(gameKey(level), JSON.stringify(kept)); }, [kept, level]);
 
-  // The clock runs while the sheet is being played and the page is in view.
+  // The clock runs while the sheet is being played, the page is in view and nothing is being read over the game.
+  const reading = panel !== null;
   useEffect(() => {
-    if (!playing) return;
+    if (!playing || reading) return;
     const id = window.setInterval(() => {
       if (document.visibilityState === 'visible') setKept(now => ({ ...now, seconds: now.seconds + 1 }));
     }, 1000);
     return () => window.clearInterval(id);
-  }, [playing]);
+  }, [playing, reading]);
 
   const play = (next: PawnState) => {
     setArmed(false);
@@ -275,7 +276,7 @@ function Game({ level }: { level: PawnLevel }) {
                   )))}
               </div>
             )}
-            {move && <p className={styles.hint}>{t.tapSquare}</p>}
+            {move && <p className={styles.hint} data-spare={state.events.length > 0}>{t.tapSquare}</p>}
           </>
         )}
         {over && (

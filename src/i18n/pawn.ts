@@ -74,11 +74,11 @@ const ARROWS_EN: Record<string, string> = {
 const es: PawnDictionary = {
   home: 'Volkoteca',
   title: 'La Campaña del Peón',
-  credit: 'Un juego de Adrián Cassi · Yovosgalo',
+  credit: 'Un juego de Adrián Cassi y Georgina Beacon · Yovosgalo',
   sample: 'versión web de prueba',
   aboutTitle: 'Qué es esto',
   about: [
-    'Una prueba de la Campaña 1 en la web, hecha para mostrársela a Adrián Cassi, el autor del juego.',
+    'Una prueba de la Campaña 1 en la web, hecha para mostrársela a Adrián Cassi, de Yovosgalo.',
     'Es un prototipo: no se vende ni está publicado, y el diseño todavía no está trabajado. Muestra lo que se podría hacer con su dirección.',
     'El juego es de papel, lápiz y dado, y eso no cambia. La idea es sumarle una línea web: las mismas hojas, para jugarlas también desde el celular.',
   ],
@@ -97,7 +97,7 @@ const es: PawnDictionary = {
   straight: n => `${n} en línea recta`,
   diagonal: n => `${n} en diagonal`,
   knight: left => (left === 2 ? 'Dos saltos de caballo' : 'Un salto más'),
-  turnAtEdge: n => `Llegaste al borde: girá. Te quedan ${n}`,
+  turnAtEdge: n => `Llegaste al borde: girá. ${n === 1 ? 'Te queda 1' : `Te quedan ${n}`}`,
   pick: 'Elegí hacia dónde',
   leave: 'Terminar la campaña',
   keepPlaying: 'o seguí jugando',
@@ -164,12 +164,12 @@ const es: PawnDictionary = {
 const en: PawnDictionary = {
   home: 'Volkoteca',
   title: 'La Campaña del Peón',
-  credit: 'A game by Adrián Cassi · Yovosgalo',
+  credit: 'A game by Adrián Cassi and Georgina Beacon · Yovosgalo',
   sample: 'trial web version',
   aboutTitle: 'What this is',
   about: [
-    'A trial of Campaign 1 on the web, made to show it to Adrián Cassi, the author of the game.',
-    'It is a prototype: it is not for sale or published, and the design has not been worked on yet. It shows what could be done under his direction.',
+    'A trial of Campaign 1 on the web, made to show it to Adrián Cassi, of Yovosgalo.',
+    'It is a prototype: it is not for sale or published, and the design has not been worked on yet. It shows what could be done under their direction.',
     'The game is paper, pencil and a die, and that does not change. The idea is to add a web line: the same sheets, to play them on a phone as well.',
   ],
   play: 'Play',
