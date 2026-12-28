@@ -86,24 +86,25 @@ test('in a corner, on a diagonal, the only way is back, and it is paid for', () 
   assert.equal(back.coins, 19);
 });
 
-test('a knight jumps twice, and only where it ends counts (the author, by mail)', () => {
-  const level = board([{ kind: 'virus', row: 4, col: 3 }, { kind: 'coin', row: 2, col: 4 }]);
+test('a 2 is one knight move: what it flies over is skipped, and where it lands counts (the author, by mail)', () => {
+  const level = board([{ kind: 'virus', row: 5, col: 4 }, { kind: 'coin', row: 4, col: 3 }]);
   const rolled = rollPawn(startPawn(level), 2);
+  assert.equal(PAWN_RULES.knightJumps, 1);
   assert.ok(jumps(rolled).some(cell => cell.row === 4 && cell.col === 3));
-  const middle = jumpPawn(rolled, { row: 4, col: 3 }, none);
-  assert.equal(middle.hearts, 10, 'the virus under the first jump is skipped');
-  assert.ok(!middle.used.includes('4,3'), 'and the square is not used');
-  const landed = jumpPawn(middle, { row: 2, col: 4 }, none);
-  at(landed, 2, 4);
-  assert.equal(landed.coins, 21);
-  assert.ok(landed.used.includes('2,4'));
+  const landed = jumpPawn(rolled, { row: 4, col: 3 }, none);
+  at(landed, 4, 3);
+  assert.equal(landed.hearts, 10, 'the virus it flew over is skipped');
+  assert.ok(!landed.used.includes('5,4'), 'and that square is not used');
+  assert.equal(landed.coins, 21, 'the coin it landed on is taken');
+  assert.ok(landed.used.includes('4,3'));
+  assert.equal(landed.move, null);
   assert.equal(landed.turns, 1);
 });
 
 test('a knight goes over used squares for free, and pays only if it ends on one', () => {
   const start = startPawn(board());
-  const away = jumpPawn(jumpPawn(rollPawn(start, 2), { row: 4, col: 3 }, none), { row: 2, col: 4 }, none);
-  const home = jumpPawn(jumpPawn(rollPawn(away, 2), { row: 4, col: 5 }, none), { row: 6, col: 4 }, none);
+  const away = jumpPawn(rollPawn(start, 2), { row: 4, col: 3 }, none);
+  const home = jumpPawn(rollPawn(away, 2), { row: 6, col: 4 }, none);
   at(home, 6, 4);
   assert.equal(home.revisits, 1, 'it ended on its starting square');
   assert.equal(home.coins, 19);

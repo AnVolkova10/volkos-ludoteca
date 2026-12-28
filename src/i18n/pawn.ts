@@ -1,4 +1,4 @@
-import type { PawnEvent, PawnState } from '@/domain/pawn';
+import { PAWN_RULES, type PawnEvent, type PawnState } from '@/domain/pawn';
 import type { Lang } from '@/types';
 
 // The pawn's solo game, in English and rioplatense Spanish. It has its own small dictionary: the page is a sample,
@@ -12,6 +12,7 @@ export interface PawnDictionary {
   about: string[];
   play: string;
   noSheets: string;
+  expired: string;
   hearts: string;
   coins: string;
   key: string;
@@ -74,16 +75,17 @@ const ARROWS_EN: Record<string, string> = {
 const es: PawnDictionary = {
   home: 'Volkoteca',
   title: 'La Campaña del Peón',
-  credit: 'Un juego de Adrián Cassi y Georgina Beacon · Yovosgalo',
+  credit: 'La Campaña del Peón es un juego de Adrián Cassi y Georgina Beacon, de Yovosgalo.',
   sample: 'versión web de prueba',
   aboutTitle: 'Qué es esto',
   about: [
-    'Una prueba de la Campaña 1 en la web, hecha para mostrársela a Adrián Cassi, de Yovosgalo.',
-    'Es un prototipo: no se vende ni está publicado, y el diseño todavía no está trabajado. Muestra lo que se podría hacer con su dirección.',
-    'El juego es de papel, lápiz y dado, y eso no cambia. La idea es sumarle una línea web: las mismas hojas, para jugarlas también desde el celular.',
+    'Una versión web de prueba de la Campaña 1, hecha para mostrársela a Adrián Cassi, de Yovosgalo.',
+    'Es una muestra, no un producto: no se vende, no está enlazada desde ningún lado y esta dirección es temporal. Los dibujos y el diseño son una propuesta; lo definitivo se haría con su dirección.',
+    'El juego es de papel, lápiz y dado, y eso no cambia. La idea es sumar una línea web: las mismas hojas, de este juego y de los demás, para jugarlas también desde el celular.',
   ],
   play: 'Jugar',
   noSheets: 'No hay ninguna hoja cargada en este dispositivo.',
+  expired: 'Esta muestra estuvo disponible por un tiempo y ya no lo está.',
   hearts: 'Vidas',
   coins: 'Monedas',
   key: 'Llave',
@@ -96,8 +98,8 @@ const es: PawnDictionary = {
   rolling: 'Tirando…',
   straight: n => `${n} en línea recta`,
   diagonal: n => `${n} en diagonal`,
-  knight: left => (left === 2 ? 'Dos saltos de caballo' : 'Un salto más'),
-  turnAtEdge: n => `Llegaste al borde: girá. ${n === 1 ? 'Te queda 1' : `Te quedan ${n}`}`,
+  knight: left => (left < PAWN_RULES.knightJumps ? 'Un salto más' : left === 1 ? 'Un salto de caballo' : 'Dos saltos de caballo'),
+  turnAtEdge: n => `Borde: girá. ${n === 1 ? 'Queda 1' : `Quedan ${n}`}`,
   pick: 'Elegí hacia dónde',
   leave: 'Terminar la campaña',
   keepPlaying: 'o seguí jugando',
@@ -127,8 +129,8 @@ const es: PawnDictionary = {
   noCheat: 'El juego tira los dados y solo deja hacer jugadas válidas. No hay deshacer: si ganás, ganaste.',
   howTitle: 'Cómo se juega',
   how: [
-    'Con 1, 3 o 5 avanzás esa cantidad en línea recta. Con 4 o 6, en diagonal. Con 2, dos saltos de caballo.',
-    'Todo lo que pisás cuenta. El caballo salta: solo cuenta donde termina.',
+    'Con 1, 3 o 5 avanzás esa cantidad en línea recta. Con 4 o 6, en diagonal. Con 2, un salto de caballo.',
+    'Todo lo que pisás cuenta. El caballo salta: solo cuenta donde cae.',
     'Volver a pisar una casilla cuesta: tres veces una moneda, dos veces una vida. Una sexta no se puede.',
     'Liberá a la pieza enjaulada, con la llave o con 8 monedas, y llegá a la salida o a una casilla de al lado.',
   ],
@@ -158,22 +160,23 @@ const es: PawnDictionary = {
       case 'exit': return 'Llegaste a la salida';
     }
   },
-  status: state => (state.freed ? 'Llegá a la salida o a una casilla de al lado.' : 'Primero liberá a la pieza enjaulada.'),
+  status: state => (state.freed ? 'Ahora, llegá a la salida' : 'Liberá a la pieza enjaulada'),
 };
 
 const en: PawnDictionary = {
   home: 'Volkoteca',
   title: 'La Campaña del Peón',
-  credit: 'A game by Adrián Cassi and Georgina Beacon · Yovosgalo',
+  credit: 'La Campaña del Peón is a game by Adrián Cassi and Georgina Beacon, of Yovosgalo.',
   sample: 'trial web version',
   aboutTitle: 'What this is',
   about: [
-    'A trial of Campaign 1 on the web, made to show it to Adrián Cassi, of Yovosgalo.',
-    'It is a prototype: it is not for sale or published, and the design has not been worked on yet. It shows what could be done under their direction.',
-    'The game is paper, pencil and a die, and that does not change. The idea is to add a web line: the same sheets, to play them on a phone as well.',
+    'A trial web version of Campaign 1, made to show it to Adrián Cassi, of Yovosgalo.',
+    'It is a sample, not a product: it is not for sale, nothing links to it and this address is temporary. The drawings and the design are a proposal; the final ones would be made under their direction.',
+    'The game is paper, pencil and a die, and that does not change. The idea is to add a web line: the same sheets, of this game and the others, to play them on a phone as well.',
   ],
   play: 'Play',
   noSheets: 'There is no sheet on this device.',
+  expired: 'This sample was available for a while and no longer is.',
   hearts: 'Lives',
   coins: 'Coins',
   key: 'Key',
@@ -186,8 +189,8 @@ const en: PawnDictionary = {
   rolling: 'Rolling…',
   straight: n => `${n} in a straight line`,
   diagonal: n => `${n} on a diagonal`,
-  knight: left => (left === 2 ? 'Two knight jumps' : 'One more jump'),
-  turnAtEdge: n => `You reached the edge: turn. ${n} left`,
+  knight: left => (left < PAWN_RULES.knightJumps ? 'One more jump' : left === 1 ? 'A knight move' : 'Two knight jumps'),
+  turnAtEdge: n => `Edge: turn. ${n} left`,
   pick: 'Choose where to go',
   leave: 'End the campaign',
   keepPlaying: 'or keep playing',
@@ -217,8 +220,8 @@ const en: PawnDictionary = {
   noCheat: 'The game rolls the dice and only allows valid moves. There is no undo: if you win, you won.',
   howTitle: 'How to play',
   how: [
-    'With 1, 3 or 5 you move that many squares in a straight line. With 4 or 6, on a diagonal. With 2, two knight jumps.',
-    'Everything you step on counts. The knight jumps: only where it ends counts.',
+    'With 1, 3 or 5 you move that many squares in a straight line. With 4 or 6, on a diagonal. With 2, one knight move.',
+    'Everything you step on counts. The knight jumps: only where it lands counts.',
     'Stepping again on a square costs: a coin three times, a life twice. A sixth time is not allowed.',
     'Free the caged piece, with the key or with 8 coins, and reach the way out or a square beside it.',
   ],
@@ -248,7 +251,7 @@ const en: PawnDictionary = {
       case 'exit': return 'You reached the way out';
     }
   },
-  status: state => (state.freed ? 'Reach the way out or a square beside it.' : 'First free the caged piece.'),
+  status: state => (state.freed ? 'Now reach the way out' : 'Free the caged piece'),
 };
 
 export const PAWN_TEXT: Record<Lang, PawnDictionary> = { es, en };

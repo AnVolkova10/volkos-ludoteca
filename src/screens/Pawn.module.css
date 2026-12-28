@@ -1,141 +1,229 @@
-/* The pawn's solo game. Everything is in view at once: the page is as tall as the screen and the board takes what is
-   left. On a phone the parts are stacked; on a wide screen the board is on the left and the rest beside it. */
-.page { display: flex; flex-direction: column; height: 100dvh; overflow: hidden; color: var(--ink); }
+/* The pawn's solo game, as what it is: a printed sheet played with a pen. White paper, signs and letters in black
+   ink, and in ballpoint blue everything the player does. Everything is in view at once: the page is as tall as the
+   screen and the board takes what is left. On a phone the parts are stacked; on a wide screen the board is on the
+   left and the rest beside it. */
+.page { position: relative; display: flex; flex-direction: column; height: 100dvh; overflow: hidden; background: #fff; color: var(--ink); font-variant-numeric: lining-nums; }
+/* The grain of the paper: barely there. */
+.page::before { content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: 0.5; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .08 0 0 0 0 .09 0 0 0 0 .11 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E"); }
+.nav, .main { position: relative; z-index: 1; }
 .nav { display: flex; flex: none; align-items: center; justify-content: space-between; gap: 12px; width: 100%; max-width: 680px; margin: 0 auto; padding: calc(6px + env(safe-area-inset-top, 0px)) 14px 0; }
 .main { display: flex; flex: 1; min-height: 0; padding: 4px 14px calc(10px + var(--safe-bottom, 0px)); }
-.game { display: grid; grid-template-rows: auto auto minmax(0, 1fr) 164px; gap: 8px; width: 100%; max-width: 680px; min-height: 0; margin: 0 auto; }
+.game { display: grid; grid-template-rows: auto auto minmax(0, 1fr) 172px; gap: 8px; width: 100%; max-width: 680px; min-height: 0; margin: 0 auto; }
+
+/* Nothing to play: a line in the middle of the sheet. */
+.empty { margin: auto; max-width: 30ch; font-size: 17px; font-style: italic; line-height: 1.350; text-align: center; color: var(--muted); }
+
+/* What the pen writes. */
+.written, .scribble, .events, .note, .left, .best span, .totals { font-family: var(--font-hand); color: var(--accent); }
 
 .head { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 0 2px; }
 .head > div { flex: 1; min-width: 0; }
-.head h1 { font-size: 24px; font-weight: 800; font-stretch: 78%; line-height: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.head p { margin-top: 3px; font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.head .clock { display: grid; flex: none; justify-items: end; gap: 2px; margin: 0; font-size: 12.500px; font-weight: 650; font-variant-numeric: tabular-nums; }
-.helpButton { display: grid; flex: none; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: color-mix(in srgb, var(--surface) 76%, transparent); box-shadow: inset 0 0 0 1.500px var(--line); font-size: 18px; font-weight: 800; }
+.head h1 { font-size: 25px; font-weight: 600; font-style: italic; line-height: 1.050; letter-spacing: -0.010em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.head p { display: flex; align-items: baseline; gap: 8px; margin-top: 1px; font-size: 13px; color: var(--muted); white-space: nowrap; }
+/* A note added by hand beside the printed name of the sheet. */
+.scribble { display: inline-block; font-size: 19px; font-weight: 600; line-height: 1; rotate: -2deg; translate: 0 -1px; }
+.head .clock { display: grid; flex: none; justify-items: end; gap: 1px; margin: 0; font-size: 13px; font-weight: 500; font-variant-numeric: lining-nums tabular-nums; }
+.clock span { display: inline-flex; align-items: center; gap: 4px; }
+.helpButton { display: grid; flex: none; place-items: center; width: 36px; height: 36px; border: 1.500px solid var(--ink); border-radius: 50%; font-size: 19px; font-weight: 600; font-style: italic; line-height: 1; }
 
-/* What the pawn carries, on one line. */
-.stats { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 12px; border-radius: 14px; background: color-mix(in srgb, var(--surface) 76%, transparent); box-shadow: inset 0 0 0 1px var(--line); }
-.stat { display: flex; align-items: center; gap: 4px; font-size: 18px; line-height: 1; }
-.stat strong { font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; }
-.stat[data-off='true'] { opacity: 0.3; filter: grayscale(1); }
-.name { display: none; font-size: 11px; font-weight: 650; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
+/* What the pawn carries, on one line: a row of the sheet between two rules, the figures filled in by hand. */
+.stats { display: flex; align-items: center; justify-content: space-between; gap: 8px; height: 40px; padding: 0 4px; border-top: 1.500px solid var(--ink); border-bottom: 1.500px solid var(--ink); }
+.stat { display: flex; align-items: center; gap: 5px; line-height: 1; }
+.stat .sign { width: 21px; height: 21px; }
+.stat[data-off='true'] .sign { opacity: 0.280; }
+.held { position: relative; display: grid; }
+.name { display: none; font-size: 12.500px; font-style: italic; color: var(--muted); }
+.written { position: relative; display: inline-block; min-width: 0.950em; font-size: 29px; font-weight: 700; line-height: 0.800; white-space: nowrap; }
+.written b { display: inline-block; font-weight: inherit; }
+.written b[data-new='true'] { animation: write 380ms 480ms ease-out both; }
+/* The figure that was: struck out where it stands, then gone, and the new one written in its place. Nothing around
+   it moves. */
+.written s { position: absolute; left: 0; top: 0; text-decoration: none; animation: gone 620ms ease-in forwards; }
+.written s::after { content: ''; position: absolute; left: -2px; right: -2px; top: 50%; height: 2px; border-radius: 2px; background: currentColor; rotate: -8deg; transform-origin: left; animation: strike 200ms ease-out both; }
+@keyframes write { from { clip-path: inset(-20% 100% -20% 0); } to { clip-path: inset(-20% -20% -20% 0); } }
+@keyframes strike { from { transform: scaleX(0); } }
+@keyframes gone { 0%, 55% { opacity: 0.600; } 100% { opacity: 0; } }
 .repeats { display: flex; align-items: center; gap: 3px; }
-.pip { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 6px; font-size: 12px; box-shadow: inset 0 0 0 1.500px var(--line); }
-.pip[data-spent='true'] { opacity: 0.3; filter: grayscale(1); box-shadow: none; background: var(--surface-2); }
+.pip { position: relative; display: grid; place-items: center; width: 22px; height: 22px; border: 1px solid var(--ink); }
+.pip svg:first-child { width: 14px; height: 14px; }
+.pip[data-spent='true'] svg:first-child { opacity: 0.300; }
 
-/* The board is a square as large as the room it is given: squares the pawn has used are marked, and the ones it
-   can go to now light up. */
+/* The board is a square as large as the room it is given, printed: a ruled grid, its dark squares hatched as a
+   printer would to save ink. */
 .table { display: grid; place-items: center; min-width: 0; min-height: 0; container-type: size; }
-.board { display: grid; grid-auto-rows: 1fr; gap: 3px; width: min(100cqw, 100cqh); height: min(100cqw, 100cqh); padding: 5px; border-radius: 14px; background: color-mix(in srgb, var(--surface) 76%, transparent); box-shadow: inset 0 0 0 1px var(--line); touch-action: manipulation; }
-.cell { position: relative; display: grid; place-items: center; min-width: 0; min-height: 0; padding: 0; border-radius: 7px; background: color-mix(in srgb, var(--ink) 9%, transparent); color: var(--ink); font-size: clamp(13px, 6.200cqmin, 40px); line-height: 1; }
-.cell[data-dark='true'] { background: color-mix(in srgb, var(--ink) 18%, transparent); }
-.cell:disabled { cursor: default; }
-.cell[data-used='true'] { box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--accent) 45%, transparent); }
-.cell[data-trail='true'] { background: color-mix(in srgb, var(--accent) 30%, transparent); }
-.cell[data-spent='true'] > span { opacity: 0.25; filter: grayscale(1); }
-.cell[data-here='true'] { background: var(--accent); color: var(--on-accent, #1b1917); font-size: clamp(16px, 8cqmin, 52px); }
-.cell[data-target='true'] { cursor: pointer; box-shadow: inset 0 0 0 3px var(--accent); animation: beckon 1.200s ease-in-out infinite; }
-.cell small { position: absolute; right: 3px; bottom: 2px; font-size: clamp(9px, 2.400cqmin, 14px); font-weight: 800; }
-@keyframes beckon { 50% { box-shadow: inset 0 0 0 3px color-mix(in srgb, var(--accent) 40%, transparent); } }
+.board { position: relative; display: grid; grid-auto-rows: 1fr; width: min(100cqw, 100cqh); height: min(100cqw, 100cqh); border: 2px solid var(--ink); background: #fff; touch-action: manipulation; }
+.cell { position: relative; display: grid; place-items: center; min-width: 0; min-height: 0; padding: 0; border-right: 1px solid rgb(20 22 27 / 0.280); border-bottom: 1px solid rgb(20 22 27 / 0.280); border-radius: 0; color: var(--ink); }
+.cell[data-dark='true'] { background: repeating-linear-gradient(135deg, rgb(20 22 27 / 0.110) 0 1px, transparent 1px 5px); }
+/* A square that cannot be touched is printed as dark as any other. */
+.cell:disabled { cursor: default; opacity: 1; }
+.cell .sign { width: 58%; height: 58%; transition: opacity 300ms; }
+.cell[data-spent='true'] .sign { opacity: 0.260; }
+.cell[data-here='true'] .sign { opacity: 0; }
+.cell small { position: absolute; right: 7%; bottom: 3%; font-size: clamp(10px, 3cqmin, 16px); font-weight: 700; font-style: italic; line-height: 1; }
+/* Where the pawn may go now is shown by arrows of pen over the sheet; any square under one takes the touch. */
+.cell[data-target='true'] { cursor: pointer; }
+
+/* The pen over the sheet, the pawn on it, and what is noted as it goes. None of them takes a touch. */
+.pen, .piece, .note { position: absolute; pointer-events: none; }
+.pen { inset: 0; width: 100%; height: 100%; fill: none; stroke: var(--accent); stroke-linecap: round; stroke-linejoin: round; }
+.mark, .route { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 240ms ease-out forwards; }
+.mark { stroke-width: 0.055; }
+.mark + .mark { animation-delay: 120ms; }
+/* The ways on offer: arrows pencilled in lightly, their dashes running towards the tip. */
+.way { stroke-width: 0.085; opacity: 0.340; }
+.shaft { stroke-dasharray: 0.200 0.150; animation: march 900ms linear infinite; }
+@keyframes march { to { stroke-dashoffset: -0.350; } }
+.route { stroke-width: 0.060; opacity: 0.850; animation-duration: 200ms; animation-timing-function: linear; }
+.route[data-jump='true'] { animation-duration: 440ms; animation-timing-function: ease-in-out; }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+.piece { top: 0; left: 0; z-index: 2; display: grid; place-items: center; color: var(--ink); transition: transform 200ms linear; }
+.piece[data-jump='true'] { transition: transform 440ms cubic-bezier(0.400, 0, 0.300, 1); }
+.piece svg { width: 74%; height: 74%; filter: drop-shadow(0 2px 1.500px rgb(20 22 27 / 0.280)); }
+.piece[data-jump='true'] svg { animation: hop 440ms ease-in-out; }
+@keyframes hop { 50% { transform: translateY(-34%) scale(1.160); } }
+.note { z-index: 3; display: flex; gap: 6px; font-size: clamp(17px, 5.600cqmin, 30px); font-weight: 700; line-height: 1; white-space: nowrap; translate: -50% -70%; animation: jot 1300ms ease-out forwards; }
+.note span { display: inline-flex; align-items: center; gap: 2px; text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 6px #fff; }
+.note svg { width: 0.720em; height: 0.720em; }
+@keyframes jot { 0% { opacity: 0; transform: translateY(40%); } 16% { opacity: 1; transform: translateY(0); } 70% { opacity: 1; } 100% { opacity: 0; transform: translateY(-55%); } }
 
 /* The turn: the die, where to go, and what the last move did. Its height is fixed on a phone, so the board does
    not change size from one move to the next. */
-.turn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 0; padding: 8px 12px; overflow-y: auto; border-radius: 16px; background: color-mix(in srgb, var(--surface) 76%, transparent); box-shadow: inset 0 0 0 1px var(--line); }
-/* On a phone, what the last move did takes the place of the reminder of what to do. */
-.prompt[data-spare='true'], .hint[data-spare='true'] { display: none; }
-.prompt { display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 700; text-align: center; }
-.die { margin-right: 8px; font-size: 26px; line-height: 1; }
+/* What is in it hangs from the top: the die and the button stay where they are when a note appears under them.
+   Nothing is cut at its edge: a die thrown jumps over the foot of the board. */
+.turn { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 5px; position: relative; z-index: 2; min-height: 0; padding: 4px 6px; }
+.cast { display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; }
+.hand { display: grid; flex: none; --die: 46px; }
+.hand[data-ready='true'] { cursor: pointer; }
+.say { display: grid; flex: 1; justify-items: center; gap: 6px; min-width: 0; max-width: 300px; }
+.say[data-busy='true'] { visibility: hidden; }
+/* One line of what to do, and under it a slot of one height for the button or the hint: neither moves the other. */
+.prompt { width: 100%; height: 22px; overflow: hidden; font-size: 17px; font-weight: 600; line-height: 22px; text-align: center; white-space: nowrap; text-overflow: ellipsis; }
+.slot { display: grid; align-content: center; justify-items: center; gap: 6px; width: 100%; min-height: 46px; }
 .actions { display: flex; gap: 8px; width: 100%; }
-.actions button { min-height: 48px; }
-.hint { font-size: 13px; color: var(--muted); text-align: center; }
-.pad { display: none; grid-template-columns: repeat(3, 52px); gap: 6px; }
-.pad button, .left { display: grid; place-items: center; height: 52px; border-radius: 12px; font-size: 24px; font-weight: 800; }
-.pad button { background: var(--accent); color: var(--on-accent, #1b1917); }
-.pad button:disabled { background: var(--surface-2); color: var(--muted); opacity: 0.35; cursor: default; }
-.left { color: var(--muted); font-size: 20px; }
+.hint { font-size: 13.500px; font-style: italic; color: var(--muted); text-align: center; }
 
-.events { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 10px; font-size: 12.500px; line-height: 1.350; text-align: center; }
-.events li::before { content: '· '; color: var(--accent); }
-.quiet { min-height: 24px; padding: 0 8px; font-size: 12.500px; font-weight: 650; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
-.quiet[data-armed='true'] { color: var(--ink); font-weight: 800; }
-.best { font-size: 12px; font-variant-numeric: tabular-nums; color: var(--muted); }
+/* What is pressed: one in full ink for the thing to do, one ruled for the other. */
+.ink, .plain { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; min-height: 46px; padding: 6px 14px; border: 1.500px solid var(--ink); border-radius: 4px; font-size: 16.500px; font-weight: 600; line-height: 1.100; text-align: center; }
+.ink { background: var(--ink); color: #fff; }
+.plain { background: #fff; color: var(--ink); }
+.ink:disabled, .plain:disabled { opacity: 0.350; cursor: default; }
+.actions .plain { font-size: 14.500px; padding: 4px 8px; }
+.actions .ink:not(:only-child) { font-size: 15px; padding: 4px 8px; }
+
+.pad { display: none; grid-template-columns: repeat(3, 40px); gap: 5px; }
+.pad button, .left { display: grid; place-items: center; height: 40px; }
+.pad button { border: 1.500px solid var(--ink); border-radius: 4px; background: #fff; color: var(--ink); }
+.pad button span { display: grid; }
+.pad button:disabled { border-color: rgb(20 22 27 / 0.160); color: rgb(20 22 27 / 0.200); cursor: default; }
+.left { font-size: 30px; font-weight: 700; line-height: 1; }
+
+/* What happened, noted by hand under the turn. */
+.events { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 14px; font-size: 18px; font-weight: 600; line-height: 1; text-align: center; }
+.events li { animation: write 380ms ease-out both; }
+.quiet { min-height: 24px; padding: 0 8px; font-size: 13.500px; font-style: italic; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
+.quiet[data-armed='true'] { color: var(--ink); font-weight: 700; }
+/* On a phone the best mark waits for the end of the sheet: while playing, the room is for what happens. */
+.best { display: none; align-items: center; gap: 8px; font-size: 13px; font-style: italic; color: var(--muted); }
+.end ~ .foot .best { display: flex; }
+.best span, .totals span { display: inline-flex; align-items: center; gap: 3px; font-style: normal; font-weight: 700; line-height: 1; }
+.best span { font-size: 19px; }
+.best svg { width: 13px; height: 13px; color: var(--ink); }
 
 .end { display: grid; justify-items: center; gap: 2px; text-align: center; }
-.end h2 { font-size: 20px; font-weight: 800; font-stretch: 78%; line-height: 1.100; }
-.end[data-won='true'] h2 { color: var(--accent); }
-.turn .again { min-height: 42px; }
-.foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0 10px; }
-.totals { display: flex; justify-content: center; gap: 16px; font-size: 18px; line-height: 1.150; font-weight: 800; font-variant-numeric: tabular-nums; }
+.end h2 { font-size: 22px; font-weight: 600; font-style: italic; line-height: 1.100; }
+.turn .again { min-height: 42px; max-width: 320px; }
+.foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0 10px; margin-top: auto; }
+.totals { display: flex; justify-content: center; gap: 18px; font-size: 27px; }
+.totals svg { width: 17px; height: 17px; color: var(--ink); }
 
-/* Over the game: a die to throw, or how the game is played. */
-.veil { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: 16px; background: color-mix(in srgb, var(--bg, #000) 72%, transparent); backdrop-filter: blur(3px); }
+/* Over the game: a die to throw, or how the game is played. A slip of paper laid on the sheet, a little askew. */
+.veil { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: 16px; background: rgb(255 255 255 / 0.780); backdrop-filter: blur(2px); }
+.slip { display: grid; gap: 12px; padding: 20px 18px; border: 1.500px solid var(--ink); border-radius: 3px; background: #fff; box-shadow: 0 1px 0 rgb(20 22 27 / 0.200), 0 14px 34px rgb(20 22 27 / 0.160); rotate: -0.600deg; }
 .throw { width: min(340px, 100%); justify-items: center; text-align: center; }
-.throw h2 { font-size: 24px; font-weight: 800; font-stretch: 78%; }
-.dice { display: flex; justify-content: center; gap: 30px; }
-.dice p { display: grid; justify-items: center; gap: 2px; min-height: 96px; font-size: 13px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
-.bigDie { font-size: 72px; line-height: 1; color: var(--ink); }
-.outcome { min-height: 1.300em; font-size: 16px; font-weight: 800; white-space: pre; }
-.help { width: min(480px, 100%); max-height: calc(100dvh - 32px); overflow-y: auto; font-size: 14.500px; }
-.help h2 { font-size: 12.500px; font-weight: 650; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
-.help ol { display: grid; gap: 6px; margin: 0; padding-left: 20px; }
-.credit { font-size: 13px; color: var(--muted); }
+.throw h2 { display: flex; align-items: center; gap: 8px; font-size: 25px; font-weight: 600; font-style: italic; line-height: 1; }
+.dice { display: flex; justify-content: center; gap: 26px; }
+.dice p { display: grid; justify-items: center; gap: 2px; min-height: 104px; font-size: 14px; font-style: italic; color: var(--muted); transition: opacity 200ms; }
+.dice p[data-idle='true'] { opacity: 0.400; }
+.bigDie { --die: 58px; }
+.outcome { min-height: 1.300em; font-size: 16.500px; font-weight: 600; white-space: pre-wrap; }
+.help { width: min(480px, 100%); max-height: calc(100dvh - 32px); overflow-y: auto; font-size: 15.500px; line-height: 1.400; }
+.help h2 { font-size: 22px; font-weight: 600; font-style: italic; line-height: 1.100; }
+.help ol { display: grid; gap: 6px; margin: 0; padding-left: 22px; }
+.help .quiet { justify-self: center; }
+.credit { font-size: 13.500px; font-style: italic; color: var(--muted); }
 
 /* A short screen: the board keeps what it can. */
 @media (max-height: 620px) {
-  .game { grid-template-rows: auto auto minmax(0, 1fr) 146px; gap: 6px; }
-  .head p:not(.clock) { display: none; }
-  .turn { gap: 4px; padding: 6px 12px; }
-  .actions button { min-height: 42px; }
+  .game { grid-template-rows: auto auto minmax(0, 1fr) 150px; gap: 6px; }
+  .scribble { display: none; }
+  .head h1 { font-size: 22px; }
+  .turn { gap: 3px; padding: 2px 6px; }
+  .hand { --die: 40px; }
+  .prompt { height: 20px; font-size: 16px; line-height: 20px; }
+  .slot { min-height: 42px; }
+  .ink, .plain { min-height: 42px; }
   .turn .again { min-height: 38px; }
-  .events { font-size: 12px; line-height: 1.250; }
+  .events { font-size: 17px; }
   .quiet { min-height: 20px; }
+  .end h2 { font-size: 20px; }
+  .totals { font-size: 23px; }
 }
 
 /* A wide screen: the board on the left, as tall as the window, and everything else in a column beside it. */
 @media (min-width: 860px) and (min-height: 520px) {
   .nav { max-width: calc(100dvh + 304px); padding-top: 12px; }
   .main { padding: 8px 20px 20px; }
-  .game { grid-template-columns: minmax(0, 1fr) 360px; grid-template-rows: auto auto minmax(0, 1fr); grid-template-areas: 'table head' 'table stats' 'table turn'; gap: 12px 24px; max-width: calc(100dvh + 304px); }
+  .game { grid-template-columns: minmax(0, 1fr) 360px; grid-template-rows: auto auto minmax(0, 1fr); grid-template-areas: 'table head' 'table stats' 'table turn'; gap: 12px 28px; max-width: calc(100dvh + 304px); }
   .head { grid-area: head; }
-  .head h1 { font-size: 27px; }
-  .head p, .head p:not(.clock) { display: block; font-size: 13px; }
+  .head h1 { font-size: 24px; }
+  .scribble { display: inline-block; }
   .stats { grid-area: stats; }
   .table { grid-area: table; }
-  .board { gap: 4px; padding: 8px; border-radius: 18px; }
-  .cell { border-radius: 9px; }
-  .turn { grid-area: turn; border-radius: 20px; }
-  .prompt, .prompt[data-spare='true'] { display: flex; }
-  .hint[data-spare='true'] { display: block; }
+  .board { border-width: 2.500px; }
+  .turn { grid-area: turn; }
+  .cast { flex-direction: column; gap: 8px; }
+  .hand { --die: 52px; }
+  .say { flex: none; width: 100%; }
+  .slot { min-height: 0; }
+  .foot { margin-top: 0; }
+  .best { display: flex; }
   .actions { flex-direction: column; }
-  .pad { display: grid; grid-template-columns: repeat(3, 40px); }
-  .pad button, .left { height: 40px; font-size: 20px; }
+  .pad { display: grid; }
 }
 
 /* A wide and tall one: room for the names of what the pawn carries, larger arrows and a list of what happened. */
 @media (min-width: 860px) and (min-height: 761px) {
-  .game { gap: 14px 24px; }
-  .stats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px 6px; padding: 14px 12px; border-radius: 18px; }
-  .stat { display: grid; justify-items: center; gap: 3px; font-size: 20px; text-align: center; }
-  .stat strong { font-size: 22px; }
+  .game { gap: 16px 28px; }
+  .head h1 { font-size: 34px; line-height: 0.980; white-space: normal; }
+  .head p { margin-top: 4px; }
+  .stats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px 6px; height: auto; padding: 14px 6px 12px; }
+  .stat { display: grid; justify-items: center; align-content: start; gap: 5px; text-align: center; }
+  .stat:nth-child(-n + 2) { grid-template-columns: auto auto; justify-content: center; column-gap: 6px; }
+  .stat:nth-child(-n + 2) .name { grid-column: 1 / -1; }
+  .stat .sign { width: 24px; height: 24px; }
   .name { display: block; }
+  .written { font-size: 34px; }
   .repeats { grid-column: 1 / -1; justify-content: center; gap: 6px; }
   .repeats .name { margin-right: 4px; }
-  .pip { width: 28px; height: 28px; border-radius: 8px; font-size: 15px; }
-  .turn { gap: 12px; padding: 18px 16px; }
-  .prompt, .prompt[data-spare='true'] { font-size: 18px; }
-  .die { font-size: 32px; }
-  .actions button { min-height: 54px; }
-  .pad { grid-template-columns: repeat(3, 52px); }
-  .pad button, .left { height: 52px; font-size: 24px; }
-  .events { display: grid; justify-content: stretch; gap: 4px; width: 100%; font-size: 14.500px; text-align: left; }
-  .quiet { font-size: 13.500px; }
-  .turn .again { min-height: 54px; }
+  .pip { width: 28px; height: 28px; }
+  .pip svg:first-child { width: 17px; height: 17px; }
+  .turn { gap: 14px; padding: 12px 6px; }
+  .cast { gap: 14px; }
+  .hand { --die: 68px; }
+  .say { gap: 10px; }
+  .prompt { height: 26px; font-size: 20px; line-height: 26px; }
+  .ink, .plain { min-height: 52px; font-size: 18px; }
+  .pad { grid-template-columns: repeat(3, 50px); gap: 6px; }
+  .pad button, .left { height: 50px; }
+  .left { font-size: 36px; }
+  .events { display: grid; justify-content: center; gap: 2px; font-size: 23px; }
+  .quiet { font-size: 14.500px; }
+  .turn .again { min-height: 52px; }
   .foot { flex-direction: column; gap: 6px; }
-  .best { font-size: 13px; }
-  .end { gap: 4px; }
-  .end h2 { font-size: 26px; }
-  .totals { font-size: 22px; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .cell[data-target='true'] { animation: none; }
+  .best { font-size: 14px; }
+  .best span { font-size: 22px; }
+  .end { gap: 6px; }
+  .end h2 { font-size: 28px; }
+  .totals { font-size: 34px; }
+  .totals svg { width: 20px; height: 20px; }
 }

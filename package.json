@@ -18,6 +18,7 @@
     "brand": "node scripts/brand.mjs"
   },
   "dependencies": {
+    "@fontsource-variable/bodoni-moda": "^6.0.0",
     "react": "^19.2.7",
     "react-dom": "^19.2.7",
     "three": "^0.187.0",

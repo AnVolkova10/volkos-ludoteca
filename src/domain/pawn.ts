@@ -12,7 +12,12 @@ export interface PawnLevel { id: string; name: string; size: number; hearts: num
 export const PAWN_RULES = {
   /** The rulebook asks for a direction that fits the whole move when there is one; its author allowed any. */
   mustCompleteWhenPossible: false,
-  /** Whether the square between the two knight jumps is stepped on. */
+  /**
+   * The rulebook says a 2 «jumps twice like the knight». Whoever plays it reads one knight move, the two being the
+   * two squares of its L: what it lands on counts, what it flies over does not. With 2 it would be two jumps.
+   */
+  knightJumps: 1,
+  /** With two jumps: whether the square between them is stepped on. */
   knightMiddleCounts: false,
   /** Stepping again on a used square: so many times for a coin, so many more for a heart, and no more. */
   revisits: { forCoin: 3, forHeart: 2 },
@@ -158,7 +163,7 @@ export function rollPawn(state: PawnState, die: number): PawnState {
   if (state.status !== 'playing' || state.move) return state;
   const style = styleOf(die);
   const next: PawnState = {
-    ...state, die, move: { style, left: style === 'knight' ? 2 : die, from: null }, canLeave: false, events: [], trail: [],
+    ...state, die, move: { style, left: style === 'knight' ? PAWN_RULES.knightJumps : die, from: null }, canLeave: false, events: [], trail: [],
   };
   const somewhere = style === 'knight' ? jumps(next).length > 0 : directions(next).length > 0;
   return somewhere ? next : stuck(next);

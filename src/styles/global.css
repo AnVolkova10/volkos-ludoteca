@@ -162,6 +162,28 @@ input[type='search']:focus-visible, input[type='text']:focus-visible, input[type
 /* Georgia's own figures hang below the line and its zero reads as an «o»: points are set in lining figures. */
 :root[data-theme='bleff'] body { font-variant-numeric: lining-nums tabular-nums; }
 
+/* The pawn's solo game: a sheet printed at home and played with a pen. White paper, black ink for what is printed,
+   ballpoint blue for what the player writes; the letters of a chess book, and a hand. */
+:root[data-theme='peon'] {
+  --bg: #ffffff;
+  --bg-deep: #f3f4f6;
+  --surface: #ffffff;
+  --surface-2: #f1f2f4;
+  --line: #14161b;
+  --ink: #14161b;
+  --muted: #595e69;
+  --accent: #2440c9;
+  --on-accent: #ffffff;
+  --chosen: rgb(20 22 27 / 0.1);
+  --card-radius: 3px;
+  --button-radius: 4px;
+  --font: 'Bodoni Moda Variable', 'Bodoni MT', Didot, Georgia, 'Times New Roman', serif;
+  --font-hand: 'Caveat Variable', 'Segoe Print', 'Bradley Hand', cursive;
+  --shadow: 0 14px 34px rgb(20 22 27 / 0.16);
+  color-scheme: light;
+}
+:root[data-theme='peon'] body { background: #ffffff; }
+
 /* TORITO: the near-black of its box with cream lines, and cream cards with red, orange and blue. */
 :root[data-theme='torito'] {
   --bg: #211d1c;

@@ -1,0 +1,30 @@
+/* The pen: blue ballpoint over a printed sheet. A mark is drawn once, when it appears. */
+.ring, .cross { position: absolute; fill: none; stroke: var(--accent); stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+.ring { inset: -22%; width: 144%; height: 144%; stroke-width: 1.500; }
+.cross { inset: 0; width: 100%; height: 100%; stroke-width: 1.800; }
+.ring path, .cross path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 420ms ease-out forwards; }
+.cross path + path { animation-delay: 160ms; animation-duration: 260ms; }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+
+/* The die: a cube in space. `--die` is its side. */
+.die { --die: 56px; position: relative; display: inline-block; flex: none; width: calc(var(--die) * 1.360); height: calc(var(--die) * 1.360); perspective: calc(var(--die) * 7); }
+.toss, .tilt, .cube { position: absolute; top: 50%; left: 50%; width: var(--die); height: var(--die); margin: calc(var(--die) / -2) 0 0 calc(var(--die) / -2); transform-style: preserve-3d; }
+.toss { margin-top: calc(var(--die) / -2 - 2px); }
+.tilt { transform: rotateX(-22deg) rotateY(-28deg); }
+.cube { transition: transform 900ms cubic-bezier(0.170, 0.720, 0.240, 1); }
+.face { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); padding: 15%; border: 1.500px solid var(--ink); border-radius: 16%; background: #fff; backface-visibility: hidden; }
+.face i { align-self: center; justify-self: center; width: 68%; height: 68%; border-radius: 50%; }
+.face i[data-on='true'] { background: var(--ink); }
+.die[data-dark='true'] .face { background: var(--ink); border-color: var(--ink); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.250); }
+.die[data-dark='true'] .face i[data-on='true'] { background: #fff; }
+.ground { position: absolute; left: 14%; right: 6%; bottom: 3%; height: 16%; border-radius: 50%; background: radial-gradient(closest-side, rgb(20 22 27 / 0.260), transparent); }
+
+/* A throw: up, down, and one small bounce. Two names for the same toss, so that it starts again each time. */
+.die[data-toss='a'] .toss { animation: toss-a 900ms cubic-bezier(0.300, 0, 0.400, 1); }
+.die[data-toss='b'] .toss { animation: toss-b 900ms cubic-bezier(0.300, 0, 0.400, 1); }
+.die[data-toss='a'] .ground { animation: ground-a 900ms ease-out; }
+.die[data-toss='b'] .ground { animation: ground-b 900ms ease-out; }
+@keyframes toss-a { 0% { transform: translateY(0); } 32% { transform: translateY(-62%); } 64% { transform: translateY(0); } 80% { transform: translateY(-14%); } 100% { transform: translateY(0); } }
+@keyframes toss-b { 0% { transform: translateY(0); } 32% { transform: translateY(-62%); } 64% { transform: translateY(0); } 80% { transform: translateY(-14%); } 100% { transform: translateY(0); } }
+@keyframes ground-a { 0% { transform: scale(1); opacity: 1; } 32% { transform: scale(0.560); opacity: 0.450; } 64% { transform: scale(1); opacity: 1; } 80% { transform: scale(0.880); opacity: 0.800; } 100% { transform: scale(1); opacity: 1; } }
+@keyframes ground-b { 0% { transform: scale(1); opacity: 1; } 32% { transform: scale(0.560); opacity: 0.450; } 64% { transform: scale(1); opacity: 1; } 80% { transform: scale(0.880); opacity: 0.800; } 100% { transform: scale(1); opacity: 1; } }
