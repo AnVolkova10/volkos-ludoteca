@@ -8,6 +8,9 @@ export interface PawnDictionary {
   title: string;
   credit: string;
   sample: string;
+  aboutTitle: string;
+  about: string[];
+  play: string;
   noSheets: string;
   hearts: string;
   coins: string;
@@ -28,6 +31,19 @@ export interface PawnDictionary {
   keepPlaying: string;
   again: string;
   restart: string;
+  tapSquare: string;
+  help: string;
+  close: string;
+  battle: string;
+  rollMine: string;
+  you: string;
+  rival: string;
+  battleWon: string;
+  battleLost: string;
+  chest: string;
+  rollChest: string;
+  chestGave: (n: number) => string;
+  go: string;
   sure: string;
   won: string;
   lostHearts: string;
@@ -59,7 +75,14 @@ const es: PawnDictionary = {
   home: 'Volkoteca',
   title: 'La Campaña del Peón',
   credit: 'Un juego de Adrián Cassi · Yovosgalo',
-  sample: 'Versión web de muestra',
+  sample: 'versión web de prueba',
+  aboutTitle: 'Qué es esto',
+  about: [
+    'Una prueba de la Campaña 1 en la web, hecha para mostrársela a Adrián Cassi, el autor del juego.',
+    'Es un prototipo: no se vende ni está publicado, y el diseño todavía no está trabajado. Muestra lo que se podría hacer con su dirección.',
+    'El juego es de papel, lápiz y dado, y eso no cambia. La idea es sumarle una línea web: las mismas hojas, para jugarlas también desde el celular.',
+  ],
+  play: 'Jugar',
   noSheets: 'No hay ninguna hoja cargada en este dispositivo.',
   hearts: 'Vidas',
   coins: 'Monedas',
@@ -80,6 +103,19 @@ const es: PawnDictionary = {
   keepPlaying: 'o seguí jugando',
   again: 'Jugar de nuevo',
   restart: 'Empezar de nuevo',
+  tapSquare: 'Tocá una casilla iluminada',
+  help: 'Cómo se juega',
+  close: 'Cerrar',
+  battle: 'Batalla',
+  rollMine: 'Tirar mi dado',
+  you: 'Vos',
+  rival: 'Rival',
+  battleWon: 'Ganaste: +2 vidas y +2 monedas',
+  battleLost: 'Perdiste: −2 vidas y −2 monedas',
+  chest: 'Abriste el cofre',
+  rollChest: 'Tirar el dado',
+  chestGave: n => `+${n} ${n === 1 ? 'moneda' : 'monedas'}`,
+  go: 'Seguir',
   sure: 'Tocá otra vez para empezar de nuevo',
   won: 'Campaña terminada',
   lostHearts: 'Te quedaste sin vidas',
@@ -129,7 +165,14 @@ const en: PawnDictionary = {
   home: 'Volkoteca',
   title: 'La Campaña del Peón',
   credit: 'A game by Adrián Cassi · Yovosgalo',
-  sample: 'Sample web version',
+  sample: 'trial web version',
+  aboutTitle: 'What this is',
+  about: [
+    'A trial of Campaign 1 on the web, made to show it to Adrián Cassi, the author of the game.',
+    'It is a prototype: it is not for sale or published, and the design has not been worked on yet. It shows what could be done under his direction.',
+    'The game is paper, pencil and a die, and that does not change. The idea is to add a web line: the same sheets, to play them on a phone as well.',
+  ],
+  play: 'Play',
   noSheets: 'There is no sheet on this device.',
   hearts: 'Lives',
   coins: 'Coins',
@@ -150,6 +193,19 @@ const en: PawnDictionary = {
   keepPlaying: 'or keep playing',
   again: 'Play again',
   restart: 'Start over',
+  tapSquare: 'Tap a lit square',
+  help: 'How to play',
+  close: 'Close',
+  battle: 'Battle',
+  rollMine: 'Roll my die',
+  you: 'You',
+  rival: 'Rival',
+  battleWon: 'You won: +2 lives and +2 coins',
+  battleLost: 'You lost: −2 lives and −2 coins',
+  chest: 'You opened the chest',
+  rollChest: 'Roll the die',
+  chestGave: n => `+${n} ${n === 1 ? 'coin' : 'coins'}`,
+  go: 'Go on',
   sure: 'Tap again to start over',
   won: 'Campaign finished',
   lostHearts: 'You ran out of lives',
