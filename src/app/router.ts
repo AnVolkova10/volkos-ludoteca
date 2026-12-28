@@ -6,6 +6,7 @@ import { useSyncExternalStore } from 'react';
 //   ?panel=filters   the «¿Qué jugamos?» panel
 //   #/bleff       the BLEFF mini app; #/bleff/ABCD, with a room's code already typed
 //   #/anotador/flip7   the scorekeeper of a game
+//   #/peon        a solo game played on the phone
 export type Route = { path: string; params: Record<string, string> };
 
 type HistoryState = { depth?: number } | null;

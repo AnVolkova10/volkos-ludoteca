@@ -1,0 +1,53 @@
+/* The pawn's solo game: a board, what the pawn carries, and the die. */
+.head { padding: 10px 4px 0; text-align: center; }
+.head h1 { font-size: 34px; font-weight: 800; font-stretch: 78%; line-height: 1; }
+.head p { margin-top: 6px; font-size: 14px; color: var(--muted); }
+
+/* What the pawn carries, in one card. */
+.stats { grid-template-columns: repeat(5, 1fr); align-items: start; gap: 10px 6px; padding: 14px 12px; }
+.stat { display: grid; justify-items: center; gap: 2px; font-size: 20px; text-align: center; }
+.stat strong { font-size: 22px; font-weight: 800; line-height: 1; }
+.stat[data-off='true'] { opacity: 0.35; filter: grayscale(1); }
+.name { font-size: 11px; font-weight: 650; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
+.repeats { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; gap: 6px; }
+.repeats .name { margin-right: 4px; }
+.pip { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; font-size: 15px; box-shadow: inset 0 0 0 1.500px var(--line); }
+.pip[data-spent='true'] { opacity: 0.3; filter: grayscale(1); box-shadow: none; background: var(--surface-2); }
+.clock { grid-column: 1 / -1; display: flex; justify-content: space-between; font-size: 13.500px; font-weight: 650; font-variant-numeric: tabular-nums; color: var(--muted); }
+
+/* The board: squares the pawn has used are marked, and the ones it can go to now light up. */
+.board { display: grid; gap: 3px; padding: 6px; border-radius: 16px; background: color-mix(in srgb, var(--surface) 76%, transparent); box-shadow: inset 0 0 0 1px var(--line); touch-action: manipulation; }
+.cell { position: relative; display: grid; place-items: center; aspect-ratio: 1; padding: 0; border: 0; border-radius: 7px; background: color-mix(in srgb, var(--ink) 9%, transparent); color: var(--ink); font-size: clamp(16px, 5.400vw, 26px); line-height: 1; }
+.cell[data-dark='true'] { background: color-mix(in srgb, var(--ink) 18%, transparent); }
+.cell:disabled { cursor: default; }
+.cell[data-used='true'] { box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--accent) 45%, transparent); }
+.cell[data-trail='true'] { background: color-mix(in srgb, var(--accent) 30%, transparent); }
+.cell[data-spent='true'] > span { opacity: 0.25; filter: grayscale(1); }
+.cell[data-here='true'] { background: var(--accent); color: var(--on-accent, #1b1917); font-size: clamp(20px, 7vw, 32px); }
+.cell[data-target='true'] { cursor: pointer; box-shadow: inset 0 0 0 3px var(--accent); animation: beckon 1.200s ease-in-out infinite; }
+.cell small { position: absolute; right: 3px; bottom: 2px; font-size: 10px; font-weight: 800; }
+@keyframes beckon { 50% { box-shadow: inset 0 0 0 3px color-mix(in srgb, var(--accent) 40%, transparent); } }
+
+/* The turn: the die, and where to go. */
+.turn { justify-items: center; }
+.prompt { font-size: 17px; font-weight: 700; text-align: center; }
+.die { margin-right: 8px; font-size: 30px; line-height: 1; }
+.choose { display: flex; align-items: center; justify-content: center; gap: 18px; }
+.pad { display: grid; grid-template-columns: repeat(3, 52px); gap: 6px; }
+.pad button, .left { display: grid; place-items: center; height: 52px; border: 0; border-radius: 12px; font-size: 24px; font-weight: 800; }
+.pad button { background: var(--accent); color: var(--on-accent, #1b1917); cursor: pointer; }
+.pad button:disabled { background: var(--surface-2); color: var(--muted); opacity: 0.35; cursor: default; }
+.left { color: var(--muted); font-size: 20px; }
+
+/* What the last move did. */
+.events { display: grid; gap: 4px; margin: 0; padding: 0 6px; list-style: none; font-size: 14.500px; }
+.events li::before { content: '· '; color: var(--accent); }
+
+.end h2 { font-size: 26px; font-weight: 800; font-stretch: 78%; }
+.end[data-won='true'] h2 { color: var(--accent); }
+.totals { display: flex; justify-content: center; gap: 18px; font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.note { margin-top: 10px; font-size: 13.500px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .cell[data-target='true'] { animation: none; }
+}

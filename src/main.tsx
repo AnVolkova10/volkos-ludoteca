@@ -19,6 +19,7 @@ if (!rootElement) {
 // A mini app is a page of its own: a guest who comes to play does not load the collection.
 const Bleff = lazy(() => import('./screens/Bleff'));
 const Scorer = lazy(() => import('./screens/Scorer'));
+const Pawn = lazy(() => import('./screens/Pawn'));
 
 function Root() {
   const route = useRoute();
@@ -26,6 +27,8 @@ function Root() {
   // #/anotador/flip7: the scorekeeper of a game that has one.
   const scored = SCORED_GAMES[/^\/anotador\/([a-z0-9]+)$/.exec(route.path)?.[1] ?? ''];
   if (scored) return <Suspense fallback={null}><Scorer key={scored.key} game={scored} /></Suspense>;
+  // #/peon: a solo game played on the phone. A sample: nothing in the collection links to it.
+  if (route.path === '/peon') return <Suspense fallback={null}><Pawn /></Suspense>;
   return <App />;
 }
 

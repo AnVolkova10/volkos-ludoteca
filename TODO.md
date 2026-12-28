@@ -250,6 +250,18 @@ Se jugó con cuatro personas y cuatro juegos; ganó Ant. Todo lo que contó Áng
 - [x] Sin copiar el logo, las ilustraciones ni las cartas de Neptuno: los animales son pictogramas comunes.
 - [x] Las fotos para adjuntar: en `.data/portfolio/torito/`, que git ignora. Siete pantallas en un teléfono y una lámina con cuatro juntas, con el ejemplo a 300. Los nombres son inventados.
 
+## Una muestra: La Campaña del Peón, jugada en el celular (28/12)
+
+Pedido de Ángela: pasar a la web un juego para una persona, de tirar dados y anotar, para mostrárselo a su editorial. Lo hizo Claude desde la sesión del portfolio, con su permiso.
+
+- [x] Las reglas en un solo lugar, sin pantalla: `src/domain/pawn.ts`. El dado dice cómo y cuánto se mueve el peón; se junta lo que se pisa; volver a pisar se paga, cinco veces por hoja; hay que liberar a la pieza enjaulada y llegar a la salida. Una hoja es solo datos (`PawnLevel`): sumar otra es cargar un archivo.
+- [x] Veintitrés pruebas, una por regla (`tests/pawn.test.mjs`), con tableros inventados.
+- [x] La pantalla, en `#/peon` (`src/screens/Pawn.tsx`): el juego tira los dados, solo ofrece las jugadas que se pueden hacer, lleva las vidas, las monedas y el reloj, y guarda la partida y la mejor marca en el dispositivo. En español y en inglés. Los dibujos son propios.
+- [x] No tiene «deshacer», a propósito: es lo que hace que una partida ganada valga.
+- [x] **No está enlazada desde ninguna ficha** (no figura en `src/domain/miniApps.ts`) y **la hoja del juego no está en git**: vive en `.data/peon/`, con las reglas escritas y las dudas (`.data/peon/REGLAS.md`). En el sitio publicado la página dice que no hay ninguna hoja cargada. Es contenido de la editorial: se publica cuando ellos digan que sí.
+
+Queda para cuando conteste la editorial, anotado en «Cosas por cerrar»: las dudas de reglas de `.data/peon/REGLAS.md`, cómo se les muestra, y las demás hojas.
+
 ## Sprint 4 - Anotador y partidas
 
 - [ ] Anotador básico: jugadores, rondas, total y quién ganó.
@@ -272,6 +284,8 @@ Los cinco pedidos de Ángela del 17/12, como los anotó. El detalle, en [docs/TO
 Ver [docs/TORNEO.md](docs/TORNEO.md).
 
 ## Cosas por cerrar
+
+- **La Campaña del Peón (28/12).** Antes de mostrarla: Ángela compara el tablero de `.data/peon/campana-1.json` con su hoja impresa (se copió de una captura). Para la editorial: las nueve dudas de reglas de `.data/peon/REGLAS.md`, empezando por si hay que elegir una dirección que complete el movimiento. Cómo se les muestra sin publicar la hoja: un video, o subirla con su permiso. Si dicen que sí: las demás hojas (son datos), comparar puntajes de la hoja de la semana, y comprar vidas con monedas entre hojas.
 
 | Qué | Quién decide | Default para seguir |
 |---|---|---|
