@@ -31,6 +31,8 @@ export interface Direction { dr: number; dc: number }
 export type PawnEvent =
   | { type: 'heart' | 'coin'; cell: Cell; amount: number }
   | { type: 'virus' | 'key' | 'sword' | 'freed' | 'cageShut' | 'chestShut' | 'exit'; cell: Cell }
+  /** A used square ahead that could no longer be paid for: the pawn stopped short of it. */
+  | { type: 'closed'; cell: Cell }
   | { type: 'paidCage'; cell: Cell; amount: number }
   | { type: 'chest'; cell: Cell; amount: number }
   | { type: 'battle'; cell: Cell; pawn: number; rival: number; won: boolean }
@@ -75,7 +77,7 @@ const same = (a: Cell, b: Cell) => a.row === b.row && a.col === b.col;
 const step = (cell: Cell, d: Direction): Cell => ({ row: cell.row + d.dr, col: cell.col + d.dc });
 const opposite = (a: Direction, b: Direction) => a.dr === -b.dr && a.dc === -b.dc;
 
-/** How the die moves the pawn: odd, straight; 4 and 6, diagonal; 2, two knight jumps. */
+/** How the die moves the pawn: odd, straight; 4 and 6, diagonal; 2, as a knight. */
 export function styleOf(die: number): Style {
   if (die === 2) return 'knight';
   return die % 2 === 1 ? 'straight' : 'diagonal';
@@ -102,20 +104,35 @@ function revisitPrice(revisits: number, coins: number): 'coin' | 'heart' | null 
   return revisits < forCoin + forHeart ? 'heart' : null;
 }
 
-/** How many squares of a straight run can be walked from here, paying for the used ones; 0 when the first cannot. */
+/**
+ * How many squares of a run can be walked from here, paying for the used ones; 0 when one of them cannot be paid.
+ * The purse is followed along the way: coins picked up before a used square pay for it, and coins that are sure to
+ * go (the cage, a rival met without a sword) are gone. Where a die decides (a chest, a battle) the best is assumed:
+ * if it turns out otherwise, the pawn stops short of the square (runPawn).
+ */
 function reach(state: PawnState, d: Direction, left: number): number {
   let cell = state.at;
-  let { revisits, coins } = state;
+  let { revisits, coins, hasKey, hasSword } = state;
   let walked = 0;
   while (walked < left) {
     cell = step(cell, d);
     if (!open(state, cell)) break;
-    if (state.used.includes(keyOf(cell))) {
+    const key = keyOf(cell);
+    if (state.used.includes(key)) {
       const price = revisitPrice(revisits, coins);
       // A used square that cannot be paid for closes the way, whatever lies beyond.
       if (!price) return 0;
       revisits += 1;
       if (price === 'coin') coins -= 1;
+    }
+    const thing = thingAt(state.level, cell);
+    if (thing && !state.taken.includes(key)) {
+      if (thing.kind === 'coin') coins += thing.amount ?? 1;
+      else if (thing.kind === 'key') hasKey = true;
+      else if (thing.kind === 'sword') hasSword = true;
+      else if (thing.kind === 'chest' && hasKey) coins += 1;
+      else if (thing.kind === 'cage' && !hasKey && coins >= PAWN_RULES.cagePrice) coins -= PAWN_RULES.cagePrice;
+      else if (thing.kind === 'enemy') coins = hasSword ? coins + 2 : Math.max(0, coins - 1);
     }
     walked += 1;
   }
@@ -180,6 +197,7 @@ function land(state: PawnState, cell: Cell, dice: () => number): PawnState {
   const s: PawnState = { ...state, at: cell, used: [...state.used], taken: [...state.taken], events: [...state.events], trail: [...state.trail, cell] };
   const key = keyOf(cell);
   if (s.used.includes(key)) {
+    // Whoever sends the pawn here has made sure it can pay (directions, jumps, runPawn).
     const paid = revisitPrice(s.revisits, s.coins);
     if (paid === 'coin') s.coins -= 1;
     else s.hearts -= 1;
@@ -234,7 +252,13 @@ export function runPawn(state: PawnState, d: Direction, dice: () => number): Paw
   let s: PawnState = { ...state, events: [], trail: [] };
   let left = state.move.left;
   while (left > 0 && open(s, step(s.at, d))) {
-    s = land(s, step(s.at, d), dice);
+    const ahead = step(s.at, d);
+    // What could be paid when the way was chosen may not be any more (a battle lost on the way took the coins): the
+    // pawn stops short of the used square, and the move ends there.
+    if (s.used.includes(keyOf(ahead)) && revisitPrice(s.revisits, s.coins) === null) {
+      return endTurn({ ...s, events: [...s.events, { type: 'closed', cell: ahead }] });
+    }
+    s = land(s, ahead, dice);
     left -= 1;
     if (s.status !== 'playing') return s;
   }
@@ -243,7 +267,7 @@ export function runPawn(state: PawnState, d: Direction, dice: () => number): Paw
   return directions(turning).length > 0 ? turning : stuck(turning);
 }
 
-/** One knight jump. The first only carries the pawn over; the second lands. */
+/** One knight jump. The last one lands; with two jumps to a 2, the first only carries the pawn over. */
 export function jumpPawn(state: PawnState, to: Cell, dice: () => number): PawnState {
   if (!jumps(state).some(cell => same(cell, to)) || !state.move) return state;
   const last = state.move.left === 1;

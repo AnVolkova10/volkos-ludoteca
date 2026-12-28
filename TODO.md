@@ -255,19 +255,21 @@ Se jugó con cuatro personas y cuatro juegos; ganó Ant. Todo lo que contó Áng
 Pedido de Ángela: pasar a la web un juego para una persona, de tirar dados y anotar, para mostrárselo a su editorial. Lo hizo Claude desde la sesión del portfolio, con su permiso.
 
 - [x] Las reglas en un solo lugar, sin pantalla: `src/domain/pawn.ts`. El dado dice cómo y cuánto se mueve el peón; se junta lo que se pisa; volver a pisar se paga, cinco veces por hoja; hay que liberar a la pieza enjaulada y llegar a la salida. Una hoja es solo datos (`PawnLevel`): sumar otra es cargar un archivo.
-- [x] Veintitrés pruebas, una por regla (`tests/pawn.test.mjs`), con tableros inventados.
+- [x] Veintiséis pruebas, una por regla (`tests/pawn.test.mjs`), con tableros inventados.
 - [x] La pantalla, en `#/peon` (`src/screens/Pawn.tsx`): el juego tira los dados, solo ofrece las jugadas que se pueden hacer, lleva las vidas, las monedas y el reloj, y guarda la partida y la mejor marca en el dispositivo. En español y en inglés. Los dibujos son propios.
 - [x] No tiene «deshacer», a propósito: es lo que hace que una partida ganada valga.
-- [x] Entra entera en la pantalla, sin scrollear: en el celular las partes van apiladas y se juega tocando las casillas iluminadas; en una pantalla ancha el tablero va a la izquierda y lo demás al costado, con flechas. El tablero ocupa lo que sobra. Probado con partidas automáticas en seis tamaños, de 360 × 560 a 1920 × 950.
+- [x] Entra entera en la pantalla, sin scrollear: en el celular las partes van apiladas y se juega tocando las flechas; en una pantalla ancha el tablero va a la izquierda y lo demás al costado, con flechas. El tablero ocupa lo que sobra. Probado con partidas automáticas en seis tamaños, de 360 × 560 a 1920 × 950.
 - [x] En una batalla y en un cofre el juego se detiene y tira quien juega: primero su dado, después el del rival. Los números ya los resolvió el motor al mover; la pantalla los muestra de a uno y las vidas y monedas esperan al dado.
 - [x] Se ve como lo que es: una hoja blanca impresa, jugada con birome. Tablero reglado con las casillas oscuras rayadas, signos propios en tinta negra (`src/screens/PawnArt.tsx`, sin emojis), y en azul todo lo que hace quien juega: cruces, rayas, el recorrido, los números escritos a mano y lo que pasó. Bodoni Moda para lo impreso y Caveat para la birome; tema `peon` en `global.css`.
 - [x] Se mueve: el dado es un cubo que salta, rueda y cae en el número (que ya estaba decidido); el peón camina casilla por casilla y la batalla o el cofre se tiran cuando llega; los caminos posibles son flechas de birome a lo largo de todo el recorrido. Con «menos movimiento» en el sistema no hay esperas.
 - [x] Nada se corre de lugar cuando cambia un número o se tira el dado: el renglón de qué hacer y el botón tienen lugar fijo.
 - [x] Para mostrarla sin subir la hoja: `node scripts/seal-pawn.mjs --hasta AAAA-MM-DD` la cifra en `public/peon/hojas.sealed` y da el link con la llave (`#/peon?llave=…`). Sin la llave la página no muestra nada; pasada la fecha, avisa que la muestra ya no está; `--quitar` la baja. La hoja sigue sin ir a git tal cual.
 - [x] Un cartel dice qué es: debajo del título, «versión web de prueba», y la primera vez que alguien entra, un panel «Qué es esto» (una prueba hecha para el autor, que no se vende ni está publicada, con el diseño sin trabajar). Las reglas, en el botón «?».
-- [x] **No está enlazada desde ninguna ficha** (no figura en `src/domain/miniApps.ts`) y **la hoja del juego no está en git**: vive en `.data/peon/`, con las reglas escritas y las dudas (`.data/peon/REGLAS.md`). En el sitio publicado la página dice que no hay ninguna hoja cargada. Es contenido de la editorial: se publica cuando ellos digan que sí.
+- [x] **No está enlazada desde ninguna ficha** (no figura en `src/domain/miniApps.ts`) y **la hoja del juego no está en git**: vive en `.data/peon/`, con las reglas escritas y las dudas (`.data/peon/REGLAS.md`). **Todavía no está publicada:** cuando se publique, sin la llave del link la página va a decir que no hay ninguna hoja. Es contenido de la editorial.
+- [x] Revisada el 28/12 por la sesión de Volkoteca, que encontró tres fallas, ya arregladas y con prueba donde se puede: «Empezar de nuevo» con el dado en el aire traía de vuelta la partida anterior; un movimiento cobraba una vida donde la regla dice que el camino se cierra (ahora el peón se detiene antes); y no se ofrecía una dirección cuando la moneda para pagar una casilla usada se juntaba en ese mismo movimiento.
+- [x] Con su doc, [docs/PEON.md](docs/PEON.md), y su fila en [docs/TITULOS.md](docs/TITULOS.md).
 
-Queda para cuando conteste la editorial, anotado en «Cosas por cerrar»: las dudas de reglas de `.data/peon/REGLAS.md`, cómo se les muestra, y las demás hojas.
+Lo que falta decidir está en «Cosas por cerrar». Ver [docs/PEON.md](docs/PEON.md).
 
 ## Sprint 4 - Anotador y partidas
 
@@ -292,10 +294,12 @@ Ver [docs/TORNEO.md](docs/TORNEO.md).
 
 ## Cosas por cerrar
 
-- **La Campaña del Peón (28/12).** Antes de mostrarla: Ángela compara el tablero de `.data/peon/campana-1.json` con su hoja impresa (se copió de una captura). Para la editorial: las nueve dudas de reglas de `.data/peon/REGLAS.md`, empezando por si hay que elegir una dirección que complete el movimiento. Cómo se les muestra sin publicar la hoja: un video, o subirla con su permiso. Si dicen que sí: las demás hojas (son datos), comparar puntajes de la hoja de la semana, y comprar vidas con monedas entre hojas.
-
 | Qué | Quién decide | Default para seguir |
 |---|---|---|
+| La Campaña del Peón (28/12): publicar la muestra. Es subir los commits y la hoja sellada; hace público el nombre del juego, el crédito y el resumen de reglas, y deja la hoja cifrada en el historial ([docs/PEON.md](docs/PEON.md)) | Ángela | No se publica hasta que lo diga |
+| La Campaña del Peón: el tablero de `.data/peon/campana-1.json` se copió de una captura, y el crédito a los autores salió de buscadores de juegos | Ángela | Compararlos con la hoja impresa y el reglamento antes de mostrarla |
+| La Campaña del Peón: las dudas de reglas de la tabla de [docs/PEON.md](docs/PEON.md), empezando por si el 2 es un salto de caballo o dos | La editorial | Vale lo que está en `PAWN_RULES` |
+| La Campaña del Peón, si la editorial dice que sí: las demás hojas (son datos), comparar puntajes de la hoja de la semana y comprar vidas con monedas entre hojas | Ángela y la editorial | No se hace todavía |
 | La pestaña vacía «Hoja 1» de la planilla | Ángela | Queda: no molesta, y no se borra nada suyo sin pedirlo |
 | Un guardado, una vez, tardó 30 segundos y la app lo dio por no guardado (18/12, el primero después de cargar la clave). No se escribió nada y no volvió a pasar en los once guardados siguientes; no se encontró la causa: del lado de Google solo se ve en el panel «Ejecuciones» del script, que no se puede leer desde acá. Desde entonces un guardado sin respuesta sale una vez más solo | Claude | Se observa; si se repite, mirar «Ejecuciones» a esa hora |
 | El texto del manual vigente todavía habla de Notion, y se lee con las traducciones de AGENTS.md. Reescribirlo para la planilla es cambiar un texto suyo | Ángela | Queda como está |

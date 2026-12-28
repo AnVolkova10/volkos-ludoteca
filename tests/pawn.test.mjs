@@ -126,6 +126,46 @@ test('stepping again on used squares costs a coin three times, a heart twice, an
   assert.ok(has(directions(rolled), DOWN));
 });
 
+// The same corner for the next three: the pawn has gone round a square of the first row and stands two to its left,
+// so that running right crosses the square in between and then its own starting square, already used.
+const roundTheBlock = (things, coins) => {
+  let state = startPawn(board(things, { row: 0, col: 4 }, { coins }));
+  for (const d of [DOWN, LEFT, LEFT, UP]) state = runPawn(rollPawn(state, 1), d, none);
+  at(state, 0, 2);
+  return state;
+};
+
+test('a coin picked up on the way pays for the used square after it', () => {
+  const state = roundTheBlock([{ kind: 'coin', row: 0, col: 3 }], 0);
+  const rolled = rollPawn(state, 3);
+  assert.ok(has(directions(rolled), RIGHT), 'the way is offered: the coin is met before the used square');
+  const ran = runPawn(rolled, RIGHT, none);
+  at(ran, 0, 5);
+  assert.equal(ran.coins, 0, 'one coin in, one coin out');
+  assert.equal(ran.revisits, 1);
+  assert.equal(ran.hearts, 10);
+});
+
+test('a coin that is sure to go on the way closes it: a rival met without a sword takes the last one', () => {
+  const state = roundTheBlock([{ kind: 'enemy', row: 0, col: 3 }], 1);
+  assert.ok(!has(directions(rollPawn(state, 3)), RIGHT));
+});
+
+test('a battle lost on the way leaves nothing to pay with: the pawn stops short and is not charged a heart', () => {
+  const state = roundTheBlock([{ kind: 'sword', row: 1, col: 3 }, { kind: 'enemy', row: 0, col: 3 }], 1);
+  assert.ok(state.hasSword);
+  const rolled = rollPawn(state, 3);
+  assert.ok(has(directions(rolled), RIGHT), 'the way is offered: the battle may be won');
+  const ran = runPawn(rolled, RIGHT, dice(1, 6));
+  at(ran, 0, 3);
+  assert.equal(ran.coins, 0, 'the battle took the coin');
+  assert.equal(ran.hearts, 8, 'and two hearts, and nothing more');
+  assert.equal(ran.revisits, 0);
+  assert.equal(ran.move, null, 'the move ends there');
+  assert.equal(ran.turns, state.turns + 1);
+  assert.deepEqual(ran.events.at(-1), { type: 'closed', cell: { row: 0, col: 4 } });
+});
+
 test('without a coin to pay, a used square closes the way', () => {
   let state = startPawn(board([], { row: 0, col: 0 }, { coins: 0 }));
   state = runPawn(rollPawn(state, 1), RIGHT, none);

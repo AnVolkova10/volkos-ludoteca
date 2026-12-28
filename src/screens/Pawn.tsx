@@ -12,7 +12,8 @@ import {
   type Cell, type Direction, type PawnEvent, type PawnLevel, type PawnState,
 } from '@/domain/pawn';
 import { useT } from '@/i18n';
-import { PAWN_TEXT, type PawnDictionary } from '@/i18n/pawn';
+import { pawnEn, type PawnDictionary } from '@/i18n/pawn.en';
+import { pawnEs } from '@/i18n/pawn.es';
 import { usePrefs } from '@/store/usePrefs';
 import shell from './Bleff.module.css';
 import styles from './Pawn.module.css';
@@ -48,8 +49,9 @@ function useSheet(): Found {
         const level = (sheets ?? []).find(isPawnLevel);
         if (!level) { setFound(local()); return; }
         localStorage.setItem(KEY_KEY, key);
-        // Sealed for a while: after its last day the sample is no longer shown.
-        setFound(until && new Date().toISOString().slice(0, 10) > until ? { is: 'over' } : { is: 'ready', level });
+        // Sealed for a while: after its last day, by the calendar of Buenos Aires, the sample is no longer shown.
+        const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Argentina/Buenos_Aires' }).format(new Date());
+        setFound(until && today > until ? { is: 'over' } : { is: 'ready', level });
       })
       .catch(() => { if (!left) setFound(local()); });
     return () => { left = true; };
@@ -70,6 +72,8 @@ const CALM = typeof window !== 'undefined' && window.matchMedia('(prefers-reduce
 const ROLL_MS = CALM ? 0 : 900;
 const STEP_MS = CALM ? 0 : 200;
 const JUMP_MS = CALM ? 0 : 440;
+
+const PAWN_TEXT: Record<'en' | 'es', PawnDictionary> = { en: pawnEn, es: pawnEs };
 
 const throwDie = () => Math.floor(Math.random() * 6) + 1;
 const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
@@ -217,6 +221,9 @@ function Game({ level }: { level: PawnLevel }) {
   const lang = usePrefs(state => state.lang);
   const t = PAWN_TEXT[lang];
   const later = useLater();
+  // Each game started on this page has a number: a die still in the air when the sheet is started over belongs to
+  // the game before, and is not played.
+  const round = useRef(0);
   const [kept, setKept] = useState(() => readKept(level));
   const [best, setBest] = useState(() => readBest(level));
   const [cast, setCast] = useState(() => ({ value: kept.state.die ?? 1, throws: 0 }));
@@ -291,12 +298,19 @@ function Game({ level }: { level: PawnLevel }) {
     setRolling(true);
     setStroke(null);
     setCast(now => ({ value: die, throws: now.throws + 1 }));
-    later(() => { setRolling(false); play(rollPawn(state, die)); }, ROLL_MS);
+    const mine = round.current;
+    later(() => {
+      if (round.current !== mine) return;
+      setRolling(false);
+      play(rollPawn(state, die));
+    }, ROLL_MS);
   };
 
   const restart = () => {
     if (playing && state.turns > 0 && !armed) { setArmed(true); return; }
+    round.current += 1;
     setArmed(false);
+    setRolling(false);
     setRecord(false);
     setPlayback(null);
     setStroke(null);

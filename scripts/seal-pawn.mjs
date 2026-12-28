@@ -1,17 +1,22 @@
 // Seals the sheets of the pawn's game so that the published page can show them only to whoever has the link.
 //
 //   node scripts/seal-pawn.mjs                    seals .data/peon/*.json into public/peon/hojas.sealed
-//   node scripts/seal-pawn.mjs --hasta 2027-01-15 the same, and the page stops showing them after that day
-//   node scripts/seal-pawn.mjs --quitar           removes the sealed file: the link stops working once that is published
+//   node scripts/seal-pawn.mjs --hasta 2027-01-15 the same, and the page stops showing them after that day, by the
+//                                                 calendar of Buenos Aires. A notice, not a lock: whoever has the
+//                                                 link can still open the file
+//   node scripts/seal-pawn.mjs --quitar           removes the sealed file. Published, this is what takes the sheets
+//                                                 down: the link stops working
 //
 // The sheets are the publisher's: they never go to git as they are. What goes is a file nobody can read without the
-// key, and the key travels only inside the link (and is kept in .data/peon/llave.txt, which git ignores, so that the
-// link stays the same when the sheets are sealed again).
+// key, and the key travels only inside the link. The key is kept in .data/peon/llave.txt, which git ignores, so that
+// the link stays the same when the sheets are sealed again; the link is written to .data/peon/link.txt and never
+// shown on screen, because what a terminal prints ends up in logs.
 import { createCipheriv, randomBytes } from 'node:crypto';
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 
 const SHEETS = '.data/peon';
 const KEY_FILE = `${SHEETS}/llave.txt`;
+const LINK_FILE = `${SHEETS}/link.txt`;
 const OUT = 'public/peon/hojas.sealed';
 const SITE = 'https://volkoteca.vercel.app';
 
@@ -51,4 +56,5 @@ mkdirSync('public/peon', { recursive: true });
 writeFileSync(OUT, sealed);
 
 console.log(`Sealed ${files.length} sheet(s) into ${OUT}${until ? `, shown until ${until}` : ''}.`);
-console.log(`The link, once published:\n${SITE}/#/peon?llave=${key.toString('base64url')}`);
+writeFileSync(LINK_FILE, `${SITE}/#/peon?llave=${key.toString('base64url')}\n`);
+console.log(`The link, for once this is published, is in ${LINK_FILE}.`);
