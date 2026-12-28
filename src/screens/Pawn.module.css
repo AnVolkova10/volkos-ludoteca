@@ -118,7 +118,8 @@
 .left { font-size: 30px; font-weight: 700; line-height: 1; }
 
 /* What happened, noted by hand under the turn. */
-.events { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 14px; font-size: 18px; font-weight: 600; line-height: 1; text-align: center; }
+/* Three lines at most: the list never outgrows the room it has. */
+.events { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 14px; max-height: 54px; overflow: hidden; font-size: 18px; font-weight: 600; line-height: 1; text-align: center; }
 .events li { animation: write 380ms ease-out both; }
 .quiet { min-height: 24px; padding: 0 8px; font-size: 13.500px; font-style: italic; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
 .quiet[data-armed='true'] { color: var(--ink); font-weight: 700; }
@@ -163,7 +164,7 @@
   .slot { min-height: 42px; }
   .ink, .plain { min-height: 42px; }
   .turn .again { min-height: 38px; }
-  .events { font-size: 17px; }
+  .events { max-height: 51px; font-size: 17px; }
   .quiet { min-height: 20px; }
   .end h2 { font-size: 20px; }
   .totals { font-size: 23px; }
@@ -184,7 +185,8 @@
   .cast { flex-direction: column; gap: 8px; }
   .hand { --die: 52px; }
   .say { flex: none; width: 100%; }
-  .slot { min-height: 0; }
+  /* The slot is as tall as the arrows it sometimes holds: what is under it stays where it is. */
+  .slot { min-height: 154px; }
   .foot { margin-top: 0; }
   .best { display: flex; }
   .actions { flex-direction: column; }
@@ -192,7 +194,7 @@
 }
 
 /* A wide and tall one: room for the names of what the pawn carries, larger arrows and a list of what happened. */
-@media (min-width: 860px) and (min-height: 761px) {
+@media (min-width: 860px) and (min-height: 860px) {
   .game { gap: 16px 28px; }
   .head h1 { font-size: 34px; line-height: 0.980; white-space: normal; }
   .head p { margin-top: 4px; }
@@ -202,7 +204,7 @@
   .stat:nth-child(-n + 2) .name { grid-column: 1 / -1; }
   .stat .sign { width: 24px; height: 24px; }
   .name { display: block; }
-  .written { font-size: 34px; }
+  .written { font-size: 30px; }
   .repeats { grid-column: 1 / -1; justify-content: center; gap: 6px; }
   .repeats .name { margin-right: 4px; }
   .pip { width: 28px; height: 28px; }
@@ -216,7 +218,9 @@
   .pad { grid-template-columns: repeat(3, 50px); gap: 6px; }
   .pad button, .left { height: 50px; }
   .left { font-size: 36px; }
-  .events { display: grid; justify-content: center; gap: 2px; font-size: 23px; }
+  .slot { min-height: 190px; }
+  /* Here the list takes the room that is left, and no more. */
+  .events { display: grid; flex: 0 1 auto; justify-content: center; gap: 2px; min-height: 0; max-height: none; font-size: 22px; }
   .quiet { font-size: 14.500px; }
   .turn .again { min-height: 52px; }
   .foot { flex-direction: column; gap: 6px; }

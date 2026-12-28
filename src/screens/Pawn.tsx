@@ -426,13 +426,14 @@ function Game({ level }: { level: PawnLevel }) {
                   : `M${x1} ${y1}L${x2} ${y2}`;
                 return <path key={`${index}:${keyOf(point)}`} className={styles.route} data-jump={stroke?.jump} pathLength={1} d={d} />;
               })}
-              {arrows.map(arrow => (
-                <g key={arrow.shaft} className={styles.way}>
-                  <path className={styles.shaft} d={arrow.shaft} />
-                  <path d={arrow.head} />
-                </g>
-              ))}
             </g>
+            {/* The arrows move all the while: they stay out of the hand's tremble, which would be drawn again each frame. */}
+            {arrows.map(arrow => (
+              <g key={arrow.shaft} className={styles.way}>
+                <path className={styles.shaft} d={arrow.shaft} />
+                <path d={arrow.head} />
+              </g>
+            ))}
           </svg>
 
           <span
