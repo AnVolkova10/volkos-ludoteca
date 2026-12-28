@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { PAWN_RULES, directions, isPawnLevel, isPawnState, jumpPawn, jumps, leavePawn, rollPawn, runPawn, startPawn, styleOf } from '../src/domain/pawn.ts';
+import { PAWN_RULES, directions, isPawnLevel, isPawnState, jumpPawn, jumps, leavePawn, rollPawn, runPawn, startPawn, styleOf, wayOf } from '../src/domain/pawn.ts';
 
 // The rules of the pawn's solo game (src/domain/pawn.ts). The boards here are made up for the tests: a sheet of the
 // real game is data kept out of git.
@@ -54,7 +54,7 @@ test('a thing is dealt with once: going over it again does nothing more', () => 
   assert.equal(again.coins, 19, 'no second coin, and two used squares paid for');
 });
 
-test('any direction can be chosen, also one that does not fit the whole move (the author, by mail)', () => {
+test('any direction can be chosen, also one that does not fit the whole move (as the author cleared up)', () => {
   assert.equal(PAWN_RULES.mustCompleteWhenPossible, false);
   const open = directions(rollPawn(startPawn(board()), 4));
   // From (6,4) only up-left fits four diagonal steps; the other three still can be taken.
@@ -86,7 +86,7 @@ test('in a corner, on a diagonal, the only way is back, and it is paid for', () 
   assert.equal(back.coins, 19);
 });
 
-test('a 2 is one knight move: what it flies over is skipped, and where it lands counts (the author, by mail)', () => {
+test('a 2 is one knight move: what it flies over is skipped, and where it lands counts', () => {
   const level = board([{ kind: 'virus', row: 5, col: 4 }, { kind: 'coin', row: 4, col: 3 }]);
   const rolled = rollPawn(startPawn(level), 2);
   assert.equal(PAWN_RULES.knightJumps, 1);
@@ -144,6 +144,13 @@ test('a coin picked up on the way pays for the used square after it', () => {
   assert.equal(ran.coins, 0, 'one coin in, one coin out');
   assert.equal(ran.revisits, 1);
   assert.equal(ran.hearts, 10);
+});
+
+test('the way a run would take is known before the dice: as far as the die goes, or to the edge', () => {
+  const rolled = rollPawn(startPawn(board()), 3);
+  assert.deepEqual(wayOf(rolled, UP), [{ row: 5, col: 4 }, { row: 4, col: 4 }, { row: 3, col: 4 }]);
+  assert.deepEqual(wayOf(rolled, DOWN), [{ row: 7, col: 4 }], 'the edge stops it');
+  assert.deepEqual(wayOf(rollPawn(startPawn(board()), 2), UP), [], 'a knight has no way to run');
 });
 
 test('a coin that is sure to go on the way closes it: a rival met without a sword takes the last one', () => {
@@ -227,7 +234,7 @@ test('the way out is shut until the piece is freed: the run stops before it and 
   assert.ok(!has(directions(state), UP));
 });
 
-test('with the piece freed, going by the way out or beside it lets the sheet end (the author, by mail)', () => {
+test('with the piece freed, going by the way out or beside it lets the sheet end (as the author cleared up)', () => {
   const level = board([{ kind: 'cage', row: 5, col: 4 }, { kind: 'exit', row: 3, col: 5 }]);
   const state = runPawn(rollPawn(startPawn(level), 5), UP, none);
   at(state, 1, 4);

@@ -13,8 +13,8 @@ export const PAWN_RULES = {
   /** The rulebook asks for a direction that fits the whole move when there is one; its author allowed any. */
   mustCompleteWhenPossible: false,
   /**
-   * The rulebook says a 2 «jumps twice like the knight». Whoever plays it reads one knight move, the two being the
-   * two squares of its L: what it lands on counts, what it flies over does not. With 2 it would be two jumps.
+   * How many knight jumps a 2 gives. The rulebook's wording can be read as one or as two; whoever plays it reads
+   * one: what it lands on counts, what it flies over does not.
    */
   knightJumps: 1,
   /** With two jumps: whether the square between them is stepped on. */
@@ -137,6 +137,17 @@ function reach(state: PawnState, d: Direction, left: number): number {
     walked += 1;
   }
   return walked;
+}
+
+/** The squares a run this way would cross, as far as can be told before a die is thrown: where its arrow goes. */
+export function wayOf(state: PawnState, d: Direction): Cell[] {
+  const cells: Cell[] = [];
+  let cell = state.at;
+  for (let left = state.move && state.move.style !== 'knight' ? reach(state, d, state.move.left) : 0; left > 0; left -= 1) {
+    cell = step(cell, d);
+    cells.push(cell);
+  }
+  return cells;
 }
 
 export function startPawn(level: PawnLevel): PawnState {

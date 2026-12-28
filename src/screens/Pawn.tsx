@@ -8,7 +8,7 @@ import { useTheme } from '@/app/theme';
 import { Icon } from '@/components/Icon';
 import { pageTitle } from '@/domain/format';
 import {
-  PAWN_RULES, directions, isPawnLevel, isPawnState, jumpPawn, jumps, keyOf, leavePawn, rollPawn, runPawn, startPawn, thingAt,
+  PAWN_RULES, directions, isPawnLevel, isPawnState, jumpPawn, jumps, keyOf, leavePawn, rollPawn, runPawn, startPawn, thingAt, wayOf,
   type Cell, type Direction, type PawnEvent, type PawnLevel, type PawnState,
 } from '@/domain/pawn';
 import { useT } from '@/i18n';
@@ -328,8 +328,8 @@ function Game({ level }: { level: PawnLevel }) {
   const can = (d: Direction) => ways.some(one => one.dr === d.dr && one.dc === d.dc);
   const canLand = (cell: Cell) => lands.some(one => one.row === cell.row && one.col === cell.col);
   // Where each direction on offer would take the pawn, square by square: an arrow is drawn along it, and any square
-  // under the arrow can be touched to go that way. The dice of this rehearsal are not the ones of the move.
-  const paths = move && move.style !== 'knight' ? ways.map(d => ({ d, cells: runPawn(state, d, () => 6).trail })).filter(path => path.cells.length > 0) : [];
+  // under the arrow can be touched to go that way.
+  const paths = ways.map(d => ({ d, cells: wayOf(state, d) })).filter(path => path.cells.length > 0);
   const wayAt = new Map<string, Direction>();
   paths.forEach(path => path.cells.forEach(cell => wayAt.set(keyOf(cell), path.d)));
   // The arrows of this choice: straight along a run, or an arc to where a jump lands.

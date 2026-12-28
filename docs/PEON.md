@@ -38,7 +38,7 @@ Son decisiones, casi todas constantes con nombre en `PAWN_RULES`, para cambiarla
 | Duda | Cómo quedó | Dónde |
 |---|---|---|
 | ¿Hay que elegir una dirección que complete el movimiento, si la hay? | No: cualquier dirección vale (aclaración del autor) | `mustCompleteWhenPossible` |
-| Con el 2, ¿un salto de caballo o dos? El reglamento dice «saltar dos veces como el caballo» | Uno, en L: así lo jugó Ángela | `knightJumps` |
+| Con el 2, ¿un salto de caballo o dos? | Uno, en L | `knightJumps` |
 | ¿Las cinco pasadas por casillas usadas son por hoja o por casilla? | Por hoja | `revisits` |
 | Al girar en el borde, ¿se puede volver por donde se vino? | No, salvo que sea la única salida | `directions` |
 | La jaula, sin llave y con menos de 8 monedas | No pasa nada; se puede volver | `land` |
@@ -48,7 +48,7 @@ Son decisiones, casi todas constantes con nombre en `PAWN_RULES`, para cambiarla
 | Perder monedas que no se tienen | Quedan en cero | `land` |
 | Comprar vidas con monedas entre hojas | No está: la muestra es una sola hoja | |
 
-El detalle de cada una, con las citas del reglamento, está en `.data/peon/REGLAS.md`, fuera de git.
+El detalle de cada una está en `.data/peon/REGLAS.md`, fuera de git.
 
 ## Cómo se muestra
 
@@ -70,6 +70,6 @@ node scripts/seal-pawn.mjs --quitar             # borra el archivo sellado
 ## Qué falta
 
 - Que Ángela compare el tablero de `.data/peon/campana-1.json` con su hoja impresa: se copió de una captura.
-- Confirmar el crédito con el reglamento: los dos nombres salieron de buscadores de juegos.
+- Confirmar con el reglamento el crédito a los autores.
 - Jugarlo en un celular de verdad: todo se probó en Chrome de escritorio simulando tamaños.
 - Si la editorial dice que sí: las demás hojas, comparar puntajes de la hoja de la semana y comprar vidas con monedas entre hojas.

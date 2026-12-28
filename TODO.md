@@ -297,7 +297,7 @@ Ver [docs/TORNEO.md](docs/TORNEO.md).
 | Qué | Quién decide | Default para seguir |
 |---|---|---|
 | La Campaña del Peón (28/12): publicar la muestra. Es subir los commits y la hoja sellada; hace público el nombre del juego, el crédito y el resumen de reglas, y deja la hoja cifrada en el historial ([docs/PEON.md](docs/PEON.md)) | Ángela | No se publica hasta que lo diga |
-| La Campaña del Peón: el tablero de `.data/peon/campana-1.json` se copió de una captura, y el crédito a los autores salió de buscadores de juegos | Ángela | Compararlos con la hoja impresa y el reglamento antes de mostrarla |
+| La Campaña del Peón: el tablero de `.data/peon/campana-1.json` se copió de una captura, y falta confirmar el crédito a los autores | Ángela | Compararlos con la hoja impresa y el reglamento antes de mostrarla |
 | La Campaña del Peón: las dudas de reglas de la tabla de [docs/PEON.md](docs/PEON.md), empezando por si el 2 es un salto de caballo o dos | La editorial | Vale lo que está en `PAWN_RULES` |
 | La Campaña del Peón, si la editorial dice que sí: las demás hojas (son datos), comparar puntajes de la hoja de la semana y comprar vidas con monedas entre hojas | Ángela y la editorial | No se hace todavía |
 | La pestaña vacía «Hoja 1» de la planilla | Ángela | Queda: no molesta, y no se borra nada suyo sin pedirlo |
