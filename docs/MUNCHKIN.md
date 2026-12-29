@@ -50,6 +50,8 @@ Pensada por Ángela el 29/12: «como nadie usa la app, no es necesario hacer sal
 - El 29/12, tres teléfonos simulados en navegadores de verdad contra el backend local: sentarse, ver los números de los otros, pedir y sacar ayuda, que la suma siga los cambios del otro, ganar con confeti, deshacer la victoria, partida nueva para todos, recargar, parado, sacar a uno y salir. Veintiocho comprobaciones, con el backend local contestando en un segundo y medio, como el de verdad. Aparte, una mesa llena, con cinco jugadores más de nombres largos, medida en cuatro pantallas chicas: los que no entran se alcanzan deslizando la tira.
 - **Falta probarlo con teléfonos de verdad** y contra el backend publicado, y medir ahí una partida larga con seis teléfonos antes de darlo por bueno.
 - La tira guarda su lugar desde que se abre la página en un dispositivo que ya vio una mesa, para que el tablero no se achique un segundo después.
+- **Una falla que encontró Ángela al probarla (29/12):** en una pantalla grande, tocar un asiento no siempre lo marcaba ni lo sacaba. La causa: las letras del número grande de la fuerza llevan una caja invisible más alta que lo que se dibuja, que llegaba hasta la tira y se quedaba con el toque. Ahora los números no reciben toques, y todo el asiento es el botón. Las pruebas de pantalla comprueban, en cada tamaño, que un toque sobre la tira cae en la tira y que cada botón recibe los toques en su centro y en sus esquinas.
+- A pedido suyo, el asiento de quien ayuda dice solo «te ayuda»: que se saca tocándolo se entiende.
 
 ## Cómo se ve
 

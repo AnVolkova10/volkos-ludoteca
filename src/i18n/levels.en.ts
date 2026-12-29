@@ -33,7 +33,7 @@ export const levelsEn = {
   sit: 'Sit down',
   waiting: 'Waiting for the others: they open the counter and give their name.',
   together: 'together',
-  helping: 'helping you · touch to take off',
+  helping: 'helping you',
   helps: (name: string) => `${name} is helping you. Touch to take them off.`,
   askHelp: (name: string, total: number) => `${name} helps: together ${total}`,
   withHelp: (name: string) => `With ${name}`,

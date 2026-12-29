@@ -32,7 +32,7 @@ export const levelsEs: LevelsDictionary = {
   sit: 'Sentarme',
   waiting: 'Esperando a los demás: que abran el anotador y pongan su nombre.',
   together: 'juntos',
-  helping: 'te ayuda · tocá para sacarlo',
+  helping: 'te ayuda',
   helps: name => `Te ayuda ${name}. Tocá para sacarlo.`,
   askHelp: (name, total) => `Te ayuda ${name}: juntos ${total}`,
   withHelp: name => `Con ${name}`,
