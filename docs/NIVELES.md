@@ -18,7 +18,8 @@ Eligió entre bocetos, en tres vueltas: la pantalla del total arriba; después a
 - **«Morí»** saca el equipo y deja el nivel. Durante diez segundos, en el mismo lugar, se puede deshacer.
 - Al llegar al nivel 10 aparece un sello: «¡Ganaste!».
 - El botón de los tres puntos abre lo que se usa poco: cómo funciona, partida nueva (pregunta antes), el idioma y la vuelta a Volkoteca.
-- Lo que se lleva queda guardado en el dispositivo. La pantalla no se apaga mientras la página está abierta.
+- Lo que se lleva queda guardado en el dispositivo.
+- La pantalla no se apaga mientras la página está abierta, **cuando el navegador lo permite**: solo en una dirección segura (el sitio publicado, o `localhost`). Probando desde el celular con la dirección de la red de casa, se apaga como siempre. El menú lo dice solo cuando es cierto.
 - Parado, el teléfono muestra lo mismo apilado: la fuerza arriba, después el nivel y el equipo.
 
 ## Cómo se ve
@@ -27,7 +28,7 @@ Como las fichas que reemplaza, sobre el pergamino y la tinta negra de un mapa de
 
 **No lleva el nombre, el arte ni ninguna carta de ningún juego.** El título de la página es «Contador de niveles».
 
-Nada se corre de lugar cuando cambia un número: cada cifra tiene su caja, medida desde la pantalla, y solo se vuelve a dibujar el número. Medido el 29/12 en un navegador sin interfaz, en diez tamaños (acostado de 568 × 260 a 1366 × 700 y parado de 320 × 520 a 390 × 760), en los dos idiomas, con una, dos y tres cifras, al morir y con el menú abierto: la página no se desplaza, ningún número toca un botón y las cajas no se mueven.
+Nada se corre de lugar cuando cambia un número: cada cifra tiene su caja, medida desde la pantalla, y solo se vuelve a dibujar el número. Medido el 29/12 en un navegador sin interfaz, en diez tamaños (acostado de 568 × 260 a 1366 × 700 y parado de 320 × 520 a 390 × 760), en los dos idiomas, con una, dos y tres cifras, al morir y con el menú abierto: la página no se desplaza, ningún número toca un botón y las cajas no se mueven. La misma prueba toca los botones y lee los números: suma, muerte, deshacer y lo que queda al recargar. **Lo que esa prueba no ve:** la muesca, las barras del navegador y el giro de un teléfono de verdad; eso lo prueba Ángela con el suyo.
 
 ## Las reglas que usa
 
@@ -48,6 +49,7 @@ El equipo va de 0 a 99. El tope es para un dedo distraído, no una regla. Un bon
 - La pantalla, en `src/screens/Levels.tsx`, con su hoja de estilos: una página aparte que se baja solo cuando se abre.
 - Los textos, en `src/i18n/levels.en.ts` y `levels.es.ts`: van aparte del diccionario de la app para que viajen solo con esta página.
 - Tema `levels` en `src/styles/global.css`.
+- Cada toque se resuelve sobre lo que hay en ese momento (un reductor), no sobre lo último que se dibujó: dos toques seguidos cuentan los dos.
 - No le pregunta nada al backend.
 
 ## Qué falta

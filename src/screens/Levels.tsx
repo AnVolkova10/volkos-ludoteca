@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useReducer, useRef, useState } from 'react';
 import '@fontsource-variable/grenze-gotisch/wght.css';
 import { useTheme } from '@/app/theme';
 import { Icon } from '@/components/Icon';
@@ -33,8 +33,29 @@ function kept(): Counter {
   return newCounter();
 }
 
-/** The screen stays on while the counter is in view: a phone lying on the table is not being touched. */
-function useAwake() {
+// What is on the counter, and the counter as it was before dying while that can still be taken back. Every touch is
+// worked out from what is there at that moment, not from what was last drawn: two touches in a row both count.
+interface Kept { counter: Counter; beforeDeath: Counter | null }
+type Touch = { is: 'level' | 'gear'; by: number } | { is: 'gender' | 'die' | 'undo' | 'settle' | 'restart' };
+
+function touched(kept: Kept, touch: Touch): Kept {
+  const { counter, beforeDeath } = kept;
+  // Any change but the ones about dying means the death was meant: it can no longer be taken back.
+  if (touch.is === 'level') return { counter: withLevel(counter, touch.by), beforeDeath: null };
+  if (touch.is === 'gear') return { counter: withGear(counter, touch.by), beforeDeath: null };
+  if (touch.is === 'gender') return { counter: withOtherGender(counter), beforeDeath: null };
+  if (touch.is === 'restart') return { counter: startedOver(counter), beforeDeath: null };
+  if (touch.is === 'die') return { counter: afterDeath(counter), beforeDeath: counter };
+  if (touch.is === 'undo') return beforeDeath ? { counter: beforeDeath, beforeDeath: null } : kept;
+  return beforeDeath ? { counter, beforeDeath: null } : kept;
+}
+
+/**
+ * Keeps the screen on while the counter is in view: a phone lying on the table is not being touched. Says whether
+ * the browser granted it: it does so only on a secure address, and not always.
+ */
+function useAwake(): boolean {
+  const [awake, setAwake] = useState(false);
   useEffect(() => {
     let lock: WakeLockSentinel | null = null;
     let left = false;
@@ -42,7 +63,9 @@ function useAwake() {
       if (document.visibilityState !== 'visible' || !('wakeLock' in navigator)) return;
       try {
         lock = await navigator.wakeLock.request('screen');
-        if (left) void lock.release();
+        if (left) { void lock.release(); return; }
+        setAwake(true);
+        lock.addEventListener('release', () => { if (!left) setAwake(false); });
       } catch { /* not allowed (a low battery, an old browser): the phone dims as it always does */ }
     };
     void ask();
@@ -54,6 +77,7 @@ function useAwake() {
       void lock?.release().catch(() => undefined);
     };
   }, []);
+  return awake;
 }
 
 /** A skull of our own, for the button of dying. */
@@ -87,29 +111,23 @@ export default function Levels() {
   const all = useT();
   const { lang, setLang } = usePrefs();
   const t = TEXT[lang];
-  const [counter, setCounter] = useState(kept);
-  // The counter as it was before dying, while it can still be taken back.
-  const [beforeDeath, setBeforeDeath] = useState<Counter | null>(null);
+  const [{ counter, beforeDeath }, touch] = useReducer(touched, null, (): Kept => ({ counter: kept(), beforeDeath: null }));
   const [menuOpen, setMenuOpen] = useState(false);
   const closeButton = useRef<HTMLButtonElement>(null);
 
   useEffect(() => { document.title = pageTitle(t.title); }, [t]);
   useEffect(() => { document.documentElement.lang = lang; }, [lang]);
   useTheme('levels', BAR_COLOUR);
-  useAwake();
+  const awake = useAwake();
 
-  const keep = (next: Counter) => {
-    setCounter(next);
-    try { localStorage.setItem(KEPT_KEY, JSON.stringify(next)); } catch { /* storage unavailable: it lasts while the page is open */ }
-  };
-  // Any other change means the death was meant: it can no longer be taken back.
-  const change = (next: Counter) => { setBeforeDeath(null); keep(next); };
-  const die = () => { setBeforeDeath(counter); keep(afterDeath(counter)); };
-  const undoDeath = () => { if (beforeDeath) keep(beforeDeath); setBeforeDeath(null); };
+  // Whatever the counter says is kept on the device, so the page can be closed and opened again.
+  useEffect(() => {
+    try { localStorage.setItem(KEPT_KEY, JSON.stringify(counter)); } catch { /* storage unavailable: it lasts while the page is open */ }
+  }, [counter]);
 
   useEffect(() => {
     if (!beforeDeath) return undefined;
-    const timer = window.setTimeout(() => setBeforeDeath(null), UNDO_MS);
+    const timer = window.setTimeout(() => touch({ is: 'settle' }), UNDO_MS);
     return () => window.clearTimeout(timer);
   }, [beforeDeath]);
 
@@ -129,13 +147,13 @@ export default function Levels() {
     <main className={styles.page} data-gender={counter.gender} data-won={won}>
       <section className={styles.force} aria-label={t.strengthIs(strength, counter.level, counter.gear)}>
         <div className={styles.corner}>
-          <button type="button" className={styles.pill} aria-label={t.genderIs(t.gender[counter.gender])} onClick={() => change(withOtherGender(counter))}>
+          <button type="button" className={styles.pill} aria-label={t.genderIs(t.gender[counter.gender])} onClick={() => touch({ is: 'gender' })}>
             <span className={styles.dot} aria-hidden="true" />{t.gender[counter.gender]}
           </button>
           {/* Dying and taking it back share one place, so nothing beside them moves. */}
           {beforeDeath
-            ? <button type="button" className={styles.pill} data-undo="true" onClick={undoDeath}>{t.undo}</button>
-            : <button type="button" className={styles.pill} title={t.diedHelp} disabled={counter.gear === 0} onClick={die}><Skull />{t.died}</button>}
+            ? <button type="button" className={styles.pill} data-undo="true" onClick={() => touch({ is: 'undo' })}>{t.undo}</button>
+            : <button type="button" className={styles.pill} title={t.diedHelp} disabled={counter.gear === 0} onClick={() => touch({ is: 'die' })}><Skull />{t.died}</button>}
         </div>
         <output className={styles.total} data-digits={String(strength).length} aria-hidden="true"><b key={strength}>{strength}</b></output>
         <h1 className={styles.forceTag}>{t.strength}</h1>
@@ -145,8 +163,8 @@ export default function Levels() {
         </button>
       </section>
 
-      <Figure kind="level" label={t.level} value={counter.level} lessLabel={t.levelDown} moreLabel={t.levelUp} canLess={withLevel(counter, -1).level !== counter.level} canMore={withLevel(counter, 1).level !== counter.level} onChange={by => change(withLevel(counter, by))} />
-      <Figure kind="gear" label={t.gear} value={counter.gear} lessLabel={t.gearDown} moreLabel={t.gearUp} canLess={withGear(counter, -1).gear !== counter.gear} canMore={withGear(counter, 1).gear !== counter.gear} onChange={by => change(withGear(counter, by))} />
+      <Figure kind="level" label={t.level} value={counter.level} lessLabel={t.levelDown} moreLabel={t.levelUp} canLess={withLevel(counter, -1).level !== counter.level} canMore={withLevel(counter, 1).level !== counter.level} onChange={by => touch({ is: 'level', by })} />
+      <Figure kind="gear" label={t.gear} value={counter.gear} lessLabel={t.gearDown} moreLabel={t.gearUp} canLess={withGear(counter, -1).gear !== counter.gear} canMore={withGear(counter, 1).gear !== counter.gear} onChange={by => touch({ is: 'gear', by })} />
 
       {menuOpen && (
         <div className={styles.veil} onClick={() => setMenuOpen(false)}>
@@ -157,10 +175,11 @@ export default function Levels() {
             </header>
             <ul className={styles.how}>
               {t.how.map(line => <li key={line}>{line}</li>)}
-              <li>{t.screenStaysOn}</li>
+              {/* Said only when it is true: the browser keeps the screen on just on a secure address. */}
+              {awake && <li>{t.screenStaysOn}</li>}
             </ul>
             <div className={styles.sheetFoot}>
-              <Sure className={styles.pill} disabled={counter.level === full.level && counter.gear === full.gear} onSure={() => { change(startedOver(counter)); setMenuOpen(false); }}>{t.newGame}</Sure>
+              <Sure className={styles.pill} disabled={counter.level === full.level && counter.gear === full.gear} onSure={() => { touch({ is: 'restart' }); setMenuOpen(false); }}>{t.newGame}</Sure>
               <div className={styles.langs} role="group" aria-label={all.language}>
                 <button type="button" className={styles.pill} aria-pressed={lang === 'en'} onClick={() => setLang('en')} lang="en">EN</button>
                 <button type="button" className={styles.pill} aria-pressed={lang === 'es'} onClick={() => setLang('es')} lang="es">ES</button>
