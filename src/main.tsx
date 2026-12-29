@@ -20,6 +20,7 @@ if (!rootElement) {
 const Bleff = lazy(() => import('./screens/Bleff'));
 const Scorer = lazy(() => import('./screens/Scorer'));
 const Pawn = lazy(() => import('./screens/Pawn'));
+const Levels = lazy(() => import('./screens/Levels'));
 
 function Root() {
   const route = useRoute();
@@ -29,6 +30,8 @@ function Root() {
   if (scored) return <Suspense fallback={null}><Scorer key={scored.key} game={scored} /></Suspense>;
   // #/peon: a solo game played on the phone. A sample: nothing in the collection links to it.
   if (route.path === '/peon') return <Suspense fallback={null}><Pawn /></Suspense>;
+  // #/niveles: a counter for one player's level, gear and strength. Nothing in the collection links to it yet.
+  if (route.path === '/niveles') return <Suspense fallback={null}><Levels /></Suspense>;
   return <App />;
 }
 

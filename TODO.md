@@ -271,6 +271,20 @@ Pedido de Ángela: pasar a la web un juego para una persona, de tirar dados y an
 
 Lo que falta decidir está en «Cosas por cerrar». Ver [docs/PEON.md](docs/PEON.md).
 
+## El contador de niveles (29/12)
+
+Pedido de Ángela el 28/12 para su mesa: reemplaza las fichas con las que lleva el nivel y el equipo en su juego favorito. Lo hizo Claude desde la sesión del portfolio, con su permiso. Ver [docs/NIVELES.md](docs/NIVELES.md).
+
+- [x] Las cuentas en un solo lugar, sin pantalla: `src/domain/levels.ts`, con nueve pruebas (`tests/levels.test.mjs`). Las reglas del juego están en `LEVEL_RULES`.
+- [x] La pantalla, en `#/niveles` (`src/screens/Levels.tsx`): la fuerza en media pantalla, el nivel y el equipo al lado con «−» y «+», el género a un toque, «Morí» con deshacer, el sello al ganar y un menú con partida nueva e idioma. En español y en inglés. Guarda en el dispositivo y no deja que la pantalla se apague.
+- [x] Con los colores de sus fichas: el nivel en rojo o azul según el género, el equipo en dorado, sobre pergamino y tinta. Sin el nombre, el arte ni las cartas de ningún juego.
+- [x] Acostado y parado, sin que nada se corra cuando cambia un número. Medido en diez tamaños y en los dos idiomas.
+- [x] Con su doc y sus filas en [docs/TITULOS.md](docs/TITULOS.md).
+- [ ] **Ángela:** probarlo y confirmar con el reglamento las cuatro reglas que Claude escribió de memoria (están en la tabla del doc).
+- [ ] La mesa: la tira de abajo con la fuerza de los demás, y un toque para sumar la de quien ayuda. Pide una sala con código y un cambio en el backend.
+- [ ] Decidir si la ficha del juego lo enlaza. Hoy no está en `src/domain/miniApps.ts`.
+- [ ] Antes de publicarlo, leer la política de la editorial del juego para aportes de fans.
+
 ## Sprint 4 - Anotador y partidas
 
 - [ ] Anotador básico: jugadores, rondas, total y quién ganó.

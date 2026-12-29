@@ -24,6 +24,8 @@ Estado: el nombre, **Volkoteca**, lo decidió Ángela el 19/12/2026. El formato 
 | Anotador de un juego, en inglés (19/12) | `#/anotador/flip7`, `#/anotador/torito` | `<juego>` scorekeeper · Volkoteca | La de la colección |
 | BLEFF, la mini app (19/12) | `#/bleff`, `#/bleff/<código>` y `#bleff` | BLEFF · Volkoteca | La de la colección |
 | La Campaña del Peón, la muestra (28/12), en los dos idiomas | `#/peon`, y `#/peon?llave=…` publicada | La Campaña del Peón · Volkoteca | La de la colección |
+| El contador de niveles (29/12), en castellano | `#/niveles` | Contador de niveles · Volkoteca | La de la colección |
+| El contador de niveles (29/12), en inglés | `#/niveles` | Level counter · Volkoteca | La de la colección |
 
 La app es una sola página: el título cambia mientras se navega, pero la descripción y la vista previa al compartir son las mismas para cualquier dirección, porque quien las lee (WhatsApp, por ejemplo) no ejecuta la app.
 

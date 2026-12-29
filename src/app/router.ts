@@ -7,6 +7,7 @@ import { useSyncExternalStore } from 'react';
 //   #/bleff       the BLEFF mini app; #/bleff/ABCD, with a room's code already typed
 //   #/anotador/flip7   the scorekeeper of a game
 //   #/peon        a solo game played on the phone
+//   #/niveles     a counter of one player's level, gear and strength
 export type Route = { path: string; params: Record<string, string> };
 
 type HistoryState = { depth?: number } | null;
