@@ -2,8 +2,8 @@
 // gear on the table, and the two added up, which is the strength they fight with. One phone each, and no card of the
 // game in it: it replaces the tokens, not the game.
 //
-// The rules of the game it was made for, as far as a counter needs them. They were written from memory and are to be
-// checked against the rulebook (docs/MUNCHKIN.md). What a table plays differently is changed here.
+// The rules of the game it was made for, as far as a counter needs them. Ángela, who plays it, confirmed the four
+// (29/12/2026; docs/MUNCHKIN.md). What a table plays differently is changed here.
 export const LEVEL_RULES = {
   /** Everyone starts here, and nothing takes a player below it. */
   startLevel: 1,

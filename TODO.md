@@ -283,7 +283,8 @@ Pedido de Ángela el 28/12 para su mesa: reemplaza las fichas con las que lleva 
 - [x] La ficha de La Campaña del Peón también enlaza su muestra, a pedido de Ángela, para acordarse de que existe: sin la llave la página dice que no hay ninguna hoja.
 - [x] Acostado y parado, sin que nada se corra cuando cambia un número. Medido en diez tamaños y en los dos idiomas.
 - [x] Con su doc y sus filas en [docs/TITULOS.md](docs/TITULOS.md).
-- [ ] **Ángela:** probarlo y confirmar con el reglamento las cuatro reglas que Claude escribió de memoria (están en la tabla del doc).
+- [x] Las cuatro reglas que Claude había escrito de memoria, confirmadas por Ángela el 29/12.
+- [ ] **Ángela:** probar la mesa con teléfonos de verdad.
 - [x] La mesa, sin código de sala, como la pensó Ángela: una sola, a la que se entra con el nombre, hasta seis. La tira de abajo muestra la fuerza de los demás y cuánto suman juntos; un toque suma la de quien ayuda; al llegar alguien a 10 lo ven todos, con confeti, y cualquiera empieza una partida nueva. Backend en `apps-script/Table.gs`, sin clave y sin tocar BLEFF; quince pruebas y una partida de tres teléfonos simulados contra el backend local.
 - [ ] **Publicar la mesa:** subir el backend y subir la app, con el visto bueno de Ángela para cada cosa. Antes, que la pruebe con teléfonos de verdad.
 - [x] Confeti al ganar, en todos los que tienen un momento de ganar: FLIP 7, TORITO, MUNCHKIN y La Campaña del Peón (`src/components/Confetti.tsx`). BLEFF no lo tiene: no hay un momento en que alguien gana; ver [docs/ANOTADOR.md](docs/ANOTADOR.md).

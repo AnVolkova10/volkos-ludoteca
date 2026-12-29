@@ -61,14 +61,14 @@ Nada se corre de lugar cuando cambia un número: cada cifra tiene su caja, medid
 
 ## Las reglas que usa
 
-Están en `LEVEL_RULES`, en `src/domain/levels.ts`, para cambiarlas en un solo lugar. **Claude las escribió de memoria: falta que Ángela las confirme con su reglamento.**
+Están en `LEVEL_RULES`, en `src/domain/levels.ts`, para cambiarlas en un solo lugar. Claude las escribió de memoria y **Ángela confirmó las cuatro el 29/12** («sí, las reglas están bien»).
 
 | Regla | Valor | Confirmada |
 |---|---|---|
-| Nivel con el que se empieza, y el más bajo | 1 | No |
-| Nivel que gana la partida | 10 | No |
-| Al morir se pierde el equipo y se conserva el nivel | Sí | No |
-| En una pelea puede ayudar un solo jugador (para la segunda etapa) | 1 | No |
+| Nivel con el que se empieza, y el más bajo | 1 | Sí |
+| Nivel que gana la partida | 10 | Sí |
+| Al morir se pierde el equipo y se conserva el nivel | Sí | Sí |
+| En una pelea puede ayudar un solo jugador | 1 | Sí |
 
 El equipo va de 0 a 99. El tope es para un dedo distraído, no una regla. Un bono negativo no se lleva.
 
@@ -95,6 +95,6 @@ Cómo queda esto frente a eso:
 
 ## Qué falta
 
-1. **Que Ángela lo pruebe** y confirme las cuatro reglas de la tabla.
+1. **Que Ángela lo pruebe con teléfonos de verdad.** Las cuatro reglas ya las confirmó.
 2. **Publicar la mesa.** Son dos pasos y los dos esperan el visto bueno de Ángela: subir el backend (`npm run backend:release`; es el mismo proyecto de Apps Script que usa BLEFF, aunque a BLEFF no se le tocó nada) y subir la app. Publicada la app sin el backend, el anotador anda solo, sin tira.
 3. **Publicarlo:** falta el visto bueno de Ángela, con lo de «El nombre y la editorial» a la vista.
