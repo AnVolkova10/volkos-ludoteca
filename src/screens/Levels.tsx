@@ -139,8 +139,9 @@ export default function Levels() {
   const problem = useTable(state => state.problem);
   const keptName = useTable(state => state.name);
   const seated = session !== null && view !== null && view.me !== '';
-  // Seated: everyone but this phone's player. Not seated: everyone, to say who is playing.
+  // Everyone but this phone's player. Not seated, nobody: the backend says only how many are playing.
   const others = view ? view.players.filter(seat => seat.id !== view.me) : [];
+  const playing = view?.count ?? 0;
   const myName = seated ? view.players.find(seat => seat.id === view.me)?.name ?? '' : '';
 
   const title = all.score.pageTitle(t.game);
@@ -239,9 +240,6 @@ export default function Levels() {
   const over = won || winner !== undefined;
   const burst = useWinBurst(over);
   const full = newCounter();
-  const names = others.map(seat => seat.name).join(', ');
-  const typed = nameTyped.replace(/\s+/g, ' ').trim().toLowerCase();
-  const sameName = !seated && typed !== '' ? others.find(seat => seat.name.toLowerCase() === typed) : undefined;
 
   return (
     <main className={styles.page} data-gender={counter.gender} data-won={over}>
@@ -253,8 +251,10 @@ export default function Levels() {
               <span className={styles.dot} aria-hidden="true" /><span className={styles.who}>{myName || t.gender[counter.gender]}</span>
             </button>
             {/* Dying, taking it back and, once the game is won, starting another share one place: nothing beside it moves. */}
+            {/* A new game asks before it starts: at a table it puts everyone back at the start, and whoever reached
+                the last level by mistake must have time to take it back. */}
             {over
-              ? <button type="button" className={styles.pill} data-undo="true" disabled={sending === 'restart'} onClick={newGame}>{t.newGame}</button>
+              ? <Sure className={`${styles.pill} ${styles.dark}`} disabled={sending === 'restart'} onSure={newGame}>{t.newGame}</Sure>
               : beforeDeath
                 ? <button type="button" className={styles.pill} data-undo="true" onClick={() => change({ is: 'undo' })}>{t.undo}</button>
                 : <button type="button" className={styles.pill} title={t.diedHelp} disabled={counter.gear === 0} onClick={() => change({ is: 'die' })}><Skull />{t.died}</button>}
@@ -275,7 +275,7 @@ export default function Levels() {
       {/* The table. It is there only when the backend has one: with an older backend the counter is as it was, alone. */}
       {available && (
         <footer className={styles.strip} aria-label={t.atTable}>
-          {seated ? (
+          {!view ? null : seated ? (
             others.length === 0
               ? <p className={styles.stripNote}>{t.waiting}</p>
               : others.map(seat => {
@@ -291,7 +291,7 @@ export default function Levels() {
           ) : (
             <>
               <button type="button" className={styles.sit} onClick={openSit}>{t.joinTable}</button>
-              <p className={styles.stripNote}>{others.length > 0 ? t.playing(names) : t.tableEmpty}</p>
+              <p className={styles.stripNote}>{playing > 0 ? t.playing(playing) : t.tableEmpty}</p>
             </>
           )}
         </footer>
@@ -304,13 +304,12 @@ export default function Levels() {
               <h2>{t.joinTable}</h2>
               <button type="button" className={styles.close} aria-label={t.close} onClick={() => setPanel(null)}><Icon name="close" size={20} /></button>
             </header>
-            <p className={styles.said}>{others.length > 0 ? `${t.playing(names)} ${t.gameOn}` : t.tableEmpty}</p>
+            <p className={styles.said}>{playing > 0 ? `${t.playing(playing)} ${t.gameOn}` : t.tableEmpty}</p>
             <label className={styles.field}>
               <span>{t.yourName}</span>
               <input ref={nameInput} type="text" value={nameTyped} maxLength={24} autoComplete="nickname" autoCapitalize="words" enterKeyHint="go" onChange={event => setNameTyped(event.target.value)} />
             </label>
-            {/* A name that is already seated: said before sitting, so nobody takes a friend's seat without knowing. */}
-            {sameName && <p className={styles.said} role="status">{t.yourSeat(sameName.name)}</p>}
+            {playing > 0 && <p className={styles.hint}>{t.comingBack}</p>}
             {problem && <p className={styles.problem} role="alert">{t.problems[problem] ?? t.problems.other}</p>}
             <div className={styles.sheetFoot}>
               <button type="submit" className={styles.pill} data-undo="true" disabled={nameTyped.trim() === '' || sending === 'sit'}>{t.sit}</button>

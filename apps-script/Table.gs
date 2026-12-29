@@ -80,12 +80,13 @@ function tableWho(table, token) {
   return found.length === 1 ? found[0] : '';
 }
 
-// What a phone is told: who sits at the table and with what, and which of them it is ('' when none). Nothing here
-// is secret, so whoever has not sat down yet sees it too: it is how they learn that a game is going on.
+// What a phone is told: who sits at the table and with what, and which of them it is ('' when none). Whoever has not
+// sat down is told only how many are playing: the page is public, and the names of those at the table are for the
+// table. It is enough to learn that a game is going on.
 function tableView(table, me) {
   return {
-    v: table.v, now: Date.now(), game: table.game, me: me,
-    players: table.order.map(function (id) {
+    v: table.v, now: Date.now(), game: table.game, me: me, count: table.order.length,
+    players: me === '' ? [] : table.order.map(function (id) {
       const player = table.players[id];
       return { id: id, name: player.name, level: player.level, gear: player.gear, gender: player.gender };
     }),
@@ -131,6 +132,8 @@ function tableJoin(action, payload) {
   if (seat) {
     table.players[seat].token = tableRandom(24);
     table.players[seat].nonce = nonce;
+    // The count of the phone that held the seat means nothing to this one, whose clock may run behind.
+    table.players[seat].stamp = 0;
     tableSave(table);
     return jsonResponse(true, { token: table.players[seat].token, view: tableView(table, seat), back: true }, [], { action: action });
   }

@@ -28,11 +28,11 @@ Eligió entre bocetos, en tres vueltas: la pantalla del total arriba; después a
 
 Pensada por Ángela el 29/12: «como nadie usa la app, no es necesario hacer sala: el que se conecta y pone su nombre se conecta a la sala en la que está otro; total, el máximo es 6». **Hay una sola mesa y no tiene código.**
 
-- **Sentarse:** abajo hay una tira. Quien no está sentado ve «Sumarme a la mesa» y quiénes están jugando. Toca, pone su nombre y listo. Si ya hay una partida, se lo dice antes.
+- **Sentarse:** abajo hay una tira. Quien no está sentado ve «Sumarme a la mesa» y cuántos están jugando, **no quiénes**: la página es pública y los nombres de la mesa son para la mesa. Toca, pone su nombre y listo. Si ya hay una partida, se lo dice antes.
 - **Los demás:** sentada, la tira muestra a cada uno con su fuerza y con cuánto suman juntos, para ver de un vistazo a quién conviene pedirle ayuda.
 - **La ayuda:** se toca a un jugador y su fuerza se suma a la propia; el número grande pasa a ser la suma y la etiqueta dice «Con Nico 17 + 21». Se lo toca de nuevo y se va. Si él cambia sus números, la suma lo sigue sola. De a uno: en una pelea ayuda un solo jugador. Quién ayuda lo sabe solo ese teléfono.
-- **Ganar:** cuando alguien llega al nivel 10, todos lo ven («¡Ganó Juli!»), con confeti, y cualquiera puede tocar «Partida nueva», que pone a todos en el nivel 1 sin equipo y los deja sentados. Si fue sin querer, bajar a 9 lo deshace para todos.
-- **Volver:** recargar la página conserva el lugar. Quien vuelve desde otro teléfono u otro navegador pone su mismo nombre y recupera su lugar con sus números; el teléfono viejo queda afuera. Se avisa antes de sentarse.
+- **Ganar:** cuando alguien llega al nivel 10, todos lo ven («¡Ganó Juli!»), con confeti, y cualquiera puede tocar «Partida nueva», que pone a todos en el nivel 1 sin equipo y los deja sentados. **Pregunta antes,** porque borra los números de toda la mesa. Si alguien llegó a 10 sin querer, bajar a 9 lo deshace para todos.
+- **Volver:** recargar la página conserva el lugar. Quien vuelve desde otro teléfono u otro navegador pone su mismo nombre y recupera su lugar con sus números; el teléfono viejo queda afuera. El panel de sentarse lo dice.
 - **Irse y sacar:** desde el menú, «Salir de la mesa» y «Sacar a…» (pregunta antes). Es una mesa de amigos: cualquiera sentado puede hacerlo.
 - **Hasta seis.** Si nadie toca la mesa en seis horas, se vacía sola.
 - **Si el backend no tiene mesa** (uno anterior a este cambio), la tira no aparece y el anotador es el de un solo teléfono.
@@ -41,14 +41,15 @@ Pensada por Ángela el 29/12: «como nadie usa la app, no es necesario hacer sal
 
 - **Backend:** `apps-script/Table.gs`, cuatro acciones (`tableJoin`, `tableState`, `tableSet`, `tableAct`). La mesa es un JSON chico en las propiedades del script, con copia en la caché para las lecturas. **No pide la clave ni abre la planilla,** y no toca nada de BLEFF: tiene su propia propiedad y sus propias acciones.
 - **Los números de cada uno viven en su teléfono.** Cambian al instante bajo el dedo y se mandan enteros un momento después (cinco toques seguidos son un envío). Cada envío lleva una cuenta que solo crece, así uno que llega tarde no pisa a uno más nuevo. Lo que el backend dice de los números propios no se toma, salvo en dos casos: una partida nueva, y recuperar el lugar desde otro teléfono.
-- **Sin tiempo real:** cada teléfono sentado le pregunta al backend cada dos segundos y medio mientras la página está a la vista; más espaciado cuando nada cambia, y a la hora deja de preguntar hasta que alguien toca la pantalla (el mismo ritmo que BLEFF, `src/bleff/pace.ts`). Un cambio tarda entre 1 y 4 segundos en verse en los otros.
+- **Sin tiempo real:** cada teléfono sentado le pregunta al backend cada cuatro segundos mientras la página está a la vista (seis teléfonos durante dos horas son unos diez mil pedidos); más espaciado cuando nada cambia, y a la hora deja de preguntar hasta que alguien toca la pantalla (el mismo ritmo que BLEFF, `src/bleff/pace.ts`). Un cambio tarda entre 2 y 7 segundos en verse en los otros.
 - En el teléfono: `src/levels/table.ts`.
 
 ### Cómo se probó
 
-- Quince pruebas del backend en `tests/table.test.mjs`: sentarse sin clave, el tope de seis, volver por ficha, por reintento o por nombre, números que llegan tarde, dos veces o para una partida ya terminada, números imposibles, partida nueva, irse y sacar, la caché, y la mesa que se vacía sola. Una prueba tiene juntas las reglas del backend y las del anotador.
-- El 29/12, tres teléfonos simulados en navegadores de verdad contra el backend local: sentarse, ver los números de los otros, pedir y sacar ayuda, que la suma siga los cambios del otro, ganar con confeti, deshacer la victoria, partida nueva para todos, recargar, parado, sacar a uno y salir. Veintiséis comprobaciones.
-- **Falta probarlo con teléfonos de verdad** y contra el backend publicado.
+- Quince pruebas del backend en `tests/table.test.mjs` (que quien no se sentó no recibe nombres, entre ellas): sentarse sin clave, el tope de seis, volver por ficha, por reintento o por nombre, números que llegan tarde, dos veces o para una partida ya terminada, números imposibles, partida nueva, irse y sacar, la caché, y la mesa que se vacía sola. Una prueba tiene juntas las reglas del backend y las del anotador.
+- El 29/12, tres teléfonos simulados en navegadores de verdad contra el backend local: sentarse, ver los números de los otros, pedir y sacar ayuda, que la suma siga los cambios del otro, ganar con confeti, deshacer la victoria, partida nueva para todos, recargar, parado, sacar a uno y salir. Veintiocho comprobaciones, con el backend local contestando en un segundo y medio, como el de verdad. Aparte, una mesa llena, con cinco jugadores más de nombres largos, medida en cuatro pantallas chicas: los que no entran se alcanzan deslizando la tira.
+- **Falta probarlo con teléfonos de verdad** y contra el backend publicado, y medir ahí una partida larga con seis teléfonos antes de darlo por bueno.
+- La tira guarda su lugar desde que se abre la página en un dispositivo que ya vio una mesa, para que el tablero no se achique un segundo después.
 
 ## Cómo se ve
 

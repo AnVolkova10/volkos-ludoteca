@@ -42,12 +42,14 @@ test('sitting down asks for a name and nothing else: no key, no code, and the sp
   assert.deepEqual(server.opened, []);
 });
 
-test('whoever has not sat down sees who is playing, and is nobody at the table', () => {
+test('whoever has not sat down is told how many are playing, and not who', () => {
   const table = seated(['Nico', 'Juli']);
   const looking = table.server.post('tableState', {}).data;
   assert.equal(looking.me, '');
-  assert.deepEqual(looking.players.map(player => player.name), ['Nico', 'Juli']);
-  assert.equal(JSON.stringify(looking).includes(table.tokens.Nico), false, 'nobody is told another phone\'s token');
+  assert.equal(looking.count, 2);
+  assert.deepEqual(looking.players, [], 'the names of those at the table are for the table');
+  assert.equal(/Nico|Juli/.test(JSON.stringify(looking)), false);
+  assert.equal(JSON.stringify(table.state('Nico')).includes(table.tokens.Juli), false, 'and nobody is ever told another phone\'s token');
 });
 
 test('the table holds six', () => {
@@ -65,7 +67,8 @@ test('a name already at the table is that person coming back from another phone:
   assert.notEqual(back.data.token, table.tokens.Volkova);
   assert.deepEqual(back.data.view.players.map(({ name, level, gear }) => ({ name, level, gear })), [{ name: 'Volkova', level: 7, gear: 10 }, { name: 'Nico', level: 1, gear: 0 }], 'no second Volkova, and the numbers are the seat\'s, not the new phone\'s');
   assert.equal(table.state('Volkova').me, '', 'the phone that held the seat is told it is nobody');
-  assert.equal(table.server.post('tableJoin', { name: 'Volkova' }).ok, true, 'even with the table full of names, coming back is not a new seat');
+  // The new phone's clock may run behind the old one's: its numbers are taken all the same.
+  assert.equal(table.server.post('tableSet', { token: back.data.token, game: back.data.view.game, stamp: 1, ...numbers(8, 10) }).data.players[0].level, 8);
 });
 
 test('a phone that already sat down keeps its seat: by its token, or by the number of a join whose answer was lost', () => {
@@ -124,6 +127,7 @@ test('anyone seated can leave, or take out someone who is no longer there; who i
   assert.equal(table.act('Nico', 'drop', { player: juli }).ok, true);
   assert.deepEqual(table.state('Volkova').players.map(player => player.name), ['Volkova', 'Nico']);
   assert.equal(table.state('Juli').me, '', 'the phone that was taken out is told it is nobody');
+  assert.deepEqual(table.state('Juli').players, [], 'and no longer who is playing');
   assert.equal(table.set('Juli', numbers(9, 9)).data.me, '');
   assert.equal(table.act('Nico', 'leave').data.me, '');
   assert.deepEqual(table.state('Volkova').players.map(player => player.name), ['Volkova']);

@@ -11,7 +11,8 @@ import { postAction } from '@/services/api';
 // a new game, started by anyone at the table, which puts everyone back at the start.
 
 export interface Seat { id: string; name: string; level: number; gear: number; gender: Gender }
-export interface TableView { v: number; now: number; game: number; me: string; players: Seat[] }
+/** `players` is empty for a phone that has not sat down: it is told only how many play (`count`). */
+export interface TableView { v: number; now: number; game: number; me: string; count: number; players: Seat[] }
 
 const SESSION_KEY = 'volkoteca:munchkin:table';
 const NAME_KEY = 'volkoteca:munchkin:name';
@@ -21,8 +22,11 @@ const LOOK_TIMEOUT_MS = 8000;
 const ACT_TIMEOUT_MS = 12_000;
 /** Numbers are sent this long after the last touch: five quick touches are one send. */
 const SEND_AFTER_MS = 350;
-/** Asking more often than this gains nothing: a number at this table changes a few times a minute. */
-const SLOWEST_QUICK_LOOK_MS = 2500;
+/** Asking more often than this gains nothing: a number at this table changes a few times a minute, and Google
+ * allows so many requests a day. Six phones for two hours at this pace are about ten thousand. */
+const SLOWEST_QUICK_LOOK_MS = 4000;
+/** Whether the backend had a table the last time this device asked: the strip keeps its room from the first frame. */
+const AVAILABLE_KEY = 'volkoteca:munchkin:table:there';
 
 /** The seat this phone holds, and the game it last heard of: a different one means everyone started over. */
 interface Session { token: string; game: number }
@@ -89,7 +93,9 @@ export const useTable = create<TableStore>((set, get) => {
   const adopt = (view: TableView) => {
     const { view: current, session } = get();
     if (current && view.v < current.v) return;
-    if (!current || current.v !== view.v) stir();
+    // The same table again, for the same seat: nothing to redraw, and nothing for the counter to react to.
+    if (current && current.v === view.v && current.me === view.me) return;
+    stir();
     if (!session) { set({ view }); return; }
     // The backend no longer knows this phone: it was taken out, or the table emptied itself overnight.
     if (view.me === '') { store(SESSION_KEY, null); toSend = null; set({ view, session: null, startOver: null }); return; }
@@ -117,7 +123,7 @@ export const useTable = create<TableStore>((set, get) => {
   };
 
   return {
-    available: null,
+    available: stored<boolean>(AVAILABLE_KEY),
     session: stored<Session>(SESSION_KEY),
     name: stored<string>(NAME_KEY) ?? stored<string>(OTHER_NAME_KEY) ?? '',
     view: null,
@@ -128,12 +134,12 @@ export const useTable = create<TableStore>((set, get) => {
       const { session, view } = get();
       const response = await postAction<TableView & { same?: boolean }>('tableState', { ...(session ? { token: session.token } : {}), ...(view ? { v: view.v, me: view.me } : {}) }, '', LOOK_TIMEOUT_MS);
       if (response.ok && response.data) {
-        if (get().available !== true) set({ available: true });
+        if (get().available !== true) { store(AVAILABLE_KEY, true); set({ available: true }); }
         if (!response.data.same) adopt(response.data);
         return;
       }
       // A backend from before the table existed says it does not know the action: there is no table to show.
-      if (response.errors[0]?.code === 'unsupported_action') set({ available: false });
+      if (response.errors[0]?.code === 'unsupported_action') { store(AVAILABLE_KEY, false); set({ available: false }); }
     },
     sit: async (name, counter) => {
       if (get().sending) return false;
@@ -147,6 +153,7 @@ export const useTable = create<TableStore>((set, get) => {
       stir();
       // A name that was already at the table: this phone took that seat, and its numbers are the seat's.
       const mine = response.data.back ? response.data.view.players.find(seat => seat.id === response.data?.view.me) : undefined;
+      store(AVAILABLE_KEY, true);
       set({ session, name, view: response.data.view, available: true, problem: '', startOver: mine ? { level: mine.level, gear: mine.gear, gender: mine.gender } : null });
       return true;
     },
