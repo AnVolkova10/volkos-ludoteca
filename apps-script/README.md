@@ -16,6 +16,7 @@ Un archivo por responsabilidad. Apps Script los carga en un solo ámbito global.
 - `Model.gs`: `getBootstrap`, la colección entera en un pedido.
 - `Write.gs`: guardar. Qué valor entra en cada tipo de campo, y la escritura de las celdas.
 - `Bleff.gs`: las salas de la mini app de BLEFF (`bleffCreate`, `bleffJoin`, `bleffState`, `bleffAct`, todas por POST). Viven en las propiedades del script, con copia en la caché, y nunca abren la planilla. Crear una sala pide la clave; lo demás, el código de la sala y la ficha del jugador. El detalle, en [docs/BLEFF.md](../docs/BLEFF.md). Se prueba contra un web app con `npm run bleff:table -- test`.
+- `Table.gs`: la mesa del anotador de MUNCHKIN (`tableJoin`, `tableState`, `tableSet`, `tableAct`, todas por POST). Una sola mesa, sin código y sin clave: una propiedad del script (`TABLE_MUNCHKIN`), con copia en la caché; nunca abre la planilla ni toca lo de BLEFF. El detalle, en [docs/MUNCHKIN.md](../docs/MUNCHKIN.md).
 
 ## Acciones
 

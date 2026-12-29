@@ -16,14 +16,10 @@
   --drawn: 255px 18px 225px 18px / 18px 225px 18px 255px;
   --display: 'Grenze Gotisch Variable', Georgia, 'Times New Roman', serif;
   position: relative;
-  display: grid;
-  grid-template-columns: 1.15fr 1fr;
-  grid-template-rows: 1fr 1fr;
+  display: flex;
+  flex-direction: column;
   height: 100dvh;
   overflow: hidden;
-  container-type: size;
-  /* The notch of a phone on its side: the parchment runs under it, what is touched does not. */
-  padding: 0 env(safe-area-inset-right, 0px) 0 env(safe-area-inset-left, 0px);
   background:
     radial-gradient(90% 120% at 0% 0%, #f6ecd4 0%, transparent 60%),
     radial-gradient(70% 90% at 55% 100%, #dcc796 0%, transparent 55%),
@@ -36,14 +32,31 @@
 }
 .page[data-gender='male'] { --token: var(--blue); }
 
+/* The counter itself: the three figures. Everything in it is sized from its own box, so the strip of the table
+   below takes its room without anything being measured again. */
+.board {
+  display: grid;
+  flex: 1;
+  grid-template-columns: 1.15fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  min-height: 0;
+  container-type: size;
+  /* The notch of a phone on its side: the parchment runs under it, what is touched does not. */
+  padding: 0 env(safe-area-inset-right, 0px) 0 env(safe-area-inset-left, 0px);
+}
+
 /* The strength. */
-.force { position: relative; display: grid; grid-row: 1 / -1; place-items: center; min-width: 0; min-height: 0; border-right: 3px solid var(--ink); }
-.total { display: grid; place-items: center; font-family: var(--display); font-size: min(76cqh, 44cqw); font-weight: 900; line-height: 0.8; translate: 0 2.5cqh; }
-.total[data-digits='1'] { font-size: min(76cqh, 50cqw); }
-.total[data-digits='3'] { font-size: min(70cqh, 29cqw); }
+/* The buttons above and the labels below keep a band each (52px): the figure lives between the two and is sized
+   from what is left, so it cannot reach them on any screen, with the table's strip or without it. */
+.force { --room: calc(100cqh - 104px); position: relative; display: grid; grid-row: 1 / -1; place-items: center; min-width: 0; min-height: 0; padding: 52px 0; border-right: 3px solid var(--ink); }
+.total { display: grid; place-items: center; font-family: var(--display); font-size: min(calc(var(--room) * 1.2), 44cqw); font-weight: 900; line-height: 0.8; }
+.total[data-digits='1'] { font-size: min(calc(var(--room) * 1.2), 50cqw); }
+.total[data-digits='3'] { font-size: min(calc(var(--room) * 1.2), 29cqw); }
 .total b, .value b { display: block; font-weight: inherit; animation: land 170ms ease-out; }
 @keyframes land { from { scale: 1.08; opacity: 0.5; } to { scale: 1; opacity: 1; } }
-.forceTag { position: absolute; bottom: 12px; left: 16px; margin: 0; font-size: clamp(16px, 5.5cqh, 22px); font-weight: 700; line-height: 1; }
+.forceTag { position: absolute; bottom: 12px; left: 16px; margin: 0; font-size: clamp(16px, 5.5cqh, 22px); font-weight: 700; line-height: 1; white-space: nowrap; }
+/* With help: how much of the strength is one's own and how much is lent. */
+.forceTag b { margin-left: 4px; font-family: var(--display); font-size: 1.300em; font-weight: 900; color: #8a5a00; }
 
 .corner { position: absolute; top: 12px; left: 14px; z-index: 2; display: flex; gap: 8px; }
 .pill { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 40px; padding: 6px 13px 7px; border: 2.500px solid var(--ink); border-radius: var(--drawn); background: var(--bone); color: var(--ink); font-size: 16px; font-weight: 700; line-height: 1; white-space: nowrap; text-decoration: none; }
@@ -52,11 +65,13 @@
 .pill[data-armed='true'] { border-color: var(--red); background: var(--red); color: var(--bone); }
 /* Dying, taking it back and a new game are the same width, so the place they share never changes size. */
 .corner .pill:last-child { min-width: 9.400em; }
+/* A long name does not push the button beside it. */
+.who { max-width: 7.500em; overflow: hidden; text-overflow: ellipsis; }
 .dot { flex: none; width: 16px; height: 16px; border: 2.500px solid var(--ink); border-radius: 50%; background: var(--token); transition: background-color 160ms ease-out; }
 
 .more { position: absolute; right: 8px; bottom: 4px; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; color: var(--ink); opacity: 0.7; }
 /* The game is won: a stamp over the map. It sits where nothing else is, so nothing makes room for it. */
-.stamp { position: absolute; right: 60px; bottom: 9px; margin: 0; padding: 1px 16px 6px; border: 3.500px solid var(--red); border-radius: var(--drawn); background: rgb(251 245 230 / 0.86); color: var(--red); font-family: var(--display); font-size: clamp(20px, 8cqh, 32px); font-weight: 900; line-height: 1; rotate: -5deg; animation: stamp 260ms cubic-bezier(0.2, 1.4, 0.4, 1); }
+.stamp { position: absolute; right: 60px; bottom: 7px; max-width: calc(100% - 172px); margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 1px 16px 6px; border: 3.500px solid var(--red); border-radius: var(--drawn); background: rgb(251 245 230 / 0.86); color: var(--red); font-family: var(--display); font-size: clamp(20px, 8cqh, 28px); font-weight: 900; line-height: 1; rotate: -4deg; animation: stamp 260ms cubic-bezier(0.2, 1.4, 0.4, 1); }
 @keyframes stamp { from { scale: 1.6; opacity: 0; } to { scale: 1; opacity: 1; } }
 
 /* The level and the gear: the figure in the middle, and its two buttons one over the other at the side, where the
@@ -75,6 +90,25 @@
 /* On the red or the blue of the level, a ring in black would not be seen. */
 .figure[data-kind='level'] :focus-visible { outline-color: var(--bone); }
 
+/* The table: a strip in ink under the counter. Seated, everyone else is here with their strength and what it adds
+   up to with one's own; touching one takes their help. Not seated, it is where one sits down. */
+.strip { display: flex; flex: none; align-items: center; gap: 8px; height: 62px; padding: 0 calc(12px + env(safe-area-inset-right, 0px)) 0 calc(12px + env(safe-area-inset-left, 0px)); overflow-x: auto; overflow-y: hidden; border-top: 3px solid var(--ink); background: var(--ink); color: var(--bone); scrollbar-width: none; }
+.strip::-webkit-scrollbar { display: none; }
+.stripNote { margin: 0; font-size: 15px; font-weight: 500; line-height: 1.250; color: #d9cdb4; }
+.sit { flex: none; min-height: 44px; padding: 6px 16px 8px; border: 2.500px solid var(--gold); border-radius: var(--drawn); background: var(--gold); color: var(--ink); font-size: 16px; font-weight: 700; line-height: 1; white-space: nowrap; }
+.seat { display: grid; flex: none; grid-template-columns: auto auto auto; align-items: center; gap: 1px 8px; min-height: 48px; padding: 4px 13px 6px; border: 2.500px solid #6b5a45; border-radius: var(--drawn); color: var(--bone); font-size: 16px; font-weight: 700; line-height: 1; text-align: left; white-space: nowrap; }
+.seat b { font-family: var(--display); font-size: 24px; font-weight: 900; line-height: 0.9; color: var(--gold); }
+.seat small { grid-column: 1 / -1; font-size: 12.500px; font-weight: 500; color: #d9cdb4; }
+.seat small b { font-size: 16px; color: var(--bone); }
+.seatName { max-width: 6.500em; overflow: hidden; text-overflow: ellipsis; }
+.seatDot { width: 14px; height: 14px; border: 2px solid var(--bone); border-radius: 50%; background: var(--red); }
+.seat[data-gender='male'] .seatDot { background: var(--blue); }
+/* Whoever is helping: the gold of the gear. */
+.seat[aria-pressed='true'] { border-color: var(--gold); background: var(--gold); color: var(--ink); }
+.seat[aria-pressed='true'] b, .seat[aria-pressed='true'] small, .seat[aria-pressed='true'] small b { color: var(--ink); }
+.seat[aria-pressed='true'] .seatDot { border-color: var(--ink); }
+.strip :focus-visible { outline-color: var(--bone); }
+
 /* What is seldom needed: how it works, a new game, the language and the way back. */
 .veil { position: fixed; inset: 0; z-index: 5; display: grid; place-items: center; padding: 12px calc(12px + env(safe-area-inset-right, 0px)) 12px calc(12px + env(safe-area-inset-left, 0px)); background: rgb(30 23 17 / 0.6); animation: veil 140ms ease-out; }
 @keyframes veil { from { opacity: 0; } to { opacity: 1; } }
@@ -84,23 +118,28 @@
 .close { display: grid; flex: none; place-items: center; width: 44px; height: 44px; margin: -6px -8px -6px 0; border-radius: 50%; color: var(--ink); }
 .how { display: grid; gap: 5px; margin: 0; padding: 0; list-style: none; font-size: 16px; line-height: 1.350; }
 .sheetFoot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.said { margin: 0; font-size: 16px; line-height: 1.350; }
+.field { display: grid; gap: 4px; font-size: 14px; font-weight: 700; }
+.field input { width: 100%; min-height: 46px; padding: 8px 12px; border: 2.500px solid var(--ink); border-radius: 8px; background: #fff; color: var(--ink); font-size: 18px; font-weight: 500; }
+.problem { margin: 0; font-size: 15px; font-weight: 700; color: var(--red); }
 /* Whose the game's name is, in small. */
 .notice { margin: 0; font-size: 12.500px; line-height: 1.350; color: #5c4f3f; }
 .langs { display: flex; gap: 6px; }
 
 /* Upright: the strength on top, then the level and the gear, one under the other. */
 @media (orientation: portrait) {
-  .page { grid-template-columns: 1fr; grid-template-rows: 1.250fr 1fr 1fr; padding: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px); }
-  /* The buttons above and the labels below keep a band each: the figure lives between them and cannot reach them. */
-  .force { grid-row: auto; padding: 52px 0 42px; border-right: 0; border-bottom: 3px solid var(--ink); }
-  .total { font-size: min(21cqh, 62cqw); translate: 0 0; }
-  .total[data-digits='1'] { font-size: min(21cqh, 70cqw); }
-  .total[data-digits='3'] { font-size: min(20cqh, 40cqw); }
+  .board { grid-template-columns: 1fr; grid-template-rows: 1.250fr 1fr 1fr; padding: env(safe-area-inset-top, 0px) 0 0; }
+  .strip { height: calc(62px + env(safe-area-inset-bottom, 0px)); padding-bottom: env(safe-area-inset-bottom, 0px); }
+  /* The strength has the first of three rows, 1.25 of every 3.25 of the height. */
+  .force { --room: calc(38.4cqh - 104px); grid-row: auto; border-right: 0; border-bottom: 3px solid var(--ink); }
+  .total { font-size: min(calc(var(--room) * 1.2), 62cqw); }
+  .total[data-digits='1'] { font-size: min(calc(var(--room) * 1.2), 70cqw); }
+  .total[data-digits='3'] { font-size: min(calc(var(--room) * 1.2), 40cqw); }
   .forceTag, .tag { font-size: clamp(16px, 2.6cqh, 22px); }
   .value { font-size: min(20cqh, 40cqw); translate: 0 1.2cqh; }
   .value[data-digits='2'] { font-size: min(20cqh, 34cqw); }
   .step { width: clamp(48px, 9cqh, 64px); }
-  .stamp { font-size: clamp(20px, 3.6cqh, 32px); }
+  .stamp { font-size: clamp(20px, 3.6cqh, 28px); }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -4,6 +4,7 @@
 const READ_ACTIONS = ['getBootstrap'];
 const WRITE_ACTIONS = ['checkKey', 'updateGame', 'updateRelated', 'saveLayout'];
 const BLEFF_ACTIONS = ['bleffCreate', 'bleffJoin', 'bleffState', 'bleffAct'];
+const TABLE_ACTIONS = ['tableJoin', 'tableState', 'tableSet', 'tableAct'];
 
 function doGet(e) {
   const action = String((e && e.parameter && e.parameter.action) || '');
@@ -31,6 +32,8 @@ function doPost(e) {
     if (!action) return refusal(action, 'missing_action', 'Falta la acción.');
     // BLEFF has rules of its own about who may do what (apps-script/Bleff.gs), and never opens the spreadsheet.
     if (BLEFF_ACTIONS.indexOf(action) !== -1) return bleffRoute(action, body);
+    // The table of MUNCHKIN's counter asks for no key and never opens the spreadsheet either (apps-script/Table.gs).
+    if (TABLE_ACTIONS.indexOf(action) !== -1) return tableRoute(action, body);
     if (WRITE_ACTIONS.indexOf(action) === -1) return refusal(action, 'unsupported_action', 'Acción no soportada: ' + action + '.');
 
     const denied = keyProblem(body.key);

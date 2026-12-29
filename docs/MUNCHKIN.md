@@ -1,6 +1,6 @@
 # El anotador de MUNCHKIN
 
-Pedido de Ángela el 28/12/2026, hecho el 29/12 por Claude desde otra sesión, con su permiso. Es para su mesa: reemplaza las fichas con las que lleva el nivel y el equipo en Munchkin, su juego favorito. **Primera etapa: un solo teléfono, sin backend.** La mesa compartida es la segunda (ver «Qué falta»).
+Pedido de Ángela el 28/12/2026, hecho el 29/12 por Claude desde otra sesión, con su permiso. Es para su mesa: reemplaza las fichas con las que lleva el nivel y el equipo en Munchkin, su juego favorito. Anda solo, en un teléfono y sin backend, y también **con la mesa**: cada uno desde su teléfono, viendo la fuerza de los demás (segunda etapa, hecha el 29/12; ver «La mesa»).
 
 Se abre en `#/anotador/munchkin`, y desde la ficha de MUNCHKIN, con «Anotador», como los otros.
 
@@ -24,13 +24,39 @@ Eligió entre bocetos, en tres vueltas: la pantalla del total arriba; después a
 - La pantalla no se apaga mientras la página está abierta, **cuando el navegador lo permite**: solo en una dirección segura (el sitio publicado, o `localhost`). Probando desde el celular con la dirección de la red de casa, se apaga como siempre. El menú lo dice solo cuando es cierto.
 - Parado, el teléfono muestra lo mismo apilado: la fuerza arriba, después el nivel y el equipo.
 
+## La mesa
+
+Pensada por Ángela el 29/12: «como nadie usa la app, no es necesario hacer sala: el que se conecta y pone su nombre se conecta a la sala en la que está otro; total, el máximo es 6». **Hay una sola mesa y no tiene código.**
+
+- **Sentarse:** abajo hay una tira. Quien no está sentado ve «Sumarme a la mesa» y quiénes están jugando. Toca, pone su nombre y listo. Si ya hay una partida, se lo dice antes.
+- **Los demás:** sentada, la tira muestra a cada uno con su fuerza y con cuánto suman juntos, para ver de un vistazo a quién conviene pedirle ayuda.
+- **La ayuda:** se toca a un jugador y su fuerza se suma a la propia; el número grande pasa a ser la suma y la etiqueta dice «Con Nico 17 + 21». Se lo toca de nuevo y se va. Si él cambia sus números, la suma lo sigue sola. De a uno: en una pelea ayuda un solo jugador. Quién ayuda lo sabe solo ese teléfono.
+- **Ganar:** cuando alguien llega al nivel 10, todos lo ven («¡Ganó Juli!»), con confeti, y cualquiera puede tocar «Partida nueva», que pone a todos en el nivel 1 sin equipo y los deja sentados. Si fue sin querer, bajar a 9 lo deshace para todos.
+- **Volver:** recargar la página conserva el lugar. Quien vuelve desde otro teléfono u otro navegador pone su mismo nombre y recupera su lugar con sus números; el teléfono viejo queda afuera. Se avisa antes de sentarse.
+- **Irse y sacar:** desde el menú, «Salir de la mesa» y «Sacar a…» (pregunta antes). Es una mesa de amigos: cualquiera sentado puede hacerlo.
+- **Hasta seis.** Si nadie toca la mesa en seis horas, se vacía sola.
+- **Si el backend no tiene mesa** (uno anterior a este cambio), la tira no aparece y el anotador es el de un solo teléfono.
+
+### Cómo está hecha
+
+- **Backend:** `apps-script/Table.gs`, cuatro acciones (`tableJoin`, `tableState`, `tableSet`, `tableAct`). La mesa es un JSON chico en las propiedades del script, con copia en la caché para las lecturas. **No pide la clave ni abre la planilla,** y no toca nada de BLEFF: tiene su propia propiedad y sus propias acciones.
+- **Los números de cada uno viven en su teléfono.** Cambian al instante bajo el dedo y se mandan enteros un momento después (cinco toques seguidos son un envío). Cada envío lleva una cuenta que solo crece, así uno que llega tarde no pisa a uno más nuevo. Lo que el backend dice de los números propios no se toma, salvo en dos casos: una partida nueva, y recuperar el lugar desde otro teléfono.
+- **Sin tiempo real:** cada teléfono sentado le pregunta al backend cada dos segundos y medio mientras la página está a la vista; más espaciado cuando nada cambia, y a la hora deja de preguntar hasta que alguien toca la pantalla (el mismo ritmo que BLEFF, `src/bleff/pace.ts`). Un cambio tarda entre 1 y 4 segundos en verse en los otros.
+- En el teléfono: `src/levels/table.ts`.
+
+### Cómo se probó
+
+- Quince pruebas del backend en `tests/table.test.mjs`: sentarse sin clave, el tope de seis, volver por ficha, por reintento o por nombre, números que llegan tarde, dos veces o para una partida ya terminada, números imposibles, partida nueva, irse y sacar, la caché, y la mesa que se vacía sola. Una prueba tiene juntas las reglas del backend y las del anotador.
+- El 29/12, tres teléfonos simulados en navegadores de verdad contra el backend local: sentarse, ver los números de los otros, pedir y sacar ayuda, que la suma siga los cambios del otro, ganar con confeti, deshacer la victoria, partida nueva para todos, recargar, parado, sacar a uno y salir. Veintiséis comprobaciones.
+- **Falta probarlo con teléfonos de verdad** y contra el backend publicado.
+
 ## Cómo se ve
 
 Como las fichas que reemplaza, sobre el pergamino y la tinta negra de un mapa de mazmorra: el nivel en el color de la ficha de quien juega, el equipo en dorado. Los números, en Grenze Gotisch; lo demás, en la letra de la app. Los dibujos (la calavera, los tres puntos) son propios.
 
 **Lleva el nombre del juego y nada más de él:** ni su arte, ni sus cartas, ni el texto de sus reglas. El título de la página es «Anotador de MUNCHKIN», con el formato de los otros anotadores. Al pie del menú dice de quién es la marca y que el anotador no es oficial.
 
-Nada se corre de lugar cuando cambia un número: cada cifra tiene su caja, medida desde la pantalla, y solo se vuelve a dibujar el número. Medido el 29/12 en un navegador sin interfaz, en diez tamaños (acostado de 568 × 260 a 1366 × 700 y parado de 320 × 520 a 390 × 760), en los dos idiomas, con una, dos y tres cifras, al morir y con el menú abierto: la página no se desplaza, ningún número toca un botón y las cajas no se mueven. La misma prueba toca los botones y lee los números: suma, muerte, deshacer y lo que queda al recargar. **Lo que esa prueba no ve:** la muesca, las barras del navegador y el giro de un teléfono de verdad; eso lo prueba Ángela con el suyo.
+Nada se corre de lugar cuando cambia un número: cada cifra tiene su caja, medida desde la pantalla, y solo se vuelve a dibujar el número. La fuerza vive entre dos franjas, la de los botones arriba y la de las etiquetas abajo, y se agranda o se achica con lo que queda: con la tira de la mesa es un poco más chica. Medido el 29/12 en un navegador sin interfaz, en diez tamaños (acostado de 568 × 260 a 1366 × 700 y parado de 320 × 520 a 390 × 760), en los dos idiomas, con una, dos y tres cifras, al morir y con el menú abierto: la página no se desplaza, ningún número toca un botón y las cajas no se mueven. La misma prueba toca los botones y lee los números: suma, muerte, deshacer y lo que queda al recargar. **Lo que esa prueba no ve:** la muesca, las barras del navegador y el giro de un teléfono de verdad; eso lo prueba Ángela con el suyo.
 
 ## Las reglas que usa
 
@@ -52,7 +78,7 @@ El equipo va de 0 a 99. El tope es para un dedo distraído, no una regla. Un bon
 - Los textos, en `src/i18n/levels.en.ts` y `levels.es.ts`: van aparte del diccionario de la app para que viajen solo con esta página.
 - Tema `munchkin` en `src/styles/global.css`. En el código la página se llama `Levels`, por lo que cuenta.
 - Cada toque se resuelve sobre lo que hay en ese momento (un reductor), no sobre lo último que se dibujó: dos toques seguidos cuentan los dos.
-- No le pregunta nada al backend.
+- Solo, no le pregunta nada al backend más que una vez, al abrir, para saber si hay mesa.
 
 ## El nombre y la editorial
 
@@ -69,5 +95,5 @@ Cómo queda esto frente a eso:
 ## Qué falta
 
 1. **Que Ángela lo pruebe** y confirme las cuatro reglas de la tabla.
-2. **La mesa** (segunda etapa, sin hacer): una tira abajo con la fuerza de los demás y cuánto suman juntos; se toca a quien ayuda y su fuerza se suma a la propia. Necesita que los teléfonos se vean entre sí, y por eso un cambio en el backend. **Idea de Ángela (29/12), a decidir:** sin código de sala. Como la app la usa solo su grupo, quien abre el link y pone su nombre entra a la única mesa que hay (hasta seis); si ya hay una partida, pregunta si se quiere sumar; cuando alguien llega a 10 la partida termina y ofrece empezar otra.
+2. **Publicar la mesa.** Son dos pasos y los dos esperan el visto bueno de Ángela: subir el backend (`npm run backend:release`; es el mismo proyecto de Apps Script que usa BLEFF, aunque a BLEFF no se le tocó nada) y subir la app. Publicada la app sin el backend, el anotador anda solo, sin tira.
 3. **Publicarlo:** falta el visto bueno de Ángela, con lo de «El nombre y la editorial» a la vista.

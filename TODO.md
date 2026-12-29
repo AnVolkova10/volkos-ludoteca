@@ -284,7 +284,8 @@ Pedido de Ángela el 28/12 para su mesa: reemplaza las fichas con las que lleva 
 - [x] Acostado y parado, sin que nada se corra cuando cambia un número. Medido en diez tamaños y en los dos idiomas.
 - [x] Con su doc y sus filas en [docs/TITULOS.md](docs/TITULOS.md).
 - [ ] **Ángela:** probarlo y confirmar con el reglamento las cuatro reglas que Claude escribió de memoria (están en la tabla del doc).
-- [ ] La mesa: la tira de abajo con la fuerza de los demás, y un toque para sumar la de quien ayuda. Pide un cambio en el backend. **A decidir con Ángela:** su idea es que no haya código de sala (una sola mesa, a la que entra quien abre el link y pone su nombre, hasta seis; al llegar alguien a 10 termina y ofrece otra).
+- [x] La mesa, sin código de sala, como la pensó Ángela: una sola, a la que se entra con el nombre, hasta seis. La tira de abajo muestra la fuerza de los demás y cuánto suman juntos; un toque suma la de quien ayuda; al llegar alguien a 10 lo ven todos, con confeti, y cualquiera empieza una partida nueva. Backend en `apps-script/Table.gs`, sin clave y sin tocar BLEFF; quince pruebas y una partida de tres teléfonos simulados contra el backend local.
+- [ ] **Publicar la mesa:** subir el backend y subir la app, con el visto bueno de Ángela para cada cosa. Antes, que la pruebe con teléfonos de verdad.
 - [x] Confeti al ganar, en todos los que tienen un momento de ganar: FLIP 7, TORITO, MUNCHKIN y La Campaña del Peón (`src/components/Confetti.tsx`). BLEFF no lo tiene: no hay un momento en que alguien gana; ver [docs/ANOTADOR.md](docs/ANOTADOR.md).
 - [x] Llegar a 10 sin querer se deshace bajando a 9.
 - [ ] Publicarlo: falta el visto bueno de Ángela, sabiendo lo de la política de la editorial.
