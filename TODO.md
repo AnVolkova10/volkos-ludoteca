@@ -265,25 +265,27 @@ Pedido de Ángela: pasar a la web un juego para una persona, de tirar dados y an
 - [x] Nada se corre de lugar cuando cambia un número o se tira el dado: el renglón de qué hacer y el botón tienen lugar fijo.
 - [x] Para mostrarla sin subir la hoja: `node scripts/seal-pawn.mjs --hasta AAAA-MM-DD` la cifra en `public/peon/hojas.sealed` y da el link con la llave (`#/peon?llave=…`). Sin la llave la página no muestra nada; pasada la fecha, avisa que la muestra ya no está; `--quitar` la baja. La hoja sigue sin ir a git tal cual.
 - [x] Un cartel dice qué es: debajo del título, «versión web de prueba», y la primera vez que alguien entra, un panel «Qué es esto» (una prueba hecha para el autor, que no se vende ni está publicada, con el diseño sin trabajar). Las reglas, en el botón «?».
-- [x] **No está enlazada desde ninguna ficha** (no figura en `src/domain/miniApps.ts`) y **la hoja del juego no está en git**: vive en `.data/peon/`, con las reglas escritas y las dudas (`.data/peon/REGLAS.md`). Publicada el 28/12 con la hoja sellada: sin la llave del link la página dice que no hay ninguna hoja. Es contenido de la editorial.
+- [x] **No estaba enlazada desde ninguna ficha hasta el 29/12** (desde ese día la ficha del juego la enlaza, a pedido de Ángela, sin la llave) y **la hoja del juego no está en git**: vive en `.data/peon/`, con las reglas escritas y las dudas (`.data/peon/REGLAS.md`). Publicada el 28/12 con la hoja sellada: sin la llave del link la página dice que no hay ninguna hoja. Es contenido de la editorial.
 - [x] Revisada el 28/12 por la sesión de Volkoteca, que encontró tres fallas, ya arregladas y con prueba donde se puede: «Empezar de nuevo» con el dado en el aire traía de vuelta la partida anterior; un movimiento cobraba una vida donde la regla dice que el camino se cierra (ahora el peón se detiene antes); y no se ofrecía una dirección cuando la moneda para pagar una casilla usada se juntaba en ese mismo movimiento.
 - [x] Con su doc, [docs/PEON.md](docs/PEON.md), y su fila en [docs/TITULOS.md](docs/TITULOS.md).
 
 Lo que falta decidir está en «Cosas por cerrar». Ver [docs/PEON.md](docs/PEON.md).
 
-## El contador de niveles (29/12)
+## El anotador de MUNCHKIN (29/12)
 
-Pedido de Ángela el 28/12 para su mesa: reemplaza las fichas con las que lleva el nivel y el equipo en su juego favorito. Lo hizo Claude desde la sesión del portfolio, con su permiso. Ver [docs/NIVELES.md](docs/NIVELES.md).
+Pedido de Ángela el 28/12 para su mesa: reemplaza las fichas con las que lleva el nivel y el equipo en su juego favorito. Lo hizo Claude desde la sesión del portfolio, con su permiso. Ver [docs/MUNCHKIN.md](docs/MUNCHKIN.md).
 
 - [x] Las cuentas en un solo lugar, sin pantalla: `src/domain/levels.ts`, con nueve pruebas (`tests/levels.test.mjs`). Las reglas del juego están en `LEVEL_RULES`.
-- [x] La pantalla, en `#/niveles` (`src/screens/Levels.tsx`): la fuerza en media pantalla, el nivel y el equipo al lado con «−» y «+», el género a un toque, «Morí» con deshacer, el sello al ganar y un menú con partida nueva e idioma. En español y en inglés. Guarda en el dispositivo y no deja que la pantalla se apague.
-- [x] Con los colores de sus fichas: el nivel en rojo o azul según el género, el equipo en dorado, sobre pergamino y tinta. Sin el nombre, el arte ni las cartas de ningún juego.
+- [x] La pantalla, en `#/anotador/munchkin` (`src/screens/Levels.tsx`): la fuerza en media pantalla, el nivel y el equipo al lado con el número al centro y «+» y «−» uno sobre otro al costado, el género a un toque, «Morí» con deshacer, el sello al ganar y un menú con partida nueva e idioma. En español y en inglés. Guarda en el dispositivo y no deja que la pantalla se apague.
+- [x] Con los colores de sus fichas: el nivel en rojo o azul según el género, el equipo en dorado, sobre pergamino y tinta. Sin el arte ni las cartas del juego.
+- [x] Lleva el nombre del juego y se abre desde su ficha, como los otros anotadores (decisión de Ángela al probarlo, 29/12; antes se llamaba «Contador de niveles»). Con un aviso de marca al pie del menú.
+- [x] Leída la política de la editorial del juego para lo que hacen los fans: no permite apps para celular con sus marcas. Está contado en el doc, en «El nombre y la editorial».
+- [x] La ficha de La Campaña del Peón también enlaza su muestra, a pedido de Ángela, para acordarse de que existe: sin la llave la página dice que no hay ninguna hoja.
 - [x] Acostado y parado, sin que nada se corra cuando cambia un número. Medido en diez tamaños y en los dos idiomas.
 - [x] Con su doc y sus filas en [docs/TITULOS.md](docs/TITULOS.md).
 - [ ] **Ángela:** probarlo y confirmar con el reglamento las cuatro reglas que Claude escribió de memoria (están en la tabla del doc).
-- [ ] La mesa: la tira de abajo con la fuerza de los demás, y un toque para sumar la de quien ayuda. Pide una sala con código y un cambio en el backend.
-- [ ] Decidir si la ficha del juego lo enlaza. Hoy no está en `src/domain/miniApps.ts`.
-- [ ] Antes de publicarlo, leer la política de la editorial del juego para aportes de fans.
+- [ ] La mesa: la tira de abajo con la fuerza de los demás, y un toque para sumar la de quien ayuda. Pide un cambio en el backend. **A decidir con Ángela:** su idea es que no haya código de sala (una sola mesa, a la que entra quien abre el link y pone su nombre, hasta seis; al llegar alguien a 10 termina y ofrece otra).
+- [ ] Publicarlo: falta el visto bueno de Ángela, sabiendo lo de la política de la editorial.
 
 ## Sprint 4 - Anotador y partidas
 

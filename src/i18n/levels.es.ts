@@ -1,9 +1,10 @@
 import type { LevelsDictionary } from './levels.en';
 
-// The level counter (#/niveles), in rioplatense Spanish.
+// MUNCHKIN's counter (#/anotador/munchkin), in rioplatense Spanish.
 export const levelsEs: LevelsDictionary = {
   home: 'Volkoteca',
-  title: 'Contador de niveles',
+  game: 'MUNCHKIN',
+  notice: 'Munchkin es una marca de Steve Jackson Games. Este anotador no es oficial: lo hizo una fan para su mesa, y no usa el arte, las cartas ni el texto de las reglas del juego.',
   strength: 'Fuerza',
   strengthIs: (strength, level, gear) => `Fuerza ${strength}: nivel ${level} más ${gear} de equipo`,
   level: 'Nivel',

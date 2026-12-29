@@ -25,13 +25,13 @@ const Levels = lazy(() => import('./screens/Levels'));
 function Root() {
   const route = useRoute();
   if (/^\/bleff(\/|$)/.test(route.path)) return <Suspense fallback={null}><Bleff /></Suspense>;
+  // #/anotador/munchkin: one player's level, gear and strength, a phone each. A page of its own, not a score sheet.
+  if (route.path === '/anotador/munchkin') return <Suspense fallback={null}><Levels /></Suspense>;
   // #/anotador/flip7: the scorekeeper of a game that has one.
   const scored = SCORED_GAMES[/^\/anotador\/([a-z0-9]+)$/.exec(route.path)?.[1] ?? ''];
   if (scored) return <Suspense fallback={null}><Scorer key={scored.key} game={scored} /></Suspense>;
-  // #/peon: a solo game played on the phone. A sample: nothing in the collection links to it.
+  // #/peon: a solo game played on the phone. A sample: its sheet opens only with the key that travels in its link.
   if (route.path === '/peon') return <Suspense fallback={null}><Pawn /></Suspense>;
-  // #/niveles: a counter for one player's level, gear and strength. Nothing in the collection links to it yet.
-  if (route.path === '/niveles') return <Suspense fallback={null}><Levels /></Suspense>;
   return <App />;
 }
 

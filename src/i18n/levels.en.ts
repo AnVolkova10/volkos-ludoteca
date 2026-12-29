@@ -1,9 +1,11 @@
 import type { Gender } from '@/domain/levels';
 
-// The level counter (#/niveles), in English. Its pair, in rioplatense Spanish, is levels.es.ts.
+// MUNCHKIN's counter (#/anotador/munchkin), in English. Its pair, in rioplatense Spanish, is levels.es.ts.
 export const levelsEn = {
   home: 'Volkoteca',
-  title: 'Level counter',
+  game: 'MUNCHKIN',
+  /** What the game's publisher asks of a fan's aid: whose the name is, and that this is not theirs. */
+  notice: 'Munchkin is a trademark of Steve Jackson Games. This counter is unofficial, made by a fan for her own table: it uses none of the game\'s art, cards or rules text.',
   strength: 'Strength',
   strengthIs: (strength: number, level: number, gear: number) => `Strength ${strength}: level ${level} plus ${gear} of gear`,
   level: 'Level',

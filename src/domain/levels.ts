@@ -1,9 +1,9 @@
-// The level counter (#/niveles): what a player of a dungeon card game keeps count of. The level, the bonus of the
+// MUNCHKIN's counter (#/anotador/munchkin): what a player keeps count of. The level, the bonus of the
 // gear on the table, and the two added up, which is the strength they fight with. One phone each, and no card of the
 // game in it: it replaces the tokens, not the game.
 //
 // The rules of the game it was made for, as far as a counter needs them. They were written from memory and are to be
-// checked against the rulebook (docs/NIVELES.md). What a table plays differently is changed here.
+// checked against the rulebook (docs/MUNCHKIN.md). What a table plays differently is changed here.
 export const LEVEL_RULES = {
   /** Everyone starts here, and nothing takes a player below it. */
   startLevel: 1,

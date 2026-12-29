@@ -6,6 +6,10 @@ const MINI_APPS: Record<string, MiniApp> = {
   BLEFF: { route: '/bleff', kind: 'play' },
   'FLIP 7': { route: '/anotador/flip7', kind: 'score' },
   TORITO: { route: '/anotador/torito', kind: 'score' },
+  MUNCHKIN: { route: '/anotador/munchkin', kind: 'score' },
+  // A sample whose sheet opens only with the key in its own link: from here the page says there is no sheet. It is
+  // linked all the same, so that it is not forgotten (Ángela, 29/12).
+  'LA CAMPAÑA DEL PEÓN': { route: '/peon', kind: 'play' },
 };
 
 /** The mini app of a game, or null when it has none. */

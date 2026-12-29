@@ -6,6 +6,7 @@ Un anotador lleva los puntos de una partida en un solo teléfono, ronda por rond
 |---|---|---|
 | FLIP 7 | <https://volkoteca.vercel.app/#/anotador/flip7> | Calcula solo: se tocan las cartas que cada uno tiene delante |
 | TORITO | <https://volkoteca.vercel.app/#/anotador/torito> | Quién agarró el torito y con qué animal: solo esa persona suma (100 a 50) |
+| MUNCHKIN (29/12, sin publicar) | `#/anotador/munchkin` | No lleva rondas: cada uno lleva en su teléfono su nivel, su equipo y la suma. Tiene su propio doc: [MUNCHKIN.md](MUNCHKIN.md) |
 
 Se llega también desde la ficha de cada juego, con «Anotador».
 

@@ -11,16 +11,17 @@ import { levelsEs } from '@/i18n/levels.es';
 import { usePrefs } from '@/store/usePrefs';
 import styles from './Levels.module.css';
 
-// The level counter (#/niveles): a player's level, the bonus of their gear and the two added up, which is the
-// strength they fight with. Made to lie on the table, on its side: the strength takes half the screen, to be read
+// MUNCHKIN's counter (#/anotador/munchkin): a player's level, the bonus of their gear and the two added up, which is
+// the strength they fight with. Made to lie on the table, on its side: the strength takes half the screen, to be read
 // from across the table, and the two figures the player changes sit beside it. It keeps count on this device and
 // asks the backend nothing. The rules of the counting are in src/domain/levels.ts.
 //
 // It looks like the tokens it replaces: the level in the colour of the player's token (red or blue, their gender),
-// the gear in gold, on the parchment and black ink of a dungeon map. No name, art or card of any game is in it.
+// the gear in gold, on the parchment and black ink of a dungeon map. It carries the game's name, as every scorekeeper
+// here does, and none of its art, cards or rules text.
 
 const TEXT: Record<'en' | 'es', LevelsDictionary> = { en: levelsEn, es: levelsEs };
-const KEPT_KEY = 'volkoteca:levels:v1';
+const KEPT_KEY = 'volkoteca:score:munchkin';
 /** How long a death can be taken back: long enough to notice a stray touch. */
 const UNDO_MS = 10_000;
 const BAR_COLOUR = '#efe2c4';
@@ -99,9 +100,10 @@ function Figure({ kind, label, value, lessLabel, moreLabel, canLess, canMore, on
       <h2 className={styles.tag}>{label}</h2>
       {/* The key makes the figure land again each time it changes; the box around it does not move. */}
       <output className={styles.value} data-digits={String(value).length}><b key={value}>{value}</b></output>
+      {/* One over the other at the side, where the thumb is: more on top, less below. */}
       <div className={styles.steps}>
-        <button type="button" className={styles.step} aria-label={lessLabel} disabled={!canLess} onClick={() => onChange(-1)}>−</button>
         <button type="button" className={styles.step} data-more="true" aria-label={moreLabel} disabled={!canMore} onClick={() => onChange(1)}>+</button>
+        <button type="button" className={styles.step} aria-label={lessLabel} disabled={!canLess} onClick={() => onChange(-1)}>−</button>
       </div>
     </section>
   );
@@ -115,9 +117,10 @@ export default function Levels() {
   const [menuOpen, setMenuOpen] = useState(false);
   const closeButton = useRef<HTMLButtonElement>(null);
 
-  useEffect(() => { document.title = pageTitle(t.title); }, [t]);
+  const title = all.score.pageTitle(t.game);
+  useEffect(() => { document.title = pageTitle(title); }, [title]);
   useEffect(() => { document.documentElement.lang = lang; }, [lang]);
-  useTheme('levels', BAR_COLOUR);
+  useTheme('munchkin', BAR_COLOUR);
   const awake = useAwake();
 
   // Whatever the counter says is kept on the device, so the page can be closed and opened again.
@@ -150,10 +153,12 @@ export default function Levels() {
           <button type="button" className={styles.pill} aria-label={t.genderIs(t.gender[counter.gender])} onClick={() => touch({ is: 'gender' })}>
             <span className={styles.dot} aria-hidden="true" />{t.gender[counter.gender]}
           </button>
-          {/* Dying and taking it back share one place, so nothing beside them moves. */}
-          {beforeDeath
-            ? <button type="button" className={styles.pill} data-undo="true" onClick={() => touch({ is: 'undo' })}>{t.undo}</button>
-            : <button type="button" className={styles.pill} title={t.diedHelp} disabled={counter.gear === 0} onClick={() => touch({ is: 'die' })}><Skull />{t.died}</button>}
+          {/* Dying, taking it back and, once the game is won, starting another share one place: nothing beside it moves. */}
+          {won
+            ? <button type="button" className={styles.pill} data-undo="true" onClick={() => touch({ is: 'restart' })}>{t.newGame}</button>
+            : beforeDeath
+              ? <button type="button" className={styles.pill} data-undo="true" onClick={() => touch({ is: 'undo' })}>{t.undo}</button>
+              : <button type="button" className={styles.pill} title={t.diedHelp} disabled={counter.gear === 0} onClick={() => touch({ is: 'die' })}><Skull />{t.died}</button>}
         </div>
         <output className={styles.total} data-digits={String(strength).length} aria-hidden="true"><b key={strength}>{strength}</b></output>
         <h1 className={styles.forceTag}>{t.strength}</h1>
@@ -168,9 +173,9 @@ export default function Levels() {
 
       {menuOpen && (
         <div className={styles.veil} onClick={() => setMenuOpen(false)}>
-          <div className={styles.sheet} role="dialog" aria-modal="true" aria-label={t.title} onClick={event => event.stopPropagation()}>
+          <div className={styles.sheet} role="dialog" aria-modal="true" aria-label={title} onClick={event => event.stopPropagation()}>
             <header className={styles.sheetHead}>
-              <h2>{t.title}</h2>
+              <h2>{title}</h2>
               <button ref={closeButton} type="button" className={styles.close} aria-label={t.close} onClick={() => setMenuOpen(false)}><Icon name="close" size={20} /></button>
             </header>
             <ul className={styles.how}>
@@ -186,6 +191,7 @@ export default function Levels() {
               </div>
               <a href="#/" className={styles.pill}><Icon name="back" size={16} />{t.home}</a>
             </div>
+            <p className={styles.notice}>{t.notice}</p>
           </div>
         </div>
       )}

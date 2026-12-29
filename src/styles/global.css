@@ -184,9 +184,9 @@ input[type='search']:focus-visible, input[type='text']:focus-visible, input[type
 }
 :root[data-theme='peon'] body { background: #ffffff; }
 
-/* The level counter: the parchment and black ink of a dungeon map. The colours of the tokens it replaces (red or
+/* MUNCHKIN's counter: the parchment and black ink of a dungeon map. The colours of the tokens it replaces (red or
    blue for the level, gold for the gear) are the page's own, in its stylesheet. */
-:root[data-theme='levels'] {
+:root[data-theme='munchkin'] {
   --bg: #efe2c4;
   --bg-deep: #e3d1a8;
   --surface: #fbf5e6;
@@ -202,7 +202,7 @@ input[type='search']:focus-visible, input[type='text']:focus-visible, input[type
   --shadow: 0 14px 34px rgb(30 23 17 / 0.22);
   color-scheme: light;
 }
-:root[data-theme='levels'] body { background: #efe2c4; }
+:root[data-theme='munchkin'] body { background: #efe2c4; }
 
 /* TORITO: the near-black of its box with cream lines, and cream cards with red, orange and blue. */
 :root[data-theme='torito'] {

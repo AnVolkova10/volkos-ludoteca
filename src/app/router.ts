@@ -5,9 +5,8 @@ import { useSyncExternalStore } from 'react';
 //   #/game/60     a game's ficha, over the collection
 //   ?panel=filters   the «¿Qué jugamos?» panel
 //   #/bleff       the BLEFF mini app; #/bleff/ABCD, with a room's code already typed
-//   #/anotador/flip7   the scorekeeper of a game
+//   #/anotador/flip7   the scorekeeper of a game; #/anotador/munchkin, the counter of one player's level and gear
 //   #/peon        a solo game played on the phone
-//   #/niveles     a counter of one player's level, gear and strength
 export type Route = { path: string; params: Record<string, string> };
 
 type HistoryState = { depth?: number } | null;

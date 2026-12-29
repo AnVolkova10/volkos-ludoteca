@@ -1,6 +1,6 @@
 # La Campaña del Peón, versión web de prueba
 
-Una muestra, hecha el 28/12/2026 a pedido de Ángela, para mostrarle a la editorial Yovosgalo cómo se vería en la web uno de sus juegos de imprimir: La Campaña del Peón, un juego para una persona, de tirar un dado y anotar. La hizo Claude desde otra sesión, con su permiso. **No es parte de la colección: ninguna ficha la enlaza** (no figura en `src/domain/miniApps.ts`).
+Una muestra, hecha el 28/12/2026 a pedido de Ángela, para mostrarle a la editorial Yovosgalo cómo se vería en la web uno de sus juegos de imprimir: La Campaña del Peón, un juego para una persona, de tirar un dado y anotar. La hizo Claude desde otra sesión, con su permiso. **Desde el 29/12 la ficha del juego la enlaza,** a pedido de Ángela, para acordarse de que existe (`src/domain/miniApps.ts`). El link de la ficha no lleva la llave: quien entra por ahí ve que no hay ninguna hoja, salvo en un dispositivo que ya la abrió con su link.
 
 Se abre en `#/peon`. En esta computadora lee la hoja de `.data/peon/`. Publicada, solo abre con el link que lleva la llave (ver «Cómo se muestra»).
 
