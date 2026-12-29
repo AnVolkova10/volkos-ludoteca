@@ -1,5 +1,6 @@
 import { useEffect, useState, type CSSProperties, type FormEvent } from 'react';
 import { useTheme } from '@/app/theme';
+import { Confetti, useWinBurst } from '@/components/Confetti';
 import { Icon } from '@/components/Icon';
 import { Sky } from '@/components/Sky';
 import { Sure } from '@/components/Sure';
@@ -29,6 +30,9 @@ const TORITO_LOOK: Record<string, { colour: string; sign: string }> = {
   mouse: { colour: '#ee8fc1', sign: '🐁' },
 };
 const BAR_COLOURS: Record<string, string> = { flip7: '#0f9c99', torito: '#211d1c' };
+// The confetti of a win wears the game's colours: its cards. A game without colours of its own gets the app's.
+const CONFETTI: Record<string, string[]> = { flip7: FLIP7_TONES, torito: Object.values(TORITO_LOOK).map(look => look.colour) };
+const APP_CONFETTI = ['#e2c58a', '#f4c62a', '#8fb4ff', '#f08a6a', '#f6f1e4'];
 
 const keyOf = (game: ScoredGame) => `volkoteca:score:${game.key}`;
 
@@ -88,6 +92,7 @@ export default function Scorer({ game }: { game: ScoredGame }) {
   const points = totals(sheet);
   const ahead = leaders(sheet);
   const over = isOver(sheet);
+  const burst = useWinBurst(over);
   const started = sheet.rounds.length > 0;
   const scoring = hands !== null || torito !== null;
   const closed = closes(sheet);
@@ -116,6 +121,7 @@ export default function Scorer({ game }: { game: ScoredGame }) {
   return (
     <div className={shell.page}>
       {!themed && <Sky />}
+      <Confetti burst={burst} colours={CONFETTI[game.key] ?? APP_CONFETTI} />
       <nav className={shell.nav}>
         <a href="#/" className={shell.back}><Icon name="back" size={18} />{t.home}</a>
         <div className={themed ? `${shell.switch} surface` : shell.switch} role="group" aria-label={all.language}>

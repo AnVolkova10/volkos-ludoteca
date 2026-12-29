@@ -285,6 +285,8 @@ Pedido de Ángela el 28/12 para su mesa: reemplaza las fichas con las que lleva 
 - [x] Con su doc y sus filas en [docs/TITULOS.md](docs/TITULOS.md).
 - [ ] **Ángela:** probarlo y confirmar con el reglamento las cuatro reglas que Claude escribió de memoria (están en la tabla del doc).
 - [ ] La mesa: la tira de abajo con la fuerza de los demás, y un toque para sumar la de quien ayuda. Pide un cambio en el backend. **A decidir con Ángela:** su idea es que no haya código de sala (una sola mesa, a la que entra quien abre el link y pone su nombre, hasta seis; al llegar alguien a 10 termina y ofrece otra).
+- [x] Confeti al ganar, en todos los que tienen un momento de ganar: FLIP 7, TORITO, MUNCHKIN y La Campaña del Peón (`src/components/Confetti.tsx`). BLEFF no lo tiene: no hay un momento en que alguien gana; ver [docs/ANOTADOR.md](docs/ANOTADOR.md).
+- [x] Llegar a 10 sin querer se deshace bajando a 9.
 - [ ] Publicarlo: falta el visto bueno de Ángela, sabiendo lo de la política de la editorial.
 
 ## Sprint 4 - Anotador y partidas

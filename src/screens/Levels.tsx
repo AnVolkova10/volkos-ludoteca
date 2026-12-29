@@ -1,6 +1,7 @@
 import { useEffect, useReducer, useRef, useState } from 'react';
 import '@fontsource-variable/grenze-gotisch/wght.css';
 import { useTheme } from '@/app/theme';
+import { Confetti, useWinBurst } from '@/components/Confetti';
 import { Icon } from '@/components/Icon';
 import { Sure } from '@/components/Sure';
 import { pageTitle } from '@/domain/format';
@@ -25,6 +26,8 @@ const KEPT_KEY = 'volkoteca:score:munchkin';
 /** How long a death can be taken back: long enough to notice a stray touch. */
 const UNDO_MS = 10_000;
 const BAR_COLOUR = '#efe2c4';
+// The confetti of a win: the colours of the tokens.
+const CONFETTI = ['#b8281f', '#2a57a8', '#e2aa1f', '#1e1711', '#fbf5e6'];
 
 function kept(): Counter {
   try {
@@ -144,10 +147,12 @@ export default function Levels() {
 
   const strength = strengthOf(counter);
   const won = hasWon(counter);
+  const burst = useWinBurst(won);
   const full = newCounter();
 
   return (
     <main className={styles.page} data-gender={counter.gender} data-won={won}>
+      <Confetti burst={burst} colours={CONFETTI} />
       <section className={styles.force} aria-label={t.strengthIs(strength, counter.level, counter.gear)}>
         <div className={styles.corner}>
           <button type="button" className={styles.pill} aria-label={t.genderIs(t.gender[counter.gender])} onClick={() => touch({ is: 'gender' })}>

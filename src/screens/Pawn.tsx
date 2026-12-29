@@ -5,6 +5,7 @@ import '@fontsource-variable/caveat/wght.css';
 import { useRoute } from '@/app/router';
 import { openSealed } from '@/app/sealed';
 import { useTheme } from '@/app/theme';
+import { Confetti, useWinBurst } from '@/components/Confetti';
 import { Icon } from '@/components/Icon';
 import { pageTitle } from '@/domain/format';
 import {
@@ -338,6 +339,8 @@ function Game({ level }: { level: PawnLevel }) {
     ...lands.map(cell => arrowOf(state.at, cell, true)),
   ];
   const over = !playing && settled;
+  // Confetti when the sheet is won: paper, in the ballpoint's blue and the print's black.
+  const burst = useWinBurst(over && state.status === 'won');
 
   // Where the move being shown has got to: the squares walked, where the pawn stands, and how much line is drawn.
   const walked = new Set((playback ? playback.steps.slice(0, playback.index) : []).map(keyOf));
@@ -356,6 +359,7 @@ function Game({ level }: { level: PawnLevel }) {
 
   return (
     <div className={styles.game}>
+      <Confetti burst={burst} colours={['#2440c9', '#14161b', '#2440c9', '#9aa0ac']} />
       <header className={styles.head}>
         <div>
           <h1>{t.title}</h1>

@@ -73,6 +73,12 @@ Queda sin saber, hasta ver el manual: para qué sirven los toritos negros. El an
 
 **Cómo se ve:** el negro de la caja con líneas crema, y tarjetas crema con rojo, naranja y celeste. Los animales son pictogramas comunes (emoji), no los dibujos del juego: no se copió el logo, ni las ilustraciones ni las cartas.
 
+## Confeti al ganar (29/12)
+
+Pedido de Ángela: «en todos los juegos y anotadores que tengo, si alguien gana, que haya confeti». Cae en FLIP 7, en TORITO, en el anotador de MUNCHKIN y en La Campaña del Peón, cada uno con sus colores: los de las cartas, los de las fichas o el azul de la birome. Es una sola pieza, `src/components/Confetti.tsx`, dibujada en un lienzo, sin librería: dura unos tres segundos, no tapa los botones y no cae si el dispositivo pide menos movimiento. Se festeja la victoria que pasa delante de quien mira, no una partida que ya estaba ganada al abrir la página.
+
+**BLEFF no tiene:** hoy no hay un momento en que alguien gana (quien creó la sala termina la partida y los puntos vuelven a cero). Para festejar haría falta que «Terminar la partida» muestre primero quién ganó, y eso es un cambio en su backend. Sin decidir.
+
 ## Cómo está hecho
 
 - Las cuentas, en `src/domain/score.ts`, con sus pruebas en `tests/score.test.mjs`.

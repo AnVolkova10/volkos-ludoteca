@@ -18,7 +18,7 @@ Eligió entre bocetos, en tres vueltas: la pantalla del total arriba; después a
 - **El nivel y el equipo** van al lado: el número en el centro y, al costado, el «+» arriba y el «−» abajo (pedido de Ángela al probarlo).
 - **El género** se cambia tocándolo. El nivel toma su color: rojo o azul, como la ficha.
 - **«Morí»** saca el equipo y deja el nivel. Durante diez segundos, en el mismo lugar, se puede deshacer.
-- Al llegar al nivel 10 aparece un sello, «¡Ganaste!», y en el lugar de «Morí» queda «Partida nueva».
+- Al llegar al nivel 10 cae confeti, aparece un sello, «¡Ganaste!», y en el lugar de «Morí» queda «Partida nueva». Si fue sin querer, el «−» sigue andando: bajar a 9 deshace la victoria (pedido de Ángela).
 - El botón de los tres puntos abre lo que se usa poco: cómo funciona, partida nueva (pregunta antes), el idioma y la vuelta a Volkoteca.
 - Lo que se lleva queda guardado en el dispositivo.
 - La pantalla no se apaga mientras la página está abierta, **cuando el navegador lo permite**: solo en una dirección segura (el sitio publicado, o `localhost`). Probando desde el celular con la dirección de la red de casa, se apaga como siempre. El menú lo dice solo cuando es cierto.
