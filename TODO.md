@@ -286,10 +286,11 @@ Pedido de Ángela el 28/12 para su mesa: reemplaza las fichas con las que lleva 
 - [x] Las cuatro reglas que Claude había escrito de memoria, confirmadas por Ángela el 29/12.
 - [ ] **Ángela:** probar la mesa con teléfonos de verdad.
 - [x] La mesa, sin código de sala, como la pensó Ángela: una sola, a la que se entra con el nombre, hasta seis. La tira de abajo muestra la fuerza de los demás y cuánto suman juntos; un toque suma la de quien ayuda; al llegar alguien a 10 lo ven todos, con confeti, y cualquiera empieza una partida nueva. Backend en `apps-script/Table.gs`, sin clave y sin tocar BLEFF; quince pruebas y una partida de tres teléfonos simulados contra el backend local.
-- [ ] **Publicar la mesa:** subir el backend y subir la app, con el visto bueno de Ángela para cada cosa. Antes, que la pruebe con teléfonos de verdad.
+- [ ] **Publicar la mesa:** falta subir el backend, con el visto bueno de Ángela. La app se subió el 1/1/2027; hasta que suba el backend, el anotador publicado anda solo, sin la tira. Antes: arreglar el envío que se pierde (el ítem que sigue) y que Ángela la pruebe con teléfonos de verdad.
+- [ ] **Un envío que se pierde no se repite** (revisión de la sesión de Volkoteca, 1/1/2027). Si el pedido que lleva los números de un teléfono no llega (sin señal, el backend tarda o contesta «ocupado»), nadie lo manda de nuevo. En la prueba, con dos teléfonos simulados, veinte segundos después el otro seguía viendo el número viejo; se corrigió con el toque siguiente. BLEFF repite sus pedidos (`src/bleff/room.ts`); la mesa no (`src/levels/table.ts`). La mesa, BLEFF y los guardados de la colección esperan el mismo candado del script, así que un «ocupado» puede pasar. Para arreglar antes de subir el backend.
 - [x] Confeti al ganar, en todos los que tienen un momento de ganar: FLIP 7, TORITO, MUNCHKIN y La Campaña del Peón (`src/components/Confetti.tsx`). BLEFF no lo tiene: no hay un momento en que alguien gana; ver [docs/ANOTADOR.md](docs/ANOTADOR.md).
 - [x] Llegar a 10 sin querer se deshace bajando a 9.
-- [ ] Publicarlo: falta el visto bueno de Ángela, sabiendo lo de la política de la editorial.
+- [x] Publicado el 1/1/2027, sin la mesa. Ángela pidió que la sesión de Volkoteca lo revisara y dijo «si es así, subilo». La revisión: lint, las 203 pruebas, y en navegador los anotadores (36 de 36), BLEFF (44 de 44) y este anotador solo y con dos teléfonos en la mesa (22 de 22). Lo de la política de la editorial sigue en el doc, en «El nombre y la editorial».
 
 ## Sprint 4 - Anotador y partidas
 

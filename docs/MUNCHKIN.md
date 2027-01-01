@@ -98,5 +98,7 @@ Cómo queda esto frente a eso:
 ## Qué falta
 
 1. **Que Ángela lo pruebe con teléfonos de verdad.** Las cuatro reglas ya las confirmó.
-2. **Publicar la mesa.** Son dos pasos y los dos esperan el visto bueno de Ángela: subir el backend (`npm run backend:release`; es el mismo proyecto de Apps Script que usa BLEFF, aunque a BLEFF no se le tocó nada) y subir la app. Publicada la app sin el backend, el anotador anda solo, sin tira.
-3. **Publicarlo:** falta el visto bueno de Ángela, con lo de «El nombre y la editorial» a la vista.
+2. **Publicar la mesa.** La app se subió el 1/1/2027; falta subir el backend (`npm run backend:release`; es el mismo proyecto de Apps Script que usa BLEFF, aunque a BLEFF no se le tocó nada), con el visto bueno de Ángela. Hasta entonces el anotador publicado anda solo, sin tira.
+3. **Antes de subir el backend: un envío que se pierde no se repite.** Lo encontró la sesión de Volkoteca al revisarlo el 1/1/2027. Si el pedido que lleva los números de un teléfono no llega (sin señal, el backend tarda o contesta «ocupado»), nadie lo manda de nuevo: en la prueba, veinte segundos después el otro teléfono seguía viendo el número viejo, y se corrigió con el toque siguiente. BLEFF repite sus pedidos (`src/bleff/room.ts`); la mesa no (`src/levels/table.ts`).
+
+**Publicado el 1/1/2027, sin la mesa,** con el visto bueno de Ángela después de esa revisión («si es así, subilo»), con lo de «El nombre y la editorial» a la vista.
