@@ -327,7 +327,7 @@ Los cinco pedidos de Ángela del 17/12, como los anotó. El detalle, en [docs/TO
 
 **Propuesta** de Claude, para vincular los juegos: las nueve disciplinas como dato de cada juego.
 
-- [ ] **Para charlar (Ángela, 1/1/2027):** una primera versión del torneo en la app, «algo grande pero manejable mañana»: cargar el Torneo I, cargar en vivo el del 2/1, historial dentro de cada juego, cada persona con su id, y sumar al torneo desde los anotadores. El informe que pidió, con lo que tiene que decidir: [docs/TORNEO_APP.md](docs/TORNEO_APP.md). **Propuesta, sin aprobar: no se construye hasta que conteste.**
+- [x] **Para charlar (Ángela, 1/1/2027):** una primera versión del torneo en la app, «algo grande pero manejable mañana»: cargar el Torneo I, cargar en vivo el del 2/1, historial dentro de cada juego, cada persona con su id, y sumar al torneo desde los anotadores. El informe que pidió: [docs/TORNEO_APP.md](docs/TORNEO_APP.md). **Lo aprobó el 1/1:** se ve sin clave con los nombres cortos, mañana son probablemente seis en una sola mesa, el Torneo I lo carga ella, se empieza por la primera tanda, en la rama `torneo`, y se publica cuando está.
 
 Ver [docs/TORNEO.md](docs/TORNEO.md).
 
