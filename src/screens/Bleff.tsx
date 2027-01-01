@@ -6,6 +6,7 @@ import { Icon } from '@/components/Icon';
 import { Sure } from '@/components/Sure';
 import { pageTitle } from '@/domain/format';
 import { useT } from '@/i18n';
+import { stored, store } from '@/live/kept';
 import { useAwake } from '@/live/useAwake';
 import { usePolling } from '@/live/usePolling';
 import { useTheme } from '@/app/theme';
@@ -156,6 +157,13 @@ function Room({ view }: { view: RoomView }) {
   const skew = useRoom(state => state.skew);
   const isCoord = view.me === view.coord;
   const isHost = view.me === view.host;
+  // Which game of this room is being played, for the tournament: one more each time the room goes back to the lobby
+  // after a game. A second game in the same room is another play, not a correction of the first.
+  const gameKey = `volkoteca:bleff:game:${view.code}`;
+  useEffect(() => {
+    const kept = stored<{ game: number; round: number }>(gameKey) ?? { game: 1, round: 0 };
+    store(gameKey, { game: view.round === 0 && kept.round > 0 ? kept.game + 1 : kept.game, round: view.round });
+  }, [gameKey, view.round]);
   const nameOf = (id: string) => view.players.find(player => player.id === id)?.name ?? '—';
   const coordName = nameOf(view.coord);
   const writers = view.players.filter(player => player.id !== view.coord);
@@ -472,7 +480,7 @@ function Room({ view }: { view: RoomView }) {
       {readmitted && <p className={styles.notice} role="status">{t.readmitOpen(nameOf(readmitted))}</p>}
       {/* Whoever made the room, with the key on this phone and an edition open: the points go to the tournament as they are now. */}
       {isHost && view.round > 0 && (
-        <SendToTournament className={styles.secondary} game={() => ({ identity: `bleff:${today()}:${view.code}`, source: 'bleff', gameName: 'BLEFF', players: view.players.map(player => player.name), scores: view.players.map(player => player.score), sheet: JSON.stringify({ code: view.code, round: view.round, players: view.players.map(player => ({ name: player.name, score: player.score })) }) })} />
+        <SendToTournament className={styles.secondary} game={() => ({ identity: `bleff:${today()}:${view.code}:${stored<{ game: number }>(gameKey)?.game ?? 1}`, source: 'bleff', gameName: 'BLEFF', players: view.players.map(player => player.name), scores: view.players.map(player => player.score), sheet: JSON.stringify({ code: view.code, round: view.round, players: view.players.map(player => ({ name: player.name, score: player.score })) }) })} />
       )}
       <div className={styles.exits}>
         {isHost && view.phase !== 'lobby' && <Sure className={styles.quiet} disabled={busy} onSure={() => void act('finish')}>{t.finish}</Sure>}

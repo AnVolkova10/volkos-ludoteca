@@ -21,8 +21,9 @@ export function FromScorer({ lookup }: { lookup: Lookup }) {
   const t = useT().tournament;
   const [handoff] = useState(handedOver);
   const sent = handoff ? sentOf(handoff.identity) : undefined;
-  // Sent before from this device: the play it became is corrected, in the edition it is in.
-  const existing = sent?.playId ? lookup.tournament.plays.find(play => play.id === sent.playId && play.active) : undefined;
+  // Sent before from this device: the play it became is corrected, in the edition it is in. Also when that play was
+  // voided meanwhile: saving it again brings it back. As a new one it would be taken for the voided one, and not count.
+  const existing = sent?.playId ? lookup.tournament.plays.find(play => play.id === sent.playId) : undefined;
   const [eventId, setEventId] = useState(() => existing?.eventId ?? openEvent(lookup.tournament.events)?.id ?? '');
   const event = eventId ? lookup.event(eventId) : undefined;
   const candidates = useMemo(() => (event ? event.seats.flatMap(seat => lookup.person(seat.person) ?? []) : lookup.tournament.people.filter(person => person.active)), [event, lookup]);

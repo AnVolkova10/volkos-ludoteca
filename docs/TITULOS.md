@@ -35,6 +35,7 @@ Estado: el nombre, **Volkoteca**, lo decidió Ángela el 19/12/2026. El formato 
 | Armar o editar una edición, en inglés | `#/torneo/edicion`, `#/torneo/edicion?id=E1` | New edition · Volkoteca, o Edit the edition · Volkoteca | La de la colección |
 | Cargar o corregir una partida, en castellano | `#/torneo/partida` | Cargar una partida · Volkoteca, o Corregir la partida · Volkoteca | La de la colección |
 | Cargar o corregir una partida, en inglés | `#/torneo/partida` | Load a play · Volkoteca, o Correct the play · Volkoteca | La de la colección |
+| Sumar al torneo una partida de un anotador, en los dos idiomas | `#/torneo/partida?from=anotador` | Los de cargar o corregir una partida, también mientras pregunta «¿Quién es quién?» | La de la colección |
 
 Los títulos del torneo son **propuesta de Claude, del 1/1/2027, sin aprobar**, con el mismo formato que el resto.
 
