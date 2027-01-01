@@ -6,6 +6,10 @@ export const levelsEn = {
   game: 'MUNCHKIN',
   /** What the game's publisher asks of a fan's aid: whose the name is, and that this is not theirs. */
   notice: 'Munchkin is a trademark of Steve Jackson Games. This counter is unofficial, made by a fan for her own table: it uses none of the game\'s art, cards or rules text.',
+  /** Shown once to whoever opens the page, before anything else. A proposal: built from the notice above. */
+  aboutTitle: 'What this is',
+  about: 'A counter for your level and your gear, in place of the tokens. You need the game to play: this is not the game, nor part of it.',
+  gotIt: 'Got it',
   strength: 'Strength',
   strengthIs: (strength: number, level: number, gear: number) => `Strength ${strength}: level ${level} plus ${gear} of gear`,
   level: 'Level',

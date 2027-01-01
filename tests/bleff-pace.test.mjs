@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { loadBackend } from './backend/harness.mjs';
-import { POLL_MS, asHandedIn, pollWait, sameText } from '../src/bleff/pace.ts';
+import { asHandedIn, sameText } from '../src/bleff/text.ts';
+import { POLL_MS, pollWait } from '../src/live/pace.ts';
 
 test('a phone asks quickly while the game moves, slower when idle, and stops after an hour', () => {
   const minute = 60_000;

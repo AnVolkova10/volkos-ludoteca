@@ -20,6 +20,7 @@ Eligió entre bocetos, en tres vueltas: la pantalla del total arriba; después a
 - **«Morí»** saca el equipo y deja el nivel. Durante diez segundos, en el mismo lugar, se puede deshacer.
 - Al llegar al nivel 10 cae confeti, aparece un sello, «¡Ganaste!», y en el lugar de «Morí» queda «Partida nueva». Si fue sin querer, el «−» sigue andando: bajar a 9 deshace la victoria (pedido de Ángela).
 - El botón de los tres puntos abre lo que se usa poco: cómo funciona, partida nueva (pregunta antes), el idioma y la vuelta a Volkoteca.
+- **La primera vez que alguien lo abre,** un cartel dice qué es: un anotador en lugar de las fichas, que para jugar hace falta el juego, de quién es la marca y que no es oficial (pedido de Ángela el 1/1/2027, como el de La Campaña del Peón). El texto es una **propuesta**.
 - Lo que se lleva queda guardado en el dispositivo.
 - La pantalla no se apaga mientras la página está abierta, **cuando el navegador lo permite**: solo en una dirección segura (el sitio publicado, o `localhost`). Probando desde el celular con la dirección de la red de casa, se apaga como siempre. El menú lo dice solo cuando es cierto.
 - Parado, el teléfono muestra lo mismo apilado: la fuerza arriba, después el nivel y el equipo.
@@ -41,8 +42,9 @@ Pensada por Ángela el 29/12: «como nadie usa la app, no es necesario hacer sal
 
 - **Backend:** `apps-script/Table.gs`, cuatro acciones (`tableJoin`, `tableState`, `tableSet`, `tableAct`). La mesa es un JSON chico en las propiedades del script, con copia en la caché para las lecturas. **No pide la clave ni abre la planilla,** y no toca nada de BLEFF: tiene su propia propiedad y sus propias acciones.
 - **Los números de cada uno viven en su teléfono.** Cambian al instante bajo el dedo y se mandan enteros un momento después (cinco toques seguidos son un envío). Cada envío lleva una cuenta que solo crece, así uno que llega tarde no pisa a uno más nuevo. Lo que el backend dice de los números propios no se toma, salvo en dos casos: una partida nueva, y recuperar el lugar desde otro teléfono.
-- **Sin tiempo real:** cada teléfono sentado le pregunta al backend cada cuatro segundos mientras la página está a la vista (seis teléfonos durante dos horas son unos diez mil pedidos); más espaciado cuando nada cambia, y a la hora deja de preguntar hasta que alguien toca la pantalla (el mismo ritmo que BLEFF, `src/bleff/pace.ts`). Un cambio tarda entre 2 y 7 segundos en verse en los otros.
-- En el teléfono: `src/levels/table.ts`.
+- **Sin tiempo real:** cada teléfono sentado le pregunta al backend cada cuatro segundos mientras la página está a la vista (seis teléfonos durante dos horas son unos diez mil pedidos); más espaciado cuando nada cambia, y a la hora deja de preguntar hasta que alguien toca la pantalla (el mismo ritmo que BLEFF, `src/live/pace.ts`). Un cambio tarda entre 2 y 7 segundos en verse en los otros.
+- En el teléfono: `src/levels/table.ts`. Lo que comparte con BLEFF (el ritmo de las preguntas, mandar de nuevo, lo que se guarda en el dispositivo, la pantalla que no se apaga) está en `src/live/`.
+- **Un envío que no llega se manda de nuevo,** hasta tres veces. Si los tres se pierden, cada vez que el teléfono mira la mesa compara lo que la mesa muestra de él con lo que él cuenta, y lo manda si no coincide: no hace falta tocar nada.
 
 ### Cómo se probó
 
@@ -91,14 +93,13 @@ Cómo queda esto frente a eso:
 
 - **No usa contenido del juego:** ni arte, ni cartas, ni reglas escritas. Usa el nombre.
 - **Es una página web, pensada para el teléfono.** Con el nombre del juego y publicada, es lo que esa política no permite. Usada por Ángela y su mesa, se parece más a «solo para vos».
-- **Lleva un aviso** que dice de quién es la marca y que no es oficial. No dice que está hecho «bajo los permisos» de esa política, porque no sería cierto.
+- **Lleva un aviso** que dice de quién es la marca y que no es oficial: al pie del menú y, desde el 1/1/2027, en un cartel la primera vez que se abre. No dice que está hecho «bajo los permisos» de esa política, porque no sería cierto. **El cartel no cambia lo que la política dice:** sirve para que nadie lo tome por algo oficial.
 
 **Publicarlo con el nombre es decisión de Ángela, sabiendo esto.** Si la editorial pidiera sacarlo, se saca o se le cambia el nombre: es una línea en `src/i18n/levels.*.ts` y otra en `src/domain/miniApps.ts`.
 
 ## Qué falta
 
 1. **Que Ángela lo pruebe con teléfonos de verdad.** Las cuatro reglas ya las confirmó.
-2. **Publicar la mesa.** La app se subió el 1/1/2027; falta subir el backend (`npm run backend:release`; es el mismo proyecto de Apps Script que usa BLEFF, aunque a BLEFF no se le tocó nada), con el visto bueno de Ángela. Hasta entonces el anotador publicado anda solo, sin tira.
-3. **Antes de subir el backend: un envío que se pierde no se repite.** Lo encontró la sesión de Volkoteca al revisarlo el 1/1/2027. Si el pedido que lleva los números de un teléfono no llega (sin señal, el backend tarda o contesta «ocupado»), nadie lo manda de nuevo: en la prueba, veinte segundos después el otro teléfono seguía viendo el número viejo, y se corrigió con el toque siguiente. BLEFF repite sus pedidos (`src/bleff/room.ts`); la mesa no (`src/levels/table.ts`).
+2. **Medir una partida larga con seis teléfonos de verdad.** Con seis jugadores inventados mandando a la vez contra el backend publicado no se perdió ningún envío y el más lento tardó 3,1 segundos; una partida entera, de dos horas, no se midió.
 
-**Publicado el 1/1/2027, sin la mesa,** con el visto bueno de Ángela después de esa revisión («si es así, subilo»), con lo de «El nombre y la editorial» a la vista.
+**Publicado el 1/1/2027.** Primero la app, sin la mesa, con el visto bueno de Ángela después de la revisión de la sesión de Volkoteca («si es así, subilo»). Unas horas después, la mesa: el backend (versión 13), a pedido suyo («publicá el backend»), y ese mismo día el arreglo del envío que se perdía y el cartel de «Qué es esto». Lo de «El nombre y la editorial» sigue a la vista.

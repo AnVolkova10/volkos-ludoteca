@@ -1,7 +1,6 @@
-import { StrictMode } from 'react';
+import { StrictMode, Suspense, lazy, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import '@fontsource-variable/bricolage-grotesque/wdth.css';
-import { Suspense, lazy } from 'react';
 import { App } from './app/App';
 import { watchKeyboard } from './app/keyboard';
 import { useRoute } from './app/router';
@@ -22,16 +21,29 @@ const Scorer = lazy(() => import('./screens/Scorer'));
 const Pawn = lazy(() => import('./screens/Pawn'));
 const Levels = lazy(() => import('./screens/Levels'));
 
+/**
+ * The mini apps, in the order they are tried: the first whose address matches, and that has something to show, is
+ * the page. A new mini app is one more line here. Anything else is the collection.
+ */
+const MINI_APPS: { at: RegExp; page: (found: RegExpExecArray) => ReactNode }[] = [
+  // #/bleff, and #/bleff/ABCD with a room's code.
+  { at: /^\/bleff(\/|$)/, page: () => <Bleff /> },
+  // #/anotador/munchkin: one player's level, gear and strength, a phone each. A page of its own, not a score sheet:
+  // it goes before the scorekeepers, whose address it shares.
+  { at: /^\/anotador\/munchkin$/, page: () => <Levels /> },
+  // #/anotador/flip7: the scorekeeper of a game that has one. Each game is a sheet of its own.
+  { at: /^\/anotador\/([a-z0-9]+)$/, page: found => { const game = SCORED_GAMES[found[1]]; return game ? <Scorer key={game.key} game={game} /> : null; } },
+  // #/peon: a solo game played on the phone. A sample: its sheet opens only with the key that travels in its link.
+  { at: /^\/peon$/, page: () => <Pawn /> },
+];
+
 function Root() {
   const route = useRoute();
-  if (/^\/bleff(\/|$)/.test(route.path)) return <Suspense fallback={null}><Bleff /></Suspense>;
-  // #/anotador/munchkin: one player's level, gear and strength, a phone each. A page of its own, not a score sheet.
-  if (route.path === '/anotador/munchkin') return <Suspense fallback={null}><Levels /></Suspense>;
-  // #/anotador/flip7: the scorekeeper of a game that has one.
-  const scored = SCORED_GAMES[/^\/anotador\/([a-z0-9]+)$/.exec(route.path)?.[1] ?? ''];
-  if (scored) return <Suspense fallback={null}><Scorer key={scored.key} game={scored} /></Suspense>;
-  // #/peon: a solo game played on the phone. A sample: its sheet opens only with the key that travels in its link.
-  if (route.path === '/peon') return <Suspense fallback={null}><Pawn /></Suspense>;
+  for (const { at, page } of MINI_APPS) {
+    const found = at.exec(route.path);
+    const shown = found ? page(found) : null;
+    if (shown) return <Suspense fallback={null}>{shown}</Suspense>;
+  }
   return <App />;
 }
 

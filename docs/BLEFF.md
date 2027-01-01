@@ -70,7 +70,7 @@ Los del reglamento de Ruibal:
 
 ## Cómo está hecho
 
-- **Pantallas:** `src/screens/Bleff.tsx`, una página aparte que se baja solo cuando se abre: quien viene a jugar no carga la colección. El estado de la sala en el teléfono, en `src/bleff/room.ts`.
+- **Pantallas:** `src/screens/Bleff.tsx`, una página aparte que se baja solo cuando se abre: quien viene a jugar no carga la colección. El estado de la sala en el teléfono, en `src/bleff/room.ts`. Lo que comparte con las otras mini apps de varios teléfonos (el ritmo de las preguntas, mandar de nuevo, la pantalla que no se apaga) está en `src/live/`, desde el 1/1/2027.
 - **Backend:** `apps-script/Bleff.gs`, cuatro acciones (`bleffCreate`, `bleffJoin`, `bleffState`, `bleffAct`). Una sala es un JSON chico en las propiedades del script, con una copia en la caché para las lecturas. **Nunca abre la planilla**: un invitado no puede tocar la colección.
 - **Quién puede qué:** crear una sala pide la clave de la colección. Todo lo demás pide el código de la sala y una ficha secreta que cada teléfono recibe al entrar y guarda. Quien creó la sala puede sacar a alguien y terminar la partida.
 - **El secreto lo cuida el backend:** antes de revelar, a ningún teléfono le llega de quién es cada definición, y cuál es la verdadera le llega solo a quien coordina.

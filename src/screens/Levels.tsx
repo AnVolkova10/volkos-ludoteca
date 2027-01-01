@@ -9,7 +9,9 @@ import { LEVEL_RULES, afterDeath, hasWon, isCounter, newCounter, startedOver, st
 import { useT } from '@/i18n';
 import { levelsEn, type LevelsDictionary } from '@/i18n/levels.en';
 import { levelsEs } from '@/i18n/levels.es';
-import { lookWait, sameNumbers, stir, useTable } from '@/levels/table';
+import { QUICKEST_LOOK_MS, useTable } from '@/levels/table';
+import { useAwake } from '@/live/useAwake';
+import { usePolling } from '@/live/usePolling';
 import { usePrefs } from '@/store/usePrefs';
 import styles from './Levels.module.css';
 
@@ -27,6 +29,9 @@ import styles from './Levels.module.css';
 
 const TEXT: Record<'en' | 'es', LevelsDictionary> = { en: levelsEn, es: levelsEs };
 const KEPT_KEY = 'volkoteca:score:munchkin';
+// Whoever opens the page for the first time is told what it is, and whose the game's name is, before anything else.
+const SEEN_KEY = 'volkoteca:munchkin:seen';
+const firstTime = () => { try { return localStorage.getItem(SEEN_KEY) === null; } catch { return false; } };
 /** How long a death can be taken back: long enough to notice a stray touch. */
 const UNDO_MS = 10_000;
 const BAR_COLOUR = '#efe2c4';
@@ -58,36 +63,6 @@ function touched(kept: Kept, touch: Touch): Kept {
   if (touch.is === 'die') return { counter: afterDeath(counter), beforeDeath: counter };
   if (touch.is === 'undo') return beforeDeath ? { counter: beforeDeath, beforeDeath: null } : kept;
   return beforeDeath ? { counter, beforeDeath: null } : kept;
-}
-
-/**
- * Keeps the screen on while the counter is in view: a phone lying on the table is not being touched. Says whether
- * the browser granted it: it does so only on a secure address, and not always.
- */
-function useAwake(): boolean {
-  const [awake, setAwake] = useState(false);
-  useEffect(() => {
-    let lock: WakeLockSentinel | null = null;
-    let left = false;
-    const ask = async () => {
-      if (document.visibilityState !== 'visible' || !('wakeLock' in navigator)) return;
-      try {
-        lock = await navigator.wakeLock.request('screen');
-        if (left) { void lock.release(); return; }
-        setAwake(true);
-        lock.addEventListener('release', () => { if (!left) setAwake(false); });
-      } catch { /* not allowed (a low battery, an old browser): the phone dims as it always does */ }
-    };
-    void ask();
-    // The lock is lost whenever the page is hidden: it is asked for again on coming back.
-    document.addEventListener('visibilitychange', ask);
-    return () => {
-      left = true;
-      document.removeEventListener('visibilitychange', ask);
-      void lock?.release().catch(() => undefined);
-    };
-  }, []);
-  return awake;
 }
 
 /** A skull of our own, for the button of dying. */
@@ -123,8 +98,13 @@ export default function Levels() {
   const { lang, setLang } = usePrefs();
   const t = TEXT[lang];
   const [{ counter, beforeDeath }, touch] = useReducer(touched, null, (): Kept => ({ counter: kept(), beforeDeath: null }));
-  // What is open over the counter: the menu, or the few words it takes to sit at the table.
-  const [panel, setPanel] = useState<'menu' | 'sit' | null>(null);
+  // What is open over the counter: what this page is (once, to whoever arrives), the menu, or the few words it takes
+  // to sit at the table.
+  const [panel, setPanel] = useState<'about' | 'menu' | 'sit' | null>(() => (firstTime() ? 'about' : null));
+  const closePanel = () => {
+    if (panel === 'about') { try { localStorage.setItem(SEEN_KEY, '1'); } catch { /* storage unavailable: it is said again next time */ } }
+    setPanel(null);
+  };
   const [nameTyped, setNameTyped] = useState('');
   // Who is helping in this fight: known to this phone only, and forgotten when they leave the table.
   const [helper, setHelper] = useState('');
@@ -161,34 +141,17 @@ export default function Levels() {
     return () => window.clearTimeout(timer);
   }, [beforeDeath]);
 
-  // The table is asked once on opening, to say whether there is one and who plays. Seated, it is asked again and
-  // again while the page is in view, slower when nothing moves, and not at all after an hour until a touch.
+  // Without a seat, the table is asked once on opening and each time the page is looked at again, to say whether
+  // there is one and how many play. With a seat, it is asked again and again while the page is in view, slower when
+  // nothing moves, and not at all after an hour until a touch.
+  const look = useTable(state => state.look);
   useEffect(() => {
-    let timer = 0;
-    let asking = false;
-    let left = false;
-    const ask = async () => {
-      asking = true;
-      if (document.visibilityState === 'visible') await useTable.getState().look();
-      asking = false;
-      if (left) return;
-      const wait = useTable.getState().session ? lookWait() : null;
-      if (wait !== null) timer = window.setTimeout(() => { void ask(); }, wait);
-    };
-    const wake = () => {
-      stir();
-      if (asking || document.visibilityState !== 'visible') return;
-      window.clearTimeout(timer);
-      void ask();
-    };
-    void ask();
-    document.addEventListener('visibilitychange', wake);
-    return () => {
-      left = true;
-      window.clearTimeout(timer);
-      document.removeEventListener('visibilitychange', wake);
-    };
-  }, [seated]);
+    const seen = () => { if (document.visibilityState === 'visible' && !useTable.getState().session) void look(); };
+    seen();
+    document.addEventListener('visibilitychange', seen);
+    return () => document.removeEventListener('visibilitychange', seen);
+  }, [look]);
+  usePolling(session ? 'table' : '', look, QUICKEST_LOOK_MS);
 
   // Someone started a new game for the whole table: this phone takes the numbers of the start, once.
   useEffect(() => {
@@ -198,22 +161,19 @@ export default function Levels() {
     useTable.getState().startedOver();
   }, [startOver]);
 
-  // What this phone counts is what the table should show for it: whenever the two differ, the numbers are sent.
+  // What this phone counts is what the table should show for it: the table is told, and sends it when the two differ.
   useEffect(() => {
-    if (!seated || startOver) return;
-    const mine = view.players.find(seat => seat.id === view.me);
-    if (mine && !sameNumbers(mine, counter)) useTable.getState().tell(counter);
+    if (seated && !startOver) useTable.getState().tell(counter);
   }, [counter, view, seated, startOver]);
 
   useEffect(() => {
     if (!panel) return undefined;
     if (panel === 'sit') nameInput.current?.focus(); else closeButton.current?.focus();
-    const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') setPanel(null); };
+    const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') closePanel(); };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [panel]);
 
-  const change = (what: Touch) => { stir(); touch(what); };
   const openSit = () => {
     setNameTyped(keptName);
     useTable.getState().dismiss();
@@ -228,7 +188,7 @@ export default function Levels() {
     if (await useTable.getState().sit(name, counter)) setPanel(null);
   };
   // A new game: for the whole table when seated at one, and the backend says when; alone, right here.
-  const newGame = () => { if (seated) void useTable.getState().act('restart'); else change({ is: 'restart' }); };
+  const newGame = () => { if (seated) void useTable.getState().act('restart'); else touch({ is: 'restart' }); };
 
   const mine = strengthOf(counter);
   const helping = seated ? others.find(seat => seat.id === helper) : undefined;
@@ -247,7 +207,7 @@ export default function Levels() {
       <div className={styles.board}>
         <section className={styles.force} aria-label={t.strengthIs(strength, counter.level, counter.gear)}>
           <div className={styles.corner}>
-            <button type="button" className={styles.pill} aria-label={t.genderIs(t.gender[counter.gender])} onClick={() => change({ is: 'gender' })}>
+            <button type="button" className={styles.pill} aria-label={t.genderIs(t.gender[counter.gender])} onClick={() => touch({ is: 'gender' })}>
               <span className={styles.dot} aria-hidden="true" /><span className={styles.who}>{myName || t.gender[counter.gender]}</span>
             </button>
             {/* Dying, taking it back and, once the game is won, starting another share one place: nothing beside it moves. */}
@@ -256,8 +216,8 @@ export default function Levels() {
             {over
               ? <Sure className={`${styles.pill} ${styles.dark}`} disabled={sending === 'restart'} onSure={newGame}>{t.newGame}</Sure>
               : beforeDeath
-                ? <button type="button" className={styles.pill} data-undo="true" onClick={() => change({ is: 'undo' })}>{t.undo}</button>
-                : <button type="button" className={styles.pill} title={t.diedHelp} disabled={counter.gear === 0} onClick={() => change({ is: 'die' })}><Skull />{t.died}</button>}
+                ? <button type="button" className={styles.pill} data-undo="true" onClick={() => touch({ is: 'undo' })}>{t.undo}</button>
+                : <button type="button" className={styles.pill} title={t.diedHelp} disabled={counter.gear === 0} onClick={() => touch({ is: 'die' })}><Skull />{t.died}</button>}
           </div>
           <output className={styles.total} data-digits={String(strength).length} aria-hidden="true"><b key={strength}>{strength}</b></output>
           {/* With help, the label says whose and how much of the strength is one's own. */}
@@ -268,8 +228,8 @@ export default function Levels() {
           </button>
         </section>
 
-        <Figure kind="level" label={t.level} value={counter.level} lessLabel={t.levelDown} moreLabel={t.levelUp} canLess={withLevel(counter, -1).level !== counter.level} canMore={withLevel(counter, 1).level !== counter.level} onChange={by => change({ is: 'level', by })} />
-        <Figure kind="gear" label={t.gear} value={counter.gear} lessLabel={t.gearDown} moreLabel={t.gearUp} canLess={withGear(counter, -1).gear !== counter.gear} canMore={withGear(counter, 1).gear !== counter.gear} onChange={by => change({ is: 'gear', by })} />
+        <Figure kind="level" label={t.level} value={counter.level} lessLabel={t.levelDown} moreLabel={t.levelUp} canLess={withLevel(counter, -1).level !== counter.level} canMore={withLevel(counter, 1).level !== counter.level} onChange={by => touch({ is: 'level', by })} />
+        <Figure kind="gear" label={t.gear} value={counter.gear} lessLabel={t.gearDown} moreLabel={t.gearUp} canLess={withGear(counter, -1).gear !== counter.gear} canMore={withGear(counter, 1).gear !== counter.gear} onChange={by => touch({ is: 'gear', by })} />
       </div>
 
       {/* The table. It is there only when the backend has one: with an older backend the counter is as it was, alone. */}
@@ -282,7 +242,7 @@ export default function Levels() {
                 const theirs = seat.level + seat.gear;
                 const on = seat.id === helper;
                 return (
-                  <button key={seat.id} type="button" className={styles.seat} data-gender={seat.gender} aria-pressed={on} aria-label={on ? t.helps(seat.name) : t.askHelp(seat.name, mine + theirs)} onClick={() => { stir(); setHelper(on ? '' : seat.id); }}>
+                  <button key={seat.id} type="button" className={styles.seat} data-gender={seat.gender} aria-pressed={on} aria-label={on ? t.helps(seat.name) : t.askHelp(seat.name, mine + theirs)} onClick={() => setHelper(on ? '' : seat.id)}>
                     <span className={styles.seatDot} aria-hidden="true" /><span className={styles.seatName}>{seat.name}</span><b>{theirs}</b>
                     <small>{on ? t.helping : <>{t.together} <b>{mine + theirs}</b></>}</small>
                   </button>
@@ -295,6 +255,20 @@ export default function Levels() {
             </>
           )}
         </footer>
+      )}
+
+      {panel === 'about' && (
+        <div className={styles.veil} onClick={closePanel}>
+          <div className={styles.sheet} role="dialog" aria-modal="true" aria-label={t.aboutTitle} onClick={event => event.stopPropagation()}>
+            {/* The button sits beside the title: on a phone lying down it is in view without scrolling. */}
+            <header className={styles.sheetHead}>
+              <h2>{t.aboutTitle}</h2>
+              <button ref={closeButton} type="button" className={styles.pill} data-undo="true" onClick={closePanel}>{t.gotIt}</button>
+            </header>
+            <p className={styles.said}>{t.about}</p>
+            <p className={styles.said}>{t.notice}</p>
+          </div>
+        </div>
       )}
 
       {panel === 'sit' && (

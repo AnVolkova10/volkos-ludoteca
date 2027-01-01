@@ -1,4 +1,7 @@
 import { create } from 'zustand';
+import { again } from '@/live/again';
+import { NAME_KEYS, joinNonce, keptName, store, stored } from '@/live/kept';
+import { stir } from '@/live/pace';
 import { postAction } from '@/services/api';
 
 // BLEFF on this phone: which room it is in, what the backend last said about it, and what it is sending.
@@ -42,21 +45,11 @@ export interface RoomView {
 }
 
 const SESSION_KEY = 'volkoteca:bleff:v1';
-const NAME_KEY = 'volkoteca:bleff:name';
+const NAME_KEY = NAME_KEYS.bleff;
 const POLL_TIMEOUT_MS = 8000;
 const ACT_TIMEOUT_MS = 12_000;
-// Every request can be sent again without harm: the backend takes one that arrives twice as one.
-const TRIES = 3;
-const NO_ANSWER = new Set(['network_error', 'request_timeout', 'http_error', 'invalid_json', 'invalid_response', 'busy', 'internal_error']);
 
 interface Session { code: string; token: string }
-
-function stored<T>(key: string): T | null {
-  try { return JSON.parse(localStorage.getItem(key) ?? 'null') as T | null; } catch { return null; }
-}
-function store(key: string, value: unknown) {
-  try { if (value === null) localStorage.removeItem(key); else localStorage.setItem(key, JSON.stringify(value)); } catch { /* storage unavailable: it lasts until the tab closes */ }
-}
 
 interface RoomStore {
   session: Session | null;
@@ -84,29 +77,9 @@ interface RoomStore {
 }
 
 let misses = 0;
-// When the room last changed or the screen was last touched: the pace of the asking depends on it (pace.ts).
-let stirredAt = Date.now();
-export const stir = () => { stirredAt = Date.now(); };
-export const idleFor = () => Date.now() - stirredAt;
 
-/** A number made up by this phone for one join: sent again with it, the join is the same player (see the backend). */
-function joinNonce(code: string, name: string): string {
-  const key = `bleff:join:${code}:${name}`;
-  try {
-    const kept = sessionStorage.getItem(key);
-    if (kept) return kept;
-  } catch { /* storage unavailable: a new number each time */ }
-  const letters = 'abcdefghijklmnopqrstuvwxyz0123456789';
-  const nonce = Array.from(crypto.getRandomValues(new Uint8Array(24)), byte => letters[byte % letters.length]).join('');
-  try { sessionStorage.setItem(key, nonce); } catch { /* storage unavailable */ }
-  return nonce;
-}
-
-async function send<T>(action: string, payload: unknown, key = '', timeout = ACT_TIMEOUT_MS) {
-  let response = await postAction<T>(action, payload, key, timeout);
-  for (let attempt = 1; attempt < TRIES && !response.ok && NO_ANSWER.has(response.errors[0]?.code ?? ''); attempt++) response = await postAction<T>(action, payload, key, timeout);
-  return response;
-}
+// Every request can be sent again without harm: the backend takes one that arrives twice as one (src/live/again.ts).
+const send = <T>(action: string, payload: unknown, key = '', timeout = ACT_TIMEOUT_MS) => again(() => postAction<T>(action, payload, key, timeout));
 
 export const useRoom = create<RoomStore>((set, get) => {
   // A view is taken only if it is not older than the one on screen: an answer can overtake another.
@@ -131,7 +104,7 @@ export const useRoom = create<RoomStore>((set, get) => {
 
   return {
     session: stored<Session>(SESSION_KEY),
-    name: stored<string>(NAME_KEY) ?? '',
+    name: keptName(NAME_KEY),
     view: null,
     skew: 0,
     sending: '',
@@ -151,7 +124,7 @@ export const useRoom = create<RoomStore>((set, get) => {
     join: async (code, name, key = '') => {
       if (get().sending) return false;
       set({ sending: 'join', problem: null });
-      const response = await send<{ token: string; view: RoomView }>('bleffJoin', { code, name, nonce: joinNonce(code, name) }, key);
+      const response = await send<{ token: string; view: RoomView }>('bleffJoin', { code, name, nonce: joinNonce(`bleff:join:${code}:${name}`) }, key);
       set({ sending: '' });
       if (!response.ok || !response.data) { set({ problem: refusal(response.errors) }); return false; }
       enter({ code: response.data.view.code, token: response.data.token }, response.data.view, name);

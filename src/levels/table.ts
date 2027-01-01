@@ -1,6 +1,8 @@
 import { create } from 'zustand';
-import { pollWait } from '@/bleff/pace';
 import type { Counter, Gender } from '@/domain/levels';
+import { again } from '@/live/again';
+import { NAME_KEYS, joinNonce, keptName, store, stored } from '@/live/kept';
+import { stir } from '@/live/pace';
 import { postAction } from '@/services/api';
 
 // The table of MUNCHKIN's counter on this phone: who sits at it and with what numbers, as the backend last said
@@ -9,34 +11,27 @@ import { postAction } from '@/services/api';
 // This phone's own numbers are never taken from here. They live on the phone, change at once under the finger, and
 // are sent whole a moment later; what the backend says about them is only what the others see. The one exception is
 // a new game, started by anyone at the table, which puts everyone back at the start.
+//
+// What it shares with BLEFF's room (the pace of the asking, sending again, what is kept on the device) is in src/live.
 
 export interface Seat { id: string; name: string; level: number; gear: number; gender: Gender }
 /** `players` is empty for a phone that has not sat down: it is told only how many play (`count`). */
 export interface TableView { v: number; now: number; game: number; me: string; count: number; players: Seat[] }
 
 const SESSION_KEY = 'volkoteca:munchkin:table';
-const NAME_KEY = 'volkoteca:munchkin:name';
-/** The name typed for BLEFF: the same person, most likely. */
-const OTHER_NAME_KEY = 'volkoteca:bleff:name';
+const NAME_KEY = NAME_KEYS.munchkin;
 const LOOK_TIMEOUT_MS = 8000;
 const ACT_TIMEOUT_MS = 12_000;
 /** Numbers are sent this long after the last touch: five quick touches are one send. */
 const SEND_AFTER_MS = 350;
 /** Asking more often than this gains nothing: a number at this table changes a few times a minute, and Google
  * allows so many requests a day. Six phones for two hours at this pace are about ten thousand. */
-const SLOWEST_QUICK_LOOK_MS = 4000;
+export const QUICKEST_LOOK_MS = 4000;
 /** Whether the backend had a table the last time this device asked: the strip keeps its room from the first frame. */
 const AVAILABLE_KEY = 'volkoteca:munchkin:table:there';
 
 /** The seat this phone holds, and the game it last heard of: a different one means everyone started over. */
 interface Session { token: string; game: number }
-
-function stored<T>(key: string): T | null {
-  try { return JSON.parse(localStorage.getItem(key) ?? 'null') as T | null; } catch { return null; }
-}
-function store(key: string, value: unknown) {
-  try { if (value === null) localStorage.removeItem(key); else localStorage.setItem(key, JSON.stringify(value)); } catch { /* storage unavailable: it lasts until the tab closes */ }
-}
 
 interface TableStore {
   /** Whether the backend has a table at all: null until it has answered. An older backend has none: the counter is solo. */
@@ -52,7 +47,7 @@ interface TableStore {
   startOver: Counter | null;
   look: () => Promise<void>;
   sit: (name: string, counter: Counter) => Promise<boolean>;
-  /** This phone's numbers changed: they are sent, a moment later. */
+  /** What this phone counts now. It is sent, a moment later, when the table shows something else. */
   tell: (counter: Counter) => void;
   act: (what: 'leave' | 'drop' | 'restart', player?: string) => Promise<void>;
   /** The numbers of a new game were taken. */
@@ -60,31 +55,12 @@ interface TableStore {
   dismiss: () => void;
 }
 
-// When the table last changed or the screen was last touched: the pace of the asking depends on it.
-let stirredAt = Date.now();
-export const stir = () => { stirredAt = Date.now(); };
-/** How long to wait before asking again, or null to stop until someone touches the screen. */
-export const lookWait = (): number | null => {
-  const wait = pollWait(Date.now() - stirredAt);
-  return wait === null ? null : Math.max(wait, SLOWEST_QUICK_LOOK_MS);
-};
-
+// What this phone counts, as the screen last told it; what of it is waiting to be sent; and whether a send is on its way.
+let told: Counter | null = null;
 let toSend: Counter | null = null;
 let sendTimer = 0;
+let sendsOut = 0;
 let lastStamp = 0;
-
-/** A number made up by this phone for one join: sent again with it, the join is the same player. */
-function joinNonce(name: string): string {
-  const key = `munchkin:join:${name}`;
-  try {
-    const kept = sessionStorage.getItem(key);
-    if (kept) return kept;
-  } catch { /* storage unavailable: a new number each time */ }
-  const letters = 'abcdefghijklmnopqrstuvwxyz0123456789';
-  const nonce = Array.from(crypto.getRandomValues(new Uint8Array(24)), byte => letters[byte % letters.length]).join('');
-  try { sessionStorage.setItem(key, nonce); } catch { /* storage unavailable */ }
-  return nonce;
-}
 
 export const sameNumbers = (seat: Counter, counter: Counter) => seat.level === counter.level && seat.gear === counter.gear && seat.gender === counter.gender;
 
@@ -98,13 +74,14 @@ export const useTable = create<TableStore>((set, get) => {
     stir();
     if (!session) { set({ view }); return; }
     // The backend no longer knows this phone: it was taken out, or the table emptied itself overnight.
-    if (view.me === '') { store(SESSION_KEY, null); toSend = null; set({ view, session: null, startOver: null }); return; }
+    if (view.me === '') { store(SESSION_KEY, null); toSend = null; told = null; set({ view, session: null, startOver: null }); return; }
     if (view.game !== session.game) {
       // Someone started a new game: this phone's numbers are the ones the backend says, this once.
       const mine = view.players.find(seat => seat.id === view.me);
       const next = { token: session.token, game: view.game };
       store(SESSION_KEY, next);
       toSend = null;
+      told = null;
       set({ view, session: next, startOver: mine ? { level: mine.level, gear: mine.gear, gender: mine.gender } : null });
       return;
     }
@@ -116,16 +93,32 @@ export const useTable = create<TableStore>((set, get) => {
     const counter = toSend;
     toSend = null;
     if (!session || !counter) return;
-    // A count that only grows, even across a reload: a send that arrives late cannot undo a newer one.
+    // A count that only grows, even across a reload: a send that arrives late cannot undo a newer one. Sent again,
+    // it carries the same count: if the first did arrive, the second changes nothing.
     lastStamp = Math.max(Date.now(), lastStamp + 1);
-    const response = await postAction<TableView>('tableSet', { token: session.token, game: session.game, stamp: lastStamp, ...counter }, '', ACT_TIMEOUT_MS);
+    const payload = { token: session.token, game: session.game, stamp: lastStamp, ...counter };
+    sendsOut += 1;
+    const response = await again(() => postAction<TableView>('tableSet', payload, '', ACT_TIMEOUT_MS));
+    sendsOut -= 1;
     if (response.ok && response.data) adopt(response.data);
+  };
+
+  // The table should show for this phone what this phone counts. A send can be lost for good (no signal for a
+  // while): every time the table is looked at, what it shows is compared with what was told, and sent again if not.
+  const putRight = () => {
+    const { session, view, startOver } = get();
+    if (!session || !view || !told || startOver || toSend || sendsOut > 0) return;
+    const mine = view.players.find(seat => seat.id === view.me);
+    if (!mine || sameNumbers(mine, told)) return;
+    toSend = told;
+    void send();
   };
 
   return {
     available: stored<boolean>(AVAILABLE_KEY),
     session: stored<Session>(SESSION_KEY),
-    name: stored<string>(NAME_KEY) ?? stored<string>(OTHER_NAME_KEY) ?? '',
+    // With no name typed here yet, the one typed for BLEFF: the same person, most likely.
+    name: keptName(NAME_KEY, [NAME_KEYS.bleff]),
     view: null,
     sending: '',
     problem: '',
@@ -136,6 +129,7 @@ export const useTable = create<TableStore>((set, get) => {
       if (response.ok && response.data) {
         if (get().available !== true) { store(AVAILABLE_KEY, true); set({ available: true }); }
         if (!response.data.same) adopt(response.data);
+        putRight();
         return;
       }
       // A backend from before the table existed says it does not know the action: there is no table to show.
@@ -144,12 +138,13 @@ export const useTable = create<TableStore>((set, get) => {
     sit: async (name, counter) => {
       if (get().sending) return false;
       set({ sending: 'sit', problem: '' });
-      const response = await postAction<{ token: string; view: TableView; back?: boolean }>('tableJoin', { name, nonce: joinNonce(name), ...counter }, '', ACT_TIMEOUT_MS);
+      const response = await again(() => postAction<{ token: string; view: TableView; back?: boolean }>('tableJoin', { name, nonce: joinNonce(`munchkin:join:${name}`), ...counter }, '', ACT_TIMEOUT_MS));
       set({ sending: '' });
       if (!response.ok || !response.data) { set({ problem: response.errors[0]?.code ?? 'network_error' }); return false; }
       const session = { token: response.data.token, game: response.data.view.game };
       store(SESSION_KEY, session);
       store(NAME_KEY, name);
+      told = null;
       stir();
       // A name that was already at the table: this phone took that seat, and its numbers are the seat's.
       const mine = response.data.back ? response.data.view.players.find(seat => seat.id === response.data?.view.me) : undefined;
@@ -158,7 +153,12 @@ export const useTable = create<TableStore>((set, get) => {
       return true;
     },
     tell: counter => {
-      if (!get().session) return;
+      const { session, view } = get();
+      if (!session) return;
+      told = counter;
+      // Nothing to say when the table already shows these numbers and no other ones are on their way.
+      const mine = view?.players.find(seat => seat.id === view.me);
+      if (mine && sameNumbers(mine, counter) && !toSend && sendsOut === 0) return;
       toSend = counter;
       window.clearTimeout(sendTimer);
       sendTimer = window.setTimeout(() => { void send(); }, SEND_AFTER_MS);
@@ -167,7 +167,8 @@ export const useTable = create<TableStore>((set, get) => {
       const { session, sending } = get();
       if (!session || sending) return;
       set({ sending: what });
-      const response = await postAction<TableView>('tableAct', { token: session.token, act: what, game: session.game, ...(player ? { player } : {}) }, '', ACT_TIMEOUT_MS);
+      // Leaving, taking someone out and a new game can all arrive twice without harm: the second finds it done.
+      const response = await again(() => postAction<TableView>('tableAct', { token: session.token, act: what, game: session.game, ...(player ? { player } : {}) }, '', ACT_TIMEOUT_MS));
       set({ sending: '' });
       if (response.ok && response.data) adopt(response.data);
     },

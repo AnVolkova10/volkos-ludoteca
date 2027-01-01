@@ -1,11 +1,13 @@
 import { useEffect, useId, useState, type FormEvent, type ReactNode } from 'react';
 import { navigate, useRoute } from '@/app/router';
-import { pollWait, sameText } from '@/bleff/pace';
-import { idleFor, stir, useRoom, type Entry, type RoomView } from '@/bleff/room';
+import { useRoom, type Entry, type RoomView } from '@/bleff/room';
+import { sameText } from '@/bleff/text';
 import { Icon } from '@/components/Icon';
 import { Sure } from '@/components/Sure';
 import { pageTitle } from '@/domain/format';
 import { useT } from '@/i18n';
+import { useAwake } from '@/live/useAwake';
+import { usePolling } from '@/live/usePolling';
 import { useTheme } from '@/app/theme';
 import { useAccess } from '@/store/useAccess';
 import '@fontsource-variable/caveat/wght.css';
@@ -32,26 +34,6 @@ function forgetDrafts(code: string) {
   try {
     for (const key of Object.keys(sessionStorage)) if (key.startsWith(`bleff:${code}:`)) sessionStorage.removeItem(key);
   } catch { /* storage unavailable: there is nothing kept */ }
-}
-
-/**
- * The screen stays on while a round is being played: a phone that locks while its owner reads the definitions aloud,
- * or listens to them, would stop the table. Where the browser cannot do it, nothing happens.
- */
-function useAwake(on: boolean) {
-  useEffect(() => {
-    if (!on || !('wakeLock' in navigator)) return undefined;
-    let lock: WakeLockSentinel | null = null;
-    let stopped = false;
-    const hold = () => {
-      if (document.visibilityState !== 'visible') return;
-      navigator.wakeLock.request('screen').then(held => { if (stopped) void held.release(); else lock = held; }, () => { /* not allowed now: the screen sleeps as usual */ });
-    };
-    hold();
-    // The browser lets go of it when the page is hidden: it is asked for again when the page is looked at.
-    document.addEventListener('visibilitychange', hold);
-    return () => { stopped = true; document.removeEventListener('visibilitychange', hold); void lock?.release(); };
-  }, [on]);
 }
 
 /** With the keyboard open, what is under the field being typed in may be hidden: the form's button is brought into view. */
@@ -518,42 +500,7 @@ export default function Bleff() {
   }, [code, linked, abandon]);
 
   // The room is asked for again and again while the page is looked at, and at once when it is looked at again.
-  useEffect(() => {
-    if (!code) return undefined;
-    let stopped = false;
-    let asking = false;
-    let timer = 0;
-    const tick = async () => {
-      if (stopped || asking) return;
-      window.clearTimeout(timer);
-      asking = true;
-      if (document.visibilityState === 'visible') await poll();
-      asking = false;
-      if (stopped) return;
-      // Slower when nothing has moved for a while, and not at all after an hour, until the screen is touched.
-      const wait = pollWait(idleFor());
-      resting = wait === null;
-      if (wait !== null) timer = window.setTimeout(() => void tick(), wait);
-    };
-    let resting = false;
-    const seen = () => { if (document.visibilityState === 'visible') { stir(); void tick(); } };
-    const touched = () => {
-      const slow = pollWait(idleFor()) !== pollWait(0);
-      stir();
-      if (resting || slow) void tick();
-    };
-    void tick();
-    document.addEventListener('visibilitychange', seen);
-    window.addEventListener('pointerdown', touched);
-    window.addEventListener('keydown', touched);
-    return () => {
-      stopped = true;
-      window.clearTimeout(timer);
-      document.removeEventListener('visibilitychange', seen);
-      window.removeEventListener('pointerdown', touched);
-      window.removeEventListener('keydown', touched);
-    };
-  }, [code, poll]);
+  usePolling(code, poll);
 
   return (
     <div className={styles.page} data-framed="true">
