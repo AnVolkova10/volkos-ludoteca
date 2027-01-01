@@ -3,7 +3,8 @@
 //   npm run backend:release -- push               uploads the .gs files; the live web app does not change yet
 //   npm run backend:release -- version "what"     makes an immutable version of what was pushed and says its number
 //   npm run backend:release -- test-deploy <n>    puts version n on a temporary web app and runs `checks test` on it
-//   npm run backend:release -- checks [test|live] reads, refusals and, with the key, a save on a throwaway row
+//   npm run backend:release -- checks [test|live] reads, refusals and, with the key, a save on a throwaway row; and
+//                                                 the tournament, on people, an edition and a play made up for it
 //                                   … --layout    also saves a layout and puts the tab back as it was. ONLY when nobody
 //                                                 is moving boxes in the 3D library: the tab is the real one, and a layout
 //                                                 saved meanwhile is overwritten when the tab is put back
@@ -25,6 +26,7 @@ import { fileURLToPath } from 'node:url';
 import { isDeepStrictEqual, parseEnv } from 'node:util';
 import { CHECK_ID } from './lib/new-game.mjs';
 import { LAYOUT_TAB } from './lib/tabs.mjs';
+import { checkTournament } from './lib/tournament-checks.mjs';
 import { backupFile, collectionTabs, differences, openSheet, readWithBackend } from './sheets.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -222,6 +224,9 @@ async function checks(target) {
     expect('the throwaway row is gone and the sheet is as it was', WITH_LAYOUT ? isDeepStrictEqual(after, before) : isDeepStrictEqual(games(after), games(before)));
     if (!WITH_LAYOUT && !isDeepStrictEqual(after.layout, before.layout)) console.log('  ---- the layout of the 3D library changed meanwhile: someone is moving boxes. These checks did not touch it.');
   }
+
+  // The tournament: its own reads and saves, on rows of its own (scripts/lib/tournament-checks.mjs).
+  await checkTournament({ ask, url, key, expect, openSheet, firstGame: before.games[0].id });
 
   if (failed > 0) return miss(`${failed} check(s) failed on the ${target} web app.`);
   console.log(`Every check passed on the ${target} web app.`);

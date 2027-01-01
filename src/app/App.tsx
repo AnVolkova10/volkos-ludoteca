@@ -159,6 +159,8 @@ export function App() {
           <Icon name="sliders" size={22} />
           {filtersOn > 0 && <span className={styles.badge}>{filtersOn}</span>}
         </button>
+        {/* The tournament is a page of its own: its editions, and each game's plays. */}
+        <button type="button" className={styles.filters} onClick={() => navigate('/torneo')} aria-label={t.tournament.open} title={t.tournament.open}><Icon name="trophy" size={22} /></button>
         <button type="button" className={styles.die} onClick={pick} disabled={shown.length === 0} aria-label={t.pickForMe} title={t.pickForMe}><Icon name="die" size={24} /></button>
       </nav>
 

@@ -12,6 +12,7 @@ import type { Dictionary } from '@/i18n/en';
 import { colourOf } from '@/domain/space';
 import { useEditing } from '@/store/useAccess';
 import { useCollection } from '@/store/useCollection';
+import { History } from '@/tournament/History';
 import type { Field, Game, Lang, Related } from '@/types';
 import styles from './GameSheet.module.css';
 
@@ -194,6 +195,9 @@ export function GameSheet({ id, covered = false }: { id: number; covered?: boole
           })}
           <FieldRows game={game} group="personal" catalog={catalog} lang={lang} t={t} />
         </section>
+
+        {/* Every play of this game that was loaded, in the tournament or outside it. */}
+        <History gameId={game.id} heading={styles.section} />
 
         {GROUP_ORDER.filter(group => group !== 'personal').map(group => (
           <section key={group} className={styles.section}>

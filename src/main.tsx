@@ -20,6 +20,7 @@ const Bleff = lazy(() => import('./screens/Bleff'));
 const Scorer = lazy(() => import('./screens/Scorer'));
 const Pawn = lazy(() => import('./screens/Pawn'));
 const Levels = lazy(() => import('./screens/Levels'));
+const Tournament = lazy(() => import('./screens/Tournament'));
 
 /**
  * The mini apps, in the order they are tried: the first whose address matches, and that has something to show, is
@@ -33,6 +34,8 @@ const MINI_APPS: { at: RegExp; page: (found: RegExpExecArray) => ReactNode }[] =
   { at: /^\/anotador\/munchkin$/, page: () => <Levels /> },
   // #/anotador/flip7: the scorekeeper of a game that has one. Each game is a sheet of its own.
   { at: /^\/anotador\/([a-z0-9]+)$/, page: found => { const game = SCORED_GAMES[found[1]]; return game ? <Scorer key={game.key} game={game} /> : null; } },
+  // #/torneo: the tournament's editions, its people and the forms to load a play; #/torneo/E1, one edition.
+  { at: /^\/torneo(\/|$)/, page: () => <Tournament /> },
   // #/peon: a solo game played on the phone. A sample: its sheet opens only with the key that travels in its link.
   { at: /^\/peon$/, page: () => <Pawn /> },
 ];

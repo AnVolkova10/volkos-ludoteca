@@ -26,6 +26,7 @@ const PATHS = {
   scarecrow: <path d="M7 6.800h10M9.300 6.800l1.100-3.800h3.200l1.100 3.800M9.300 9.900a2.700 2.700 0 1 0 5.400 0 2.700 2.700 0 0 0-5.400 0ZM3.800 15.200h16.400M3.800 15.200l-1.300 1.500M3.800 15.200l-1.300-1.300M20.200 15.200l1.300 1.500M20.200 15.200l1.300-1.300M12 12.600v9M9.200 15.200l-.9 4.300h7.400l-.9-4.300" fill="none" stroke="currentColor" strokeWidth="1.800" strokeLinecap="round" strokeLinejoin="round" />,
   enter: <path d="M10 16.500 14.500 12 10 7.500M14.500 12H3.500M13.500 4h4.500a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4.500" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />,
   external: <path d="M13.500 5H19v5.500M19 5l-8 8M10 6.500H6.500A1.500 1.500 0 0 0 5 8v9.500A1.500 1.500 0 0 0 6.500 19H16a1.500 1.500 0 0 0 1.500-1.500V14" fill="none" stroke="currentColor" strokeWidth="1.800" strokeLinecap="round" strokeLinejoin="round" />,
+  trophy: <path d="M7.500 4h9v5a4.500 4.500 0 0 1-9 0V4ZM7.500 5.500H4.500V7a3 3 0 0 0 3 3M16.500 5.500h3V7a3 3 0 0 1-3 3M12 13.500V17M8.500 20h7M9.500 17h5" fill="none" stroke="currentColor" strokeWidth="1.800" strokeLinecap="round" strokeLinejoin="round" />,
 } as const;
 
 export type IconName = keyof typeof PATHS;

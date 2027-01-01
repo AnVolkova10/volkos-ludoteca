@@ -9,6 +9,7 @@
 //   npm run sheets -- add-game <file> --yes   backs the sheet up and adds it: one row in Games, its related products
 //                                        and the options it brings. See AGENTS.md for the file and the rules
 //   npm run sheets -- add-layout-tab [--yes]  adds the empty tab where the 3D library's layout is kept
+//   npm run sheets -- add-tournament-tabs [--yes]  adds the three empty tabs of the tournament: People, Events, Plays
 //   npm run sheets -- add-fields <file>  shows the fields a JSON file describes as they would be added
 //   npm run sheets -- add-fields <file> --yes   backs the sheet up and adds them: a row in Fields and a column at the
 //                                        end of Games for each, with the values the file gives
@@ -32,7 +33,7 @@ import { isDeepStrictEqual, parseEnv } from 'node:util';
 import { loadBackend } from '../tests/backend/harness.mjs';
 import { planNewFields } from './lib/new-fields.mjs';
 import { planNewGame } from './lib/new-game.mjs';
-import { FIELD_COLUMNS, GAME_COLUMNS, LAYOUT_COLUMNS, LAYOUT_TAB, OPTION_COLUMNS, RELATED_COLUMNS, TAB_NAMES, collectionOf, seedToTabs } from './lib/tabs.mjs';
+import { FIELD_COLUMNS, GAME_COLUMNS, LAYOUT_COLUMNS, LAYOUT_TAB, OPTION_COLUMNS, RELATED_COLUMNS, TAB_NAMES, TOURNAMENT_NOT_TEXT, TOURNAMENT_TABS, collectionOf, seedToTabs } from './lib/tabs.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const GOOGLE_API = 'https://sheets.googleapis.com/v4/spreadsheets';
@@ -147,8 +148,27 @@ export async function openSheet({ write = false } = {}) {
   return { api, ...(await readSheet(api)) };
 }
 
-/** Only the four tabs of the collection, for the backend's code: the sheet may hold others of Ángela's. */
-export const collectionTabs = tabs => Object.fromEntries([...TAB_NAMES, LAYOUT_TAB].filter(title => tabs[title]).map(title => [title, tabs[title]]));
+/** Only the tabs the backend knows, for its code: the collection's, the layout and the tournament's. The sheet may hold others of Ángela's. */
+export const collectionTabs = tabs => Object.fromEntries([...TAB_NAMES, LAYOUT_TAB, ...Object.keys(TOURNAMENT_TABS)].filter(title => tabs[title]).map(title => [title, tabs[title]]));
+
+/** The tournament in the sheet's tabs, read by the backend's own code. */
+export function readTournamentWithBackend(tabs) {
+  return loadBackend({ tabs }).get('getTournament');
+}
+
+/** What it takes to add the tournament's tabs that are not there yet: the requests that make them, and their headers. */
+export function planTournamentTabs(existing) {
+  const missing = Object.keys(TOURNAMENT_TABS).filter(title => !existing.includes(title));
+  return {
+    missing,
+    create: missing.map(title => ({ addSheet: { properties: { title, gridProperties: { rowCount: 1000, columnCount: TOURNAMENT_TABS[title].length + 2, frozenRowCount: 1 } } } })),
+    headers: missing.map(title => ({ title, row: 1, values: [TOURNAMENT_TABS[title]] })),
+    /** Once the tabs exist and their ids are known: every column that holds text becomes plain text, so a day stays a text. */
+    asText: sheetIds => missing.flatMap(title => TOURNAMENT_TABS[title].flatMap((column, index) => (TOURNAMENT_NOT_TEXT.includes(column) ? [] : [{
+      repeatCell: { range: { sheetId: sheetIds[title], startColumnIndex: index, endColumnIndex: index + 1 }, cell: { userEnteredFormat: { numberFormat: { type: 'TEXT' } } }, fields: 'userEnteredFormat.numberFormat' },
+    }]))),
+  };
+}
 
 const readSeed = () => {
   const file = join(ROOT, '.data', 'seed.json');
@@ -181,7 +201,12 @@ function report(seed, tabs) {
   if (!seed) {
     const archived = answer.data.games.filter(game => !game.active).length;
     console.log(`The backend reads the sheet: ${answer.data.games.length} games${archived ? ` (${archived} archived)` : ''}, ${answer.data.related.length} related products, ${answer.data.fields.length} fields and ${answer.data.options.length} options${answer.errors.length ? `, with ${answer.errors.length} warnings` : ', with nothing it could not read'}.`);
-    return answer.errors.length === 0;
+    // The tournament is read apart: its tabs may not be there yet, and a row of it that cannot be read is a warning.
+    const tournament = readTournamentWithBackend(tabs);
+    for (const issue of tournament.errors) console.log(`  warning, ${issue.code}: ${issue.message}`);
+    const { ready, people, events, plays } = tournament.data;
+    console.log(ready ? `The tournament: ${people.length} people, ${events.length} editions and ${plays.length} plays${tournament.errors.length ? `, with ${tournament.errors.length} warnings` : ''}.` : 'The tournament has no tabs yet (npm run sheets -- add-tournament-tabs).');
+    return answer.errors.length === 0 && tournament.errors.length === 0;
   }
   const found = differences(seed, answer.data);
   if (found.length === 0) {
@@ -195,9 +220,9 @@ function report(seed, tabs) {
 
 async function main() {
   const [command, ...flags] = process.argv.slice(2);
-  if (!['check', 'backup', 'load', 'add-game', 'add-fields', 'add-layout-tab'].includes(command)) fail('Usage: npm run sheets -- check [--seed] | backup | add-game <file.json> [--yes] | add-fields <file.json> [--yes] | add-layout-tab [--yes] | load [--yes] [--replace --discard-edits]');
+  if (!['check', 'backup', 'load', 'add-game', 'add-fields', 'add-layout-tab', 'add-tournament-tabs'].includes(command)) fail('Usage: npm run sheets -- check [--seed] | backup | add-game <file.json> [--yes] | add-fields <file.json> [--yes] | add-layout-tab [--yes] | add-tournament-tabs [--yes] | load [--yes] [--replace --discard-edits]');
   const { id, key } = config();
-  const writing = ['load', 'add-game', 'add-fields', 'add-layout-tab'].includes(command) && flags.includes('--yes');
+  const writing = ['load', 'add-game', 'add-fields', 'add-layout-tab', 'add-tournament-tabs'].includes(command) && flags.includes('--yes');
   const api = client(id, await accessToken(key, writing ? WRITE_SCOPE : READ_SCOPE));
   const { sheets, tabs } = await readSheet(api);
 
@@ -246,6 +271,26 @@ async function main() {
     const after = readWithBackend(collectionTabs((await readSheet(api)).tabs)).data;
     console.log(isDeepStrictEqual(after, before) ? 'Added. The collection reads the same as before: there is no layout yet.' : 'Added, but THE COLLECTION READS DIFFERENTLY.');
     process.exitCode = isDeepStrictEqual(after, before) ? 0 : 1;
+    return;
+  }
+
+  if (command === 'add-tournament-tabs') {
+    const plan = planTournamentTabs(sheets.map(sheet => sheet.title));
+    if (plan.missing.length === 0) { console.log(`The tabs ${Object.keys(TOURNAMENT_TABS).join(', ')} are already there: nothing to do.`); return; }
+    for (const title of plan.missing) console.log(`It would add the tab ${title}, empty, with the header: ${TOURNAMENT_TABS[title].join(', ')}.`);
+    if (!writing) { console.log('Nothing was written. Add --yes to add them.'); return; }
+    console.log(`Backup first: ${backupFile(tabs)}`);
+    const before = readWithBackend(collectionTabs(tabs)).data;
+    await api.batchUpdate(plan.create);
+    const sheetIds = Object.fromEntries((await api.sheets()).map(sheet => [sheet.title, sheet.sheetId]));
+    await api.batchUpdate(plan.asText(sheetIds));
+    await api.writeAt(plan.headers);
+    const after = collectionTabs((await readSheet(api)).tabs);
+    const same = isDeepStrictEqual(readWithBackend(after).data, before);
+    const tournament = readTournamentWithBackend(after);
+    const empty = tournament.ok && tournament.data.ready && tournament.errors.length === 0 && tournament.data.people.length + tournament.data.events.length + tournament.data.plays.length === 0;
+    console.log(same && empty ? 'Added. The collection reads the same as before, and the tournament reads empty and ready.' : `Added, but ${same ? 'THE TOURNAMENT DOES NOT READ EMPTY AND READY' : 'THE COLLECTION READS DIFFERENTLY'}.`);
+    process.exitCode = same && empty ? 0 : 1;
     return;
   }
 
