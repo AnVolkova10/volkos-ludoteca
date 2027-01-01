@@ -50,7 +50,8 @@ Pensada por Ángela el 29/12: «como nadie usa la app, no es necesario hacer sal
 
 - Quince pruebas del backend en `tests/table.test.mjs` (que quien no se sentó no recibe nombres, entre ellas): sentarse sin clave, el tope de seis, volver por ficha, por reintento o por nombre, números que llegan tarde, dos veces o para una partida ya terminada, números imposibles, partida nueva, irse y sacar, la caché, y la mesa que se vacía sola. Una prueba tiene juntas las reglas del backend y las del anotador.
 - El 29/12, tres teléfonos simulados en navegadores de verdad contra el backend local: sentarse, ver los números de los otros, pedir y sacar ayuda, que la suma siga los cambios del otro, ganar con confeti, deshacer la victoria, partida nueva para todos, recargar, parado, sacar a uno y salir. Veintiocho comprobaciones, con el backend local contestando en un segundo y medio, como el de verdad. Aparte, una mesa llena, con cinco jugadores más de nombres largos, medida en cuatro pantallas chicas: los que no entran se alcanzan deslizando la tira.
-- **Falta probarlo con teléfonos de verdad** y contra el backend publicado, y medir ahí una partida larga con seis teléfonos antes de darlo por bueno.
+- **El 1/1/2027, contra el backend publicado** (versión 13): seis jugadores inventados, pedidos directos, diez comprobaciones; y dos teléfonos simulados en el sitio publicado, que se vieron entre sí. Después del arreglo del envío que se perdía, la mesa se recorrió entera sobre una copia local (27 comprobaciones, con intentos perdidos a propósito), **no en el sitio publicado:** había una persona de verdad sentada.
+- **Falta probarlo con teléfonos de verdad,** y medir ahí una partida larga con seis teléfonos antes de darlo por bueno.
 - La tira guarda su lugar desde que se abre la página en un dispositivo que ya vio una mesa, para que el tablero no se achique un segundo después.
 - **Una falla que encontró Ángela al probarla (29/12):** en una pantalla grande, tocar un asiento no siempre lo marcaba ni lo sacaba. La causa: las letras del número grande de la fuerza llevan una caja invisible más alta que lo que se dibuja, que llegaba hasta la tira y se quedaba con el toque. Ahora los números no reciben toques, y todo el asiento es el botón. Las pruebas de pantalla comprueban, en cada tamaño, que un toque sobre la tira cae en la tira y que cada botón recibe los toques en su centro y en sus esquinas.
 - A pedido suyo, el asiento de quien ayuda dice solo «te ayuda»: que se saca tocándolo se entiende.
@@ -100,6 +101,6 @@ Cómo queda esto frente a eso:
 ## Qué falta
 
 1. **Que Ángela lo pruebe con teléfonos de verdad.** Las cuatro reglas ya las confirmó.
-2. **Medir una partida larga con seis teléfonos de verdad.** Con seis jugadores inventados mandando a la vez contra el backend publicado no se perdió ningún envío y el más lento tardó 3,1 segundos; una partida entera, de dos horas, no se midió.
+2. **Medir una partida larga con seis teléfonos de verdad.** Con seis jugadores inventados mandando a la vez no se perdió ningún envío: el más lento tardó 3,1 segundos en la dirección temporal y 2,7 contra el backend publicado. Una partida entera, de dos horas, no se midió.
 
 **Publicado el 1/1/2027.** Primero la app, sin la mesa, con el visto bueno de Ángela después de la revisión de la sesión de Volkoteca («si es así, subilo»). Unas horas después, la mesa: el backend (versión 13), a pedido suyo («publicá el backend»), y ese mismo día el arreglo del envío que se perdía y el cartel de «Qué es esto». Lo de «El nombre y la editorial» sigue a la vista.
