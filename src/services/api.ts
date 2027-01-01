@@ -67,31 +67,36 @@ const refused = <TData>(action: string, code: string, message: string): ApiRespo
   meta: { action, timestamp: new Date().toISOString() },
 });
 
-/**
- * A save. The body goes as plain text, so the browser sends it without asking the backend first (Apps Script cannot
- * answer that question), and the key travels in the body, never in the address.
- */
-export async function postAction<TData>(action: string, payload: unknown, key: string, timeoutMs = SAVE_TIMEOUT_MS): Promise<ApiResponse<TData | null>> {
+/** One request to the backend and what it answered, or why there was no answer. */
+async function exchange<TData>(action: string, url: string, init: RequestInit, timeoutMs: number): Promise<ApiResponse<TData | null>> {
   const controller = new AbortController();
   const timeout = window.setTimeout(() => controller.abort(), timeoutMs);
   try {
-    const response = await fetch(backendUrl(), {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ action, payload, key }),
-      signal: controller.signal,
-    });
+    const response = await fetch(url, { ...init, signal: controller.signal });
     if (!response.ok) return refused(action, 'http_error', `The backend answered ${response.status}.`);
     let parsed: unknown;
     try { parsed = JSON.parse(await response.text()); } catch { return refused(action, 'invalid_json', 'The backend did not answer JSON.'); }
     if (!isRecord(parsed) || typeof parsed.ok !== 'boolean') return refused(action, 'invalid_response', 'The backend answered something else.');
     const errors = Array.isArray(parsed.errors) ? parsed.errors.filter(isIssue) : [];
-    if (!parsed.ok || !isRecord(parsed.data)) return { ...refused<TData>(action, 'refused', 'The backend refused the save.'), ...(errors.length > 0 ? { errors } : {}) };
-    return { ok: true, data: parsed.data as TData, errors, meta: { action } };
+    if (!parsed.ok || !isRecord(parsed.data)) return { ...refused<TData>(action, 'refused', 'The backend refused the request.'), ...(errors.length > 0 ? { errors } : {}) };
+    return { ok: true, data: parsed.data as TData, errors, meta: { action, timestamp: isRecord(parsed.meta) && typeof parsed.meta.timestamp === 'string' ? parsed.meta.timestamp : undefined } };
   } catch (error) {
     const timedOut = error instanceof DOMException && error.name === 'AbortError';
     return refused(action, timedOut ? 'request_timeout' : 'network_error', timedOut ? 'The backend took too long.' : 'Could not reach the backend.');
   } finally {
     window.clearTimeout(timeout);
   }
+}
+
+/**
+ * A save. The body goes as plain text, so the browser sends it without asking the backend first (Apps Script cannot
+ * answer that question), and the key travels in the body, never in the address.
+ */
+export function postAction<TData>(action: string, payload: unknown, key: string, timeoutMs = SAVE_TIMEOUT_MS): Promise<ApiResponse<TData | null>> {
+  return exchange<TData>(action, backendUrl(), { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action, payload, key }) }, timeoutMs);
+}
+
+/** A read of something that is not the collection: it needs no key, and the caller knows the shape of what comes back. */
+export function getAction<TData>(action: string, timeoutMs = REQUEST_TIMEOUT_MS): Promise<ApiResponse<TData | null>> {
+  return exchange<TData>(action, backendUrl(action), {}, timeoutMs);
 }

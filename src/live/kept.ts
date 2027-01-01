@@ -20,6 +20,12 @@ export function keptName(own: string, others: string[] = []): string {
   return '';
 }
 
+/** A number nobody else will make up: what tells the backend that a request sent twice is one request. */
+export function nonce(): string {
+  const letters = 'abcdefghijklmnopqrstuvwxyz0123456789';
+  return Array.from(crypto.getRandomValues(new Uint8Array(24)), byte => letters[byte % letters.length]).join('');
+}
+
 /**
  * A number made up by this phone for one join, kept while the tab lives under `key`: sent again with it, the join is
  * the same player (see the backend).
@@ -29,8 +35,7 @@ export function joinNonce(key: string): string {
     const kept = sessionStorage.getItem(key);
     if (kept) return kept;
   } catch { /* storage unavailable: a new number each time */ }
-  const letters = 'abcdefghijklmnopqrstuvwxyz0123456789';
-  const nonce = Array.from(crypto.getRandomValues(new Uint8Array(24)), byte => letters[byte % letters.length]).join('');
-  try { sessionStorage.setItem(key, nonce); } catch { /* storage unavailable */ }
-  return nonce;
+  const made = nonce();
+  try { sessionStorage.setItem(key, made); } catch { /* storage unavailable */ }
+  return made;
 }

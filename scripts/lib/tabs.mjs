@@ -15,6 +15,17 @@ export const TAB_NAMES = ['Fields', 'Options', 'Games', 'Related'];
 export const LAYOUT_TAB = 'Layout';
 export const LAYOUT_COLUMNS = ['kind', 'gameId', 'x', 'y', 'upright'];
 
+/**
+ * The tournament: people, editions and plays (apps-script/Tournament.gs). Optional too: the app fills them. Every
+ * column holds text but the ones named in TOURNAMENT_NOT_TEXT, which hold true or false, or a game's number.
+ */
+export const TOURNAMENT_TABS = {
+  People: ['id', 'name', 'color', 'active', 'token'],
+  Events: ['id', 'name', 'date', 'participants', 'games', 'closed', 'active', 'token'],
+  Plays: ['id', 'gameId', 'date', 'eventId', 'results', 'note', 'source', 'sheet', 'active', 'addedAt', 'updatedAt', 'token'],
+};
+export const TOURNAMENT_NOT_TEXT = ['active', 'closed', 'gameId'];
+
 const cell = value => (value === null || value === undefined ? '' : Array.isArray(value) ? value.join(LIST_SEPARATOR) : value);
 const rowsOf = (columns, items) => [columns, ...items.map(item => columns.map(column => cell(item[column])))];
 

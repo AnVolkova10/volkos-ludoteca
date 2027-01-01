@@ -308,10 +308,44 @@ Pedido de Ángela después de la revisión del anotador de MUNCHKIN: «mejorá e
 - [ ] **Pasado para después del 2/1:** las ayudas gemelas del backend (`Bleff.gs` y `Table.gs`: texto, números al azar, candado, rechazo). Juntarlas pide publicar otra vez el backend que usa BLEFF, y BLEFF se juega el 2/1; no cambia nada que se vea.
 - [ ] **Sin pedir todavía:** `Levels.tsx`, `Bleff.tsx` y `Pawn.tsx` hacen mucho en un solo componente (la página, sus paneles y su sincronización). Ángela no lo pidió el 1/1; queda como propuesta.
 
+## El torneo en la app (1/1/2027)
+
+Pedido de Ángela del 1/1, con su informe y lo que contestó en [docs/TORNEO_APP.md](docs/TORNEO_APP.md). Tres tandas; va en la rama `torneo` y se publica al unirla a `main`.
+
+**Primera tanda: cargar a mano, la tabla y el historial.**
+
+- [x] Las tres pestañas en la planilla, vacías: `People`, `Events`, `Plays` (`npm run sheets -- add-tournament-tabs`, con copia antes; la colección se lee igual).
+- [x] El backend: leer el torneo sin clave (`getTournament`) y guardar personas, ediciones y partidas con la clave. Publicado, versión 14.
+- [x] Un guardado que llega dos veces agrega una sola fila: una partida no puede contar dos veces.
+- [x] Las personas, cada una con su id (`P1`…), su nombre (se corrige después) y su color.
+- [x] Las ediciones: nombre, día, quiénes juegan, el color de cada una en esa edición, los juegos en orden con su disciplina, abierta o cerrada.
+- [x] Cargar una partida a mano: con puntajes, o solo con puestos; los puestos y los puntos de torneo se proponen solos y se corrigen encima. Corregir y anular una partida.
+- [x] La tabla de cada edición, calculada de sus partidas.
+- [x] El historial de partidas en la ficha de cada juego.
+- [x] Una entrada al torneo desde la colección: el trofeo de la barra de abajo. **Propuesta de lugar:** en el encabezado no entraba en un teléfono de 360.
+- [x] Los títulos de pestaña de las páginas nuevas, como propuesta, en [docs/TITULOS.md](docs/TITULOS.md).
+- [x] Una edición con partidas no se puede borrar: pide anularlas primero (si no, sus partidas quedaban sueltas, contando para una edición que no se puede abrir).
+- [x] Una página del torneo abierta vuelve a leer sola, cada un minuto mientras está a la vista: quien mira la tabla desde su teléfono ve lo que se va cargando.
+- [x] Probado: 244 pruebas; el Torneo I cargado por pantalla en una copia local da 14,5, 10, 9,5 y 6; seis personas en una mesa; 58 de 58 en navegador. El detalle, en el doc.
+- [ ] **Sin pedir todavía:** traer de vuelta desde la pantalla una partida anulada o una edición borrada. Hoy quedan en la planilla y no hay cómo reactivarlas; una partida se carga de nuevo.
+- [ ] **Ángela:** cargar el Torneo I. Dijo que lo carga ella («el torneo 1 lo cargo yo»). Los datos están en [docs/TORNEO_I_2026-12-20.md](docs/TORNEO_I_2026-12-20.md).
+- [ ] **Ángela:** probarlo en su teléfono. No se probó en un teléfono de verdad.
+
+**Segunda tanda, para el 2/1: «Sumar al torneo» desde los anotadores.**
+
+- [ ] Al terminar una partida de FLIP 7 o de TORITO, con una edición abierta y la clave en el teléfono, ofrecer sumarla: emparejar los nombres del anotador con las personas y guardar la partida con su hoja. **Es lo que sigue.**
+- [ ] Lo mismo desde BLEFF, en el teléfono de quien creó la sala, con los puntos que la sala muestra.
+
+**Tercera tanda: lo visual de toda la app.** Ángela, 1/1: «quiero un poco cambiar lo visual porque siento que no me gustó cómo quedó. Haría una mezcla de cómo quedó ahora. Modo azul, espacio, con la prolijidad que usamos en el blef. Siento que lo quiero más sobrio, más moderno. Ahora quedó muy hecho con IA el diseño.»
+
+- [ ] **Se charla antes de tocar nada.** Las pantallas del torneo ya salieron con esa idea (el azul y el cielo de la app, la columna de BLEFF), sin cambiar nada de lo que había.
+
+**Para volver atrás:** la app, deshaciendo la unión de `torneo` en `main`; el backend, `npm run backend:release -- promote 13`. Lo cargado queda en la planilla.
+
 ## Sprint 4 - Anotador y partidas
 
 - [ ] Anotador básico: jugadores, rondas, total y quién ganó.
-- [ ] La partida, guardada en el historial del juego.
+- [x] La partida, guardada en el historial del juego (1/1/2027): cargada a mano, con el torneo en la app. Desde un anotador es la segunda tanda, arriba.
 - [ ] Variantes según la forma de ganar.
 
 ## Sprint 5 - Torneo
@@ -319,15 +353,15 @@ Pedido de Ángela después de la revisión del anotador de MUNCHKIN: «mejorá e
 Los cinco pedidos de Ángela del 17/12, como los anotó. El detalle, en [docs/TORNEO_NOTAS_2026-12-17.md](docs/TORNEO_NOTAS_2026-12-17.md).
 
 - [x] Preparar una forma de anotar todo a mano si la web no llega a diciembre y cargarlo después (18/12): la lista de qué anotar está en [docs/TORNEO.md](docs/TORNEO.md), «Qué anotar a mano esa noche».
-- [ ] Cargar en la app lo que se anotó a mano en el Torneo I, cuando exista dónde.
-- [ ] Vincular los juegos con el inventario. Consultar cantidad de jugadores, duración, modalidad y mecánicas.
-- [ ] Crear una edición con fecha, participantes, cinco juegos, disciplina de cada uno, mesas, orden y escala de puntos.
-- [ ] Permitir cargar desde el celular los resultados de cada partida, corregir errores y recalcular la tabla general.
-- [ ] Mostrar el podio y guardar la edición cerrada con su reglamento, resultados e insignias.
+- [ ] Cargar en la app lo que se anotó a mano en el Torneo I. **Ya existe dónde (1/1/2027); lo carga Ángela.**
+- [ ] Vincular los juegos con el inventario. Consultar cantidad de jugadores, duración, modalidad y mecánicas. **En parte (1/1/2027):** cada partida y cada juego de una edición es un juego de la colección, y su ficha muestra sus partidas. **Pasado para después:** consultar esos datos al armar una edición.
+- [x] Crear una edición con fecha, participantes, juegos, disciplina de cada uno y orden (1/1/2027). **Pasado para después:** las mesas y una escala de puntos propia de la edición; hoy la escala es una sola (N, N−1… 1) y se corrige a mano en cada partida.
+- [x] Permitir cargar desde el celular los resultados de cada partida, corregir errores y recalcular la tabla general (1/1/2027).
+- [ ] Mostrar el podio y guardar la edición cerrada con su reglamento, resultados e insignias. **En parte (1/1/2027):** la edición se cierra y guarda sus resultados y quién ganó. **Pasado para después:** el podio, el reglamento y las insignias.
 
 **Propuesta** de Claude, para vincular los juegos: las nueve disciplinas como dato de cada juego.
 
-- [ ] **Para charlar (Ángela, 1/1/2027):** una primera versión del torneo en la app, «algo grande pero manejable mañana»: cargar el Torneo I, cargar en vivo el del 2/1, historial dentro de cada juego, cada persona con su id, y sumar al torneo desde los anotadores. El informe que pidió, con lo que tiene que decidir: [docs/TORNEO_APP.md](docs/TORNEO_APP.md). **Propuesta, sin aprobar: no se construye hasta que conteste.**
+- [x] **Para charlar (Ángela, 1/1/2027):** una primera versión del torneo en la app, «algo grande pero manejable mañana»: cargar el Torneo I, cargar en vivo el del 2/1, historial dentro de cada juego, cada persona con su id, y sumar al torneo desde los anotadores. El informe que pidió: [docs/TORNEO_APP.md](docs/TORNEO_APP.md). **Lo aprobó el 1/1:** se ve sin clave con los nombres cortos, mañana son probablemente seis en una sola mesa, el Torneo I lo carga ella, se empieza por la primera tanda, en la rama `torneo`, y se publica cuando está.
 
 Ver [docs/TORNEO.md](docs/TORNEO.md).
 

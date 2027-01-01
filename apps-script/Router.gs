@@ -1,8 +1,8 @@
 // The web app's two doors. Reading is open; saving asks for the key.
 
 // What each door takes. A save is never accepted as a GET: its key would travel in the address.
-const READ_ACTIONS = ['getBootstrap'];
-const WRITE_ACTIONS = ['checkKey', 'updateGame', 'updateRelated', 'saveLayout'];
+const READ_ACTIONS = ['getBootstrap', 'getTournament'];
+const WRITE_ACTIONS = ['checkKey', 'updateGame', 'updateRelated', 'saveLayout', 'savePerson', 'saveEvent', 'savePlay'];
 const BLEFF_ACTIONS = ['bleffCreate', 'bleffJoin', 'bleffState', 'bleffAct'];
 const TABLE_ACTIONS = ['tableJoin', 'tableState', 'tableSet', 'tableAct'];
 
@@ -11,7 +11,7 @@ function doGet(e) {
   try {
     if (!action) return refusal(action, 'missing_action', 'Falta el parámetro action.');
     if (READ_ACTIONS.indexOf(action) === -1) return refusal(action, 'unsupported_action', 'Acción no soportada: ' + action + '.');
-    return getBootstrap();
+    return action === 'getTournament' ? getTournament() : getBootstrap();
   } catch (error) {
     return refusal(action, 'internal_error', DEBUG_MODE ? String(error && error.stack || error) : 'El backend falló al leer.');
   }
@@ -44,13 +44,23 @@ function doPost(e) {
     if (opened.issue) return jsonResponse(false, null, [opened.issue], { action: action });
     const payload = body.payload && typeof body.payload === 'object' ? body.payload : {};
     return withScriptLock(action, function () {
-      const result = action === 'updateGame' ? updateGame(opened.spreadsheet, payload)
-        : action === 'updateRelated' ? updateRelated(opened.spreadsheet, payload)
-        : saveLayout(opened.spreadsheet, payload);
+      const result = saveOf(action)(opened.spreadsheet, payload);
       return jsonResponse(result.issues.length === 0, result.issues.length === 0 ? result.data : null, result.issues, { action: action });
     });
   } catch (error) {
     return refusal(action, 'internal_error', DEBUG_MODE ? String(error && error.stack || error) : 'El backend falló al guardar.');
+  }
+}
+
+// What does each save. Every one takes the spreadsheet and the payload, and answers { issues, data }.
+function saveOf(action) {
+  switch (action) {
+    case 'updateGame': return updateGame;
+    case 'updateRelated': return updateRelated;
+    case 'savePerson': return savePerson;
+    case 'saveEvent': return saveEvent;
+    case 'savePlay': return savePlay;
+    default: return saveLayout;
   }
 }
 

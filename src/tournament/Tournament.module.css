@@ -1,0 +1,167 @@
+/* The tournament: under the app's night sky, with BLEFF's one quiet column (src/screens/Bleff.module.css gives the
+   page, the cards, the fields and the buttons). Here, only what is the tournament's own: tables, rows and results. */
+
+/* The colour someone wears. Ten, apart enough to tell at a glance on the dark blue. */
+.dot, .swatch { --tone: #9aa3c0; flex: none; display: inline-block; border-radius: 50%; background: var(--tone); }
+.dot[data-color='red'], .swatch[data-color='red'] { --tone: #e5645a; }
+.dot[data-color='orange'], .swatch[data-color='orange'] { --tone: #e8964a; }
+.dot[data-color='yellow'], .swatch[data-color='yellow'] { --tone: #e3c44f; }
+.dot[data-color='green'], .swatch[data-color='green'] { --tone: #62b97a; }
+.dot[data-color='teal'], .swatch[data-color='teal'] { --tone: #46b5b0; }
+.dot[data-color='blue'], .swatch[data-color='blue'] { --tone: #5b8fe6; }
+.dot[data-color='purple'], .swatch[data-color='purple'] { --tone: #a17be0; }
+.dot[data-color='pink'], .swatch[data-color='pink'] { --tone: #e07fb0; }
+.dot[data-color='brown'], .swatch[data-color='brown'] { --tone: #a9805f; }
+.dot[data-color='gray'], .swatch[data-color='gray'] { --tone: #9aa3c0; }
+
+.swatches { display: flex; flex-wrap: wrap; gap: 10px; }
+.swatch { width: 34px; height: 34px; box-shadow: inset 0 0 0 2px rgb(0 0 0 / 0.18); }
+.swatch[aria-checked='true'] { box-shadow: 0 0 0 3px var(--bg), 0 0 0 5px var(--ink); }
+
+.hero { padding: 14px 4px 2px; }
+.hero h1 { font-size: 40px; font-weight: 800; font-stretch: 78%; line-height: 1; letter-spacing: 0.01em; }
+.head { display: grid; gap: 6px; padding: 10px 4px 0; }
+.head h1 { font-size: 30px; font-weight: 800; font-stretch: 80%; line-height: 1.05; overflow-wrap: anywhere; }
+.head p { font-size: 14.500px; color: var(--muted); }
+
+.status { font-weight: 700; color: var(--accent); }
+.status[data-closed='true'] { color: var(--muted); }
+
+.empty { font-size: 15px; color: var(--muted); }
+.hint { font-size: 13.500px; color: var(--muted); }
+.hint[data-center='true'] { padding: 6px 12px; text-align: center; }
+.notice { padding: 8px 12px; border-radius: 10px; background: var(--surface); font-size: 13.500px; color: var(--muted); }
+.state { display: grid; justify-items: center; gap: 14px; padding: 56px 16px; text-align: center; font-size: 17px; font-weight: 650; color: var(--muted); }
+
+.list { display: grid; margin: 0; padding: 0; list-style: none; }
+.list > li + li { border-top: 1px solid color-mix(in srgb, var(--line) 60%, transparent); }
+
+/* A row that opens something. */
+.row { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 56px; padding: 10px 0; text-align: left; color: var(--muted); }
+.rowText { display: grid; gap: 3px; min-width: 0; font-size: 14px; }
+.rowText strong { font-size: 18px; font-weight: 750; font-stretch: 90%; color: var(--ink); overflow-wrap: anywhere; }
+.leading { color: var(--ink); }
+
+.quiet { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 46px; padding: 6px 12px; font-size: 14.500px; font-weight: 700; color: var(--muted); text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--muted) 45%, transparent); text-underline-offset: 3px; }
+.quiet[data-armed='true'] { color: var(--k-red); }
+.quiet:disabled { opacity: 0.4; }
+.small { flex: none; min-height: 34px; padding: 4px 12px; border-radius: 999px; font-size: 13px; font-weight: 700; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--line); }
+.link { font-weight: 700; color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+.icon { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; color: var(--muted); }
+.icon:disabled { opacity: 0.3; }
+.actions { display: grid; gap: 10px; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+/* The table of an edition. */
+.tableWrap { margin: 0 -6px; overflow-x: auto; overscroll-behavior-x: contain; }
+.table { width: 100%; border-collapse: collapse; font-size: 15.500px; }
+.table th, .table td { padding: 9px 6px; text-align: center; white-space: nowrap; }
+.table thead th { padding-bottom: 6px; font-size: 12px; font-weight: 650; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); }
+.table thead th span[aria-hidden] { font-size: 17px; letter-spacing: 0; }
+.table tbody tr { border-top: 1px solid color-mix(in srgb, var(--line) 60%, transparent); }
+.table .rank { width: 26px; padding-left: 6px; padding-right: 0; text-align: left; font-weight: 700; color: var(--muted); }
+.table .whoHead { text-align: left; }
+.table .whoCell { display: flex; align-items: center; gap: 8px; text-align: left; font-weight: 700; }
+.table .whoCell span:last-child { overflow: hidden; text-overflow: ellipsis; }
+.table td { color: var(--muted); }
+.table .totalHead, .table .totalCell { text-align: right; padding-right: 6px; }
+.table .totalCell { font-size: 18px; font-weight: 800; color: var(--ink); }
+.table tr[data-first='true'] .rank, .table tr[data-first='true'] .totalCell { color: var(--accent); }
+.none { opacity: 0.45; }
+
+/* A game of an edition, and how it went. */
+.slot { display: grid; gap: 10px; padding: 14px 0 4px; border-top: 1px solid color-mix(in srgb, var(--line) 60%, transparent); }
+.slot:first-of-type { padding-top: 2px; border-top: 0; }
+.slotHead { display: flex; align-items: center; gap: 12px; }
+.slotText { flex: 1; min-width: 0; }
+.slotHead h3 { font-size: 18px; font-weight: 750; font-stretch: 90%; line-height: 1.15; overflow-wrap: anywhere; }
+.slotHead p { margin-top: 2px; font-size: 13.500px; color: var(--muted); }
+.sign { flex: none; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 12px; background: color-mix(in srgb, var(--bg) 60%, transparent); box-shadow: inset 0 0 0 1px var(--line); font-size: 22px; }
+
+/* One play: who, from the first place to the last. */
+.play { display: grid; gap: 6px; }
+.play + .play { padding-top: 12px; border-top: 1px dashed color-mix(in srgb, var(--line) 60%, transparent); }
+.playHead { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.playTitle { display: grid; gap: 2px; min-width: 0; }
+.playTitle strong { font-size: 16px; font-weight: 750; overflow-wrap: anywhere; }
+.when { font-size: 13.500px; color: var(--muted); }
+.results { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.results li { display: flex; align-items: center; gap: 8px; min-height: 30px; font-size: 15.500px; color: var(--muted); }
+.results li[data-first='true'] { color: var(--ink); font-weight: 700; }
+.placeNumber { flex: none; width: 24px; font-weight: 700; }
+.who { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.score { flex: none; }
+.pts { flex: none; min-width: 62px; text-align: right; font-size: 13.500px; }
+.results li[data-first='true'] .pts { color: var(--accent); }
+.note { font-size: 13.500px; font-style: italic; color: var(--muted); overflow-wrap: anywhere; }
+
+/* People. */
+.personRow { display: flex; align-items: center; gap: 10px; min-height: 52px; }
+.personRow .who { font-size: 17px; font-weight: 700; }
+li[data-retired='true'] .who { color: var(--muted); }
+.id { flex: none; font-size: 13px; color: var(--muted); }
+.tag { flex: none; padding: 1px 9px; border-radius: 999px; font-size: 12px; font-weight: 700; background: var(--chosen); }
+.editor { display: grid; gap: 12px; padding: 4px 0 16px; }
+.colorButton { flex: none; display: grid; place-items: center; width: 40px; height: 40px; margin-left: -10px; border-radius: 50%; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { min-height: 38px; padding: 5px 14px; border-radius: 999px; font-size: 14.500px; font-weight: 700; color: var(--muted); box-shadow: inset 0 0 0 1.5px var(--line); }
+.chip[aria-pressed='true'] { background: var(--chosen); color: var(--ink); box-shadow: none; }
+.inline { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 10px; }
+.inline button { width: auto; min-height: 50px; }
+
+/* A select, dressed like the fields. */
+.select { display: block; }
+.select select, .form input[type='date'] {
+  width: 100%;
+  min-height: 50px;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: var(--field-radius, 12px);
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 17px;
+  font-weight: 400;
+  box-shadow: inset 0 0 0 1.5px var(--line);
+}
+
+/* The games of an edition being planned: the name and its tools, and under them the discipline. */
+.gameRow { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 8px; padding: 10px 0; }
+.gameName { min-width: 0; font-size: 16.500px; font-weight: 700; overflow-wrap: anywhere; }
+.gameTools { display: flex; }
+.gameRow .select { grid-column: 1 / -1; }
+.gameRow .select select { min-height: 44px; font-size: 15.500px; }
+.turnUp { display: block; transform: rotate(90deg); }
+.turnDown { display: block; transform: rotate(-90deg); }
+
+/* Loading a play: a line per player, with what they scored, their place and their points. */
+.form { display: grid; gap: 14px; }
+.entry { display: grid; gap: 8px; }
+.entryHead, .entryRow { display: grid; grid-template-columns: minmax(0, 1fr) 76px 52px 36px; align-items: center; gap: 6px; }
+.entry[data-points='true'] .entryHead, .entry[data-points='true'] .entryRow { grid-template-columns: minmax(0, 1fr) 68px 46px 58px 36px; }
+.entryHead { font-size: 11px; font-weight: 650; letter-spacing: 0.02em; text-transform: uppercase; text-align: center; color: var(--muted); }
+.entryName { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 16.500px; font-weight: 700; }
+.entryName span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.entryRow input {
+  width: 100%;
+  min-height: 46px;
+  padding: 6px 4px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 17px;
+  text-align: center;
+  box-shadow: inset 0 0 0 1.5px var(--line);
+}
+/* What filled in by itself reads quieter than what was typed. */
+.entryRow input[data-auto='true'] { color: var(--muted); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--line) 55%, transparent); }
+.entryRow input[aria-invalid='true'] { box-shadow: inset 0 0 0 2px var(--k-red); }
+.entryRow .icon { width: 36px; height: 40px; }
+.bench { display: grid; gap: 8px; }
+.check { display: flex; align-items: center; gap: 10px; min-height: 40px; font-size: 15px; }
+.check input { width: 20px; height: 20px; accent-color: var(--accent); }
+
+/* In a game's ficha. */
+.history { display: grid; gap: 12px; }
+.historyActions { display: flex; flex-wrap: wrap; gap: 8px; }

@@ -108,6 +108,15 @@ Como pide su manual (sección 11): una tabla de dos columnas, «Propiedad | Resu
 
 Lo hace Ángela desde la app, con su clave: el lápiz de la ficha. Un agente no tiene todavía un comando para cambiar un juego existente ni para sumarle un relacionado; si te lo pide, decíselo y anotalo en el [TODO.md](TODO.md).
 
+## El torneo
+
+Desde el 1/1/2027 la app guarda el torneo: personas, ediciones y partidas, en tres pestañas de la planilla (`People`, `Events`, `Plays`). Cómo está pensado y qué decidió Ángela: [docs/TORNEO_APP.md](docs/TORNEO_APP.md). Las columnas: [docs/MODELO_DE_DATOS.md](docs/MODELO_DE_DATOS.md).
+
+- **Lo carga Ángela desde la app,** con su clave: `#/torneo`. Un agente no carga ni corrige partidas, personas ni ediciones en la planilla: no hay un comando para eso, y no se hace a mano.
+- Las pestañas se crearon con `npm run sheets -- add-tournament-tabs`. `npm run sheets -- check` dice cuántas personas, ediciones y partidas hay.
+- Las verificaciones de una publicación del backend prueban el torneo con filas inventadas, que sacan al terminar una por una. **Nunca se vacía una pestaña del torneo:** puede haber alguien cargando.
+- Una fila del torneo no se borra: se apaga (`active`), y su id no se reusa.
+
 ## De Notion a la planilla
 
 Cada propiedad de Notion es un campo con un id. En el archivo de un juego se usa el id.

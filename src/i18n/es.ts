@@ -1,6 +1,7 @@
 import type { Dictionary } from './en';
 import { bleffEs } from './bleff.es';
 import { scoreEs } from './score.es';
+import { tournamentEs } from './tournament.es';
 
 export const es: Dictionary = {
   games: count => (count === 1 ? '1 juego' : `${count} juegos`),
@@ -140,4 +141,5 @@ export const es: Dictionary = {
   },
   bleff: bleffEs,
   score: scoreEs,
+  tournament: tournamentEs,
 };

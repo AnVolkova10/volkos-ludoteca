@@ -10,14 +10,19 @@ const isEmpty = cell => cell === '' || cell === null || cell === undefined;
 // A tab as Sheets gives it: `getDataRange().getValues()` is a rectangle up to the last cell with something in it,
 // with '' in every empty cell. An empty tab is one empty cell.
 class FakeSheet {
-  constructor(name, rows) {
+  constructor(name, rows, maxRows = 1000) {
     this.name = name;
     this.rows = rows.map(row => [...row]);
+    // How many rows the grid has: writing under the last one fails, as in Sheets, until rows are added.
+    this.maxRows = Math.max(maxRows, rows.length);
     this.formats = new Map();
     this.writes = [];
   }
 
   getName() { return this.name; }
+
+  getMaxRows() { return this.maxRows; }
+  insertRowsAfter(after, count) { if (after > this.maxRows) throw new Error('Those rows are out of bounds.'); this.maxRows += count; return this; }
 
   // The last row with something in it, counting from 1; 0 for an empty tab.
   getLastRow() { return this.rows.reduce((last, row, index) => (row.some(cell => !isEmpty(cell)) ? index + 1 : last), 0); }
@@ -37,6 +42,7 @@ class FakeSheet {
       },
       setValues: values => {
         if (values.length !== height || values.some(cells => cells.length !== width)) throw new Error('The number of rows or columns in the data does not match the range.');
+        if (row + height - 1 > this.maxRows) throw new Error('The coordinates of the range are outside the dimensions of the sheet.');
         values.forEach((cells, r) => {
           while (this.rows.length < row + r) this.rows.push([]);
           const target = this.rows[row - 1 + r];
@@ -74,10 +80,11 @@ class FakeSheet {
 /**
  * The backend, loaded over `tabs` ({ TabName: rows, the first being the header }).
  * `properties` are the script's; `unreadable` makes opening the spreadsheet fail, as without authorisation;
- * `busy` makes the lock never come free, as while another save is running.
+ * `busy` makes the lock never come free, as while another save is running; `maxRows` is how many rows each tab's
+ * grid has.
  */
-export function loadBackend({ tabs = {}, properties = { SPREADSHEET_ID: 'sheet-under-test' }, unreadable = false, busy = false } = {}) {
-  const sheets = new Map(Object.entries(tabs).map(([name, rows]) => [name, new FakeSheet(name, rows)]));
+export function loadBackend({ tabs = {}, properties = { SPREADSHEET_ID: 'sheet-under-test' }, unreadable = false, busy = false, maxRows } = {}) {
+  const sheets = new Map(Object.entries(tabs).map(([name, rows]) => [name, new FakeSheet(name, rows, maxRows)]));
   const spreadsheet = { getName: () => 'In memory', getSheetByName: name => sheets.get(name) ?? null };
   const opened = [];
   const locks = { taken: 0, released: 0 };
