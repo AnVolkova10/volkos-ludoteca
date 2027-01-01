@@ -162,7 +162,9 @@ MUNCHKIN no tiene el botón: su anotador dice quién ganó pero no ordena al res
 - `npm run lint`, `npm test` (245 de 245) y `npm run build`.
 - **En un navegador, sobre una copia local,** 26 de 26: FLIP 7 terminado con un nombre que no coincide (pregunta quién es, y sigue); el formulario abre con el juego, la edición, los puntajes, un empate en el segundo puesto con 2,5 cada una; guardar vuelve al anotador; sumarla de nuevo con una ronda más corrige la misma partida y sigue habiendo una; «Partida nueva» ofrece sumar otra; TORITO con todos los nombres conocidos va directo al formulario; la tabla cuenta las dos; sin la clave el anotador no ofrece nada ni le pregunta nada al backend; BLEFF desde el teléfono de quien creó la sala, con los tres que están en la sala; con la edición cerrada no ofrece nada.
 - Lo que ya había, otra vez sobre la misma versión: la primera tanda 58 de 58, los anotadores 36 de 36, BLEFF con cuatro teléfonos 44 de 44.
-- **No probado:** en un teléfono de verdad; ni sumar una partida por la pantalla del sitio publicado, por lo mismo que en la primera tanda.
+- **Publicada el 1/1/2027** (la unión es el commit `26f0e8e`). En el sitio publicado, otra vez solo mirando: el torneo 10 de 10, los anotadores 36 de 36, BLEFF con cuatro teléfonos 44 de 44, el anotador de MUNCHKIN 12 de 12.
+- **No probado:** en un teléfono de verdad. **Y el botón «Sumar al torneo» no se vio en el sitio publicado:** aparece solo con una edición abierta, y la planilla de verdad todavía no tiene ninguna; armar una de prueba habría dejado filas que no se pueden sacar desde la app. Se probó en la copia local, con el mismo código.
+- **Para volver atrás solo esta tanda:** `git revert -m 1 26f0e8e` y subir. El backend no cambia.
 
 ### Lo que sigue
 

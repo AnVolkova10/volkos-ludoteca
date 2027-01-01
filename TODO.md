@@ -338,6 +338,7 @@ Pedido de Ángela del 1/1, con su informe y lo que contestó en [docs/TORNEO_APP
 - [x] Lo mismo desde BLEFF, en el teléfono de quien creó la sala, con los puntos que la sala muestra.
 - [x] La misma partida no se suma dos veces: sumarla de nuevo la corrige.
 - [x] Probado en navegador, sobre una copia local: 26 de 26, y lo anterior otra vez (58, 36 y 44). No hizo falta publicar el backend de nuevo.
+- [x] **Publicada el 1/1/2027** (la unión, `26f0e8e`; para volver atrás solo esta tanda, `git revert -m 1 26f0e8e`). En el sitio publicado BLEFF y los anotadores siguen andando (44 de 44, 36 de 36). El botón no se vio ahí: aparece solo con una edición abierta, y la planilla todavía no tiene ninguna.
 - [ ] **Ángela:** probarlo en su teléfono antes de que llegue la gente el 2/1: sumar una partida de prueba desde un anotador y anularla. **Si algo falla ese día, todo se puede cargar a mano** desde la edición.
 - [ ] **Sin pedir todavía:** mostrar en la ficha la hoja del anotador de una partida (ya se guarda).
 
