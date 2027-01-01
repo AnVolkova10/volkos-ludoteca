@@ -15,6 +15,7 @@ Un archivo por responsabilidad. Apps Script los carga en un solo ámbito global.
 - `Values.gs`: cómo se lee una celda: vacío, número, casilla, texto o lista.
 - `Model.gs`: `getBootstrap`, la colección entera en un pedido.
 - `Write.gs`: guardar. Qué valor entra en cada tipo de campo, y la escritura de las celdas.
+- `Tournament.gs`: el torneo: personas, ediciones y partidas, cada una en su pestaña (`People`, `Events`, `Plays`). `getTournament` lo lee sin clave; `savePerson`, `saveEvent` y `savePlay` guardan con la clave. No toca las pestañas de la colección, y sin esas tres pestañas la colección se lee igual.
 - `Bleff.gs`: las salas de la mini app de BLEFF (`bleffCreate`, `bleffJoin`, `bleffState`, `bleffAct`, todas por POST). Viven en las propiedades del script, con copia en la caché, y nunca abren la planilla. Crear una sala pide la clave; lo demás, el código de la sala y la ficha del jugador. El detalle, en [docs/BLEFF.md](../docs/BLEFF.md). Se prueba contra un web app con `npm run bleff:table -- test`.
 - `Table.gs`: la mesa del anotador de MUNCHKIN (`tableJoin`, `tableState`, `tableSet`, `tableAct`, todas por POST). Una sola mesa, sin código y sin clave: una propiedad del script (`TABLE_MUNCHKIN`), con copia en la caché; nunca abre la planilla ni toca lo de BLEFF. El detalle, en [docs/MUNCHKIN.md](../docs/MUNCHKIN.md).
 
@@ -23,10 +24,15 @@ Un archivo por responsabilidad. Apps Script los carga en un solo ámbito global.
 | Acción | Método | Qué hace |
 |---|---|---|
 | `getBootstrap` | GET | Devuelve `{ fields, options, games, related, layout }`. Es lo único que lee la app. `layout` es `null` mientras nadie haya acomodado la biblioteca 3D. |
+| `getTournament` | GET | Devuelve `{ ready, people, events, plays }`: el torneo entero, en un pedido aparte de la colección. No pide clave. `ready` dice si la planilla tiene las tres pestañas; sin ellas, las listas vienen vacías. Nunca devuelve el `token` de una fila ni la hoja de un anotador. |
 | `checkKey` | POST | Dice si la clave es la correcta. La app lo usa cuando se escribe la clave en un dispositivo. |
 | `updateGame` | POST | Cambia datos de un juego: `{ id, changes }`. En `changes` va el id de cada campo, o `name`, `emoji`, `active`, `relatedChecked`. Devuelve `{ game, changed }`. |
 | `saveLayout` | POST | Guarda dónde está cada caja de la biblioteca 3D, entero: `{ inner, shelves, spots: { idDelJuego: [x, y, parada] } }`, en milímetros. Vacía la pestaña `Layout` y la vuelve a llenar. Devuelve `{ layout }`. |
 | `updateRelated` | POST | Cambia datos de un relacionado: `{ id, changes }`, con `category`, `name`, `year`, `status`, `note`, `link` u `order`. Devuelve `{ related, changed }`. |
+
+| `savePerson` | POST | Una persona: `{ id?, name, color, active?, token? }`. Sin `id` es nueva y recibe el siguiente (`P1`, `P2`…). Devuelve `{ person }`. |
+| `saveEvent` | POST | Una edición: `{ id?, name, date, seats: [{ person, color }], games: [{ gameId, discipline }], closed?, active?, token? }`. Devuelve `{ event }`. |
+| `savePlay` | POST | Una partida: `{ id?, gameId, date, eventId, results: [{ person, score, place, points }], note?, source?, sheet?, active?, token? }`. `eventId` vacío es una partida suelta, y entonces `points` va `null`. Devuelve `{ play }`. |
 
 Un POST lleva en el cuerpo, como texto, `{ action, payload, key }`. Cualquier otra acción responde `unsupported_action`. Un guardado nunca se acepta como GET: la clave viajaría en la dirección.
 
@@ -39,6 +45,8 @@ Cómo guarda:
 - **Las opciones tienen que existir.** Una opción nueva no se crea desde la app.
 - **No se pueden cambiar** el `id`, `addedAt` ni `updatedAt` de un juego, ni el `id` o el juego de un relacionado.
 - **Un guardado a la vez:** el segundo espera hasta 20 segundos y, si no, responde `busy`.
+- **El torneo guarda la fila entera,** no celda por celda: el pedido dice todo lo que lleva la fila, y es todo o nada. Una fila nunca se borra: una persona que ya no viene, una edición o una partida cargada por error quedan con `active` apagado y conservan su id, que no se reusa.
+- **Una fila nueva del torneo lleva un `token`,** un número que inventa la app para ese guardado. Si el mismo guardado llega dos veces (la app reintenta cuando no tuvo respuesta), se agrega una sola fila y la segunda vez se contesta la misma: una partida agregada dos veces contaría sus puntos dos veces.
 - No hay ninguna acción que cree pestañas, columnas, juegos u opciones: eso lo hace `npm run sheets`, con la cuenta de servicio.
 
 Errores que puede dar un guardado:
@@ -51,6 +59,10 @@ Errores que puede dar un guardado:
 | `game_not_found`, `related_not_found` | No existe ese id. |
 | `unknown_field` | Ese campo no existe, o no se puede cambiar. |
 | `invalid_value` | El valor no entra en el campo: fuera del mínimo o del máximo, una opción que no existe, un link que no empieza con http. |
+| `person_not_found`, `event_not_found`, `play_not_found` | En el torneo: no existe esa persona, esa edición o esa partida. |
+| `name_taken` | Ya hay una persona con ese nombre. |
+| `not_in_event` | Alguien de la partida no participa de la edición que la partida nombra. |
+| `missing_tab`, `missing_column` | A la planilla le falta una pestaña del torneo, o una de sus columnas. |
 | `busy` | Hay otro guardado en curso. |
 
 Errores que puede dar la lectura:
@@ -91,6 +103,7 @@ Qué verifica `checks [test|live]`:
 - Leer no pide clave. Un guardado mandado como GET, sin clave o con otra clave se rechaza, y también una acción que no existe.
 - Con `BACKEND_WRITE_KEY` en `.env.release`, además guarda de verdad. Agrega a la planilla una fila descartable (el juego 999999, archivado), y sobre esa fila y ninguna otra: guarda textos que Sheets suele convertir (`12/3`, `0042`, `8+`), números, una casilla y una lista; lee las celdas sin pasar por el backend para ver que quedaron con su tipo; vacía valores con `null`; manda guardados que tienen que rechazarse y comprueba que no escribieron nada. Al final borra la fila y compara la planilla con la de antes.
 - Con `--layout`, y solo con eso, además guarda un acomodo de prueba, lo relee, comprueba que lo que no entra se rechaza, y deja la pestaña `Layout` exactamente como estaba. **Solo cuando nadie está moviendo cajas en la biblioteca 3D:** la pestaña es la de verdad, y un acomodo guardado mientras tanto se pisa. El 19/12, publicando la versión 8, tres de estos controles fallaron mientras la pestaña estaba cambiando (el detalle, en «Cosas por cerrar» del TODO).
+- **El torneo** (`scripts/lib/tournament-checks.mjs`): que se lee sin clave y no se guarda sin ella; y con la clave, agrega dos personas, una edición y una partida inventadas, corrige un nombre, manda la misma partida dos veces y comprueba que quedó una sola, lee las celdas directo de la planilla (el día y la nota siguen siendo texto), corrige la partida, la anula, y prueba cuatro rechazos. Al final saca sus filas, una por una, buscándolas por su `token` (empiezan con `zzcheck`), y comprueba que lo que había antes sigue igual. **Nunca vacía una pestaña para volver a llenarla:** Ángela puede estar cargando una partida en ese momento, y sus filas no se tocan.
 - Sin esa clave lo dice, y no prueba el guardado.
 
 `deploy <n> "…"` se usó una sola vez, el 18/12/2026, para crear el web app: escribe su dirección en `.env` y se niega a correr si ya hay una. Nunca `clasp deploy` a mano: crea otra dirección.

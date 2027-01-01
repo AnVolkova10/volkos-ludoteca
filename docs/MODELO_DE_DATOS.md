@@ -12,7 +12,9 @@ La base es una planilla de Google leída y escrita por un Apps Script, como en v
 | `Fields` | campo | `id`, `label`, `labelEs`, `type`, `group`, `order`, `optionSet`, `min`, `max`, `step`, `help`, `active` |
 | `Options` | opción de una lista | `set`, `label`, `labelEs`, `color`, `order`, `none`, `active` |
 | `Related` | expansión, reimplementación o secuela | `id`, `gameId`, `category`, `name`, `year`, `status`, `note`, `link`, `order` |
-| `Plays` | partida | `id`, `gameId`, `date`, `players`, `totals`, `winner`, `sheet`, `notes` |
+| `People` | persona que juega (desde el 1/1/2027) | `id`, `name`, `color`, `active`, `token` |
+| `Events` | edición del torneo (desde el 1/1/2027) | `id`, `name`, `date`, `participants`, `games`, `closed`, `active`, `token` |
+| `Plays` | partida (desde el 1/1/2027) | `id`, `gameId`, `date`, `eventId`, `results`, `note`, `source`, `sheet`, `active`, `addedAt`, `updatedAt`, `token` |
 | `Notes` | texto largo de un juego | `gameId`, `text`, `updatedAt` |
 
 Las columnas se leen por nombre: el orden no importa y una columna de más se ignora.
@@ -114,7 +116,27 @@ Nueve relacionados ya son juegos de la colección (UNO FLIP!, Azul Duel, CLAIM 2
 
 ## Partidas y anotador
 
-Ángela quiere guardar partidas a partir de 2027. Una partida es una fila de `Plays`: el juego, la fecha, quiénes jugaron, los totales, quién ganó y, en `sheet`, la planilla de puntos entera.
+Ángela quiere guardar partidas a partir de 2027. Desde el 1/1/2027 existen las tres pestañas del torneo (`People`, `Events`, `Plays`), que la app lee aparte de la colección, con `getTournament`. Cómo se pensó, y lo que decidió Ángela: [TORNEO_APP.md](TORNEO_APP.md).
+
+**Una partida es la pieza de todo.** Una fila de `Plays` dice qué juego, cuándo, quiénes jugaron y cómo salió cada uno. Con eso sola hay historial en la ficha del juego. Si nombra una edición (`eventId`), suma a la tabla de esa edición. **La tabla no se guarda:** la app la calcula de las partidas, así corregir una partida corrige la tabla.
+
+| Pestaña | Columna | Qué guarda |
+|---|---|---|
+| las tres | `id` | Texto, fijo, y no se reusa: `P1` una persona, `E1` una edición, `M1` una partida. Lo pone el backend: el siguiente al más alto |
+| las tres | `active` | Una fila nunca se borra: una persona que ya no viene, una edición o una partida cargada por error quedan con esto apagado |
+| las tres | `token` | Un número que inventa la app para cada fila que agrega. Un guardado que llega dos veces agrega una sola fila. No se muestra ni se devuelve |
+| `People` | `name`, `color` | El nombre corto con que se la anota (hasta 24 letras, sin repetir) y su color: `red`, `orange`, `yellow`, `green`, `teal`, `blue`, `purple`, `pink`, `brown` o `gray` |
+| `Events` | `name`, `date`, `closed` | El nombre («Torneo II»), el día como `2026-12-20`, y si ya se cerró |
+| `Events` | `participants` | Quiénes participan, cada una con el color que lleva en esa edición: `P1:red \| P2:green` |
+| `Events` | `games` | Los juegos en orden, cada uno con su disciplina o sin ninguna: `60:strategy \| 12:`. Las nueve disciplinas: `dexterity`, `strategy`, `tactics`, `risk`, `wit`, `knowledge`, `logic`, `social`, `memory` |
+| `Plays` | `gameId`, `date`, `eventId` | El juego, el día, y la edición (vacío en una partida suelta) |
+| `Plays` | `results` | Cómo salió cada persona: `P1:240:1:4 \| P4::2:3`, que es persona : lo que sacó en el juego : puesto : puntos de torneo. Lo que sacó va vacío cuando no se anotó, y **nunca es 0**; los puntos van vacíos en una partida suelta |
+| `Plays` | `note`, `source`, `sheet` | Una nota («Se jugó a 200»); de dónde vino (`manual`, o el anotador: `flip7`, `torito`, `bleff`); y la hoja entera del anotador, como texto, cuando vino de uno |
+| `Plays` | `addedAt`, `updatedAt` | Cuándo se cargó y cuándo se corrigió |
+
+Todas las columnas son de texto plano salvo `active`, `closed` y `gameId`: un día escrito `2026-12-20` tiene que seguir siendo ese texto.
+
+**Los puntos de torneo** los propone la app y se pueden corregir antes de guardar: el primero se lleva tantos puntos como jugadores hay en la mesa y cada puesto siguiente uno menos; quienes empatan se reparten los puntos de los puestos que ocupan (dos primeras de cuatro: 3,5 cada una). Las reglas están en `src/domain/tournament.ts`.
 
 El anotador empieza con una versión básica que sirve para cualquier juego que se anote: jugadores, rondas y total. Después se suman variantes según la forma de ganar, que ya es un dato de cada juego (el campo Win: más puntos, menos puntos, objetivos, llegar primero, sobrevivir y las demás).
 

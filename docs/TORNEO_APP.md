@@ -73,3 +73,59 @@ Las dos piden publicar el backend otra vez, con el mismo procedimiento de siempr
 | Cómo se trabaja | En una rama aparte, `torneo`. Se sube igual, y cuando está todo se publica, para que lo vea sin estar en su casa. Si algo sale mal, se vuelve atrás |
 
 Lo que hace Claude con eso: el trabajo va en la rama `torneo`, subida a GitHub commit por commit; cuando la primera tanda pasa todas las pruebas, se une a `main` con una sola unión, que es lo que se publica. La vuelta atrás es deshacer esa unión y volver el backend a la versión anterior; lo que Ángela haya cargado queda en la planilla.
+
+## Cómo quedó la primera tanda (1/1/2027)
+
+Hecha en la rama `torneo`. El backend quedó publicado ese día (versión 14); la app, al unir la rama a `main`.
+
+### Qué hay
+
+| Dónde | Qué |
+|---|---|
+| El trofeo de la barra de abajo de la colección, o `#/torneo` | **El torneo:** las ediciones (cada una con su día, cuánta gente, si está abierta o cerrada y quién va ganando o ganó), las personas, y las últimas partidas cargadas |
+| `#/torneo/E1` | **Una edición:** su tabla (el puesto, cada persona con su color, lo que le dio cada juego y el total) y sus juegos en orden, cada uno con su disciplina y cómo salió. Con la clave: cargar la partida de cada juego, corregirla, cargar una de un juego que no estaba en el plan, editar la edición, cerrarla o abrirla de nuevo |
+| `#/torneo/partida` | **Cargar o corregir una partida:** el juego, la edición (o ninguna: partida suelta), el día, y una línea por persona con lo que sacó en el juego, su puesto y sus puntos de torneo. Con la clave. También anula una partida cargada por error |
+| `#/torneo/edicion` | **Armar o editar una edición:** nombre, día, quiénes juegan (tocando su nombre; una persona nueva se suma ahí mismo), el color de cada una en esa edición, y los juegos en orden con su disciplina. Con la clave. También la borra |
+| `#/torneo/personas` | **Las personas:** cada una con su id (`P1`, `P2`…), su nombre y su color. Con la clave: sumar, corregir el nombre o el color, dar de baja y reactivar |
+| La ficha de cada juego | **«Partidas»:** el historial de ese juego, de la más nueva a la más vieja, con el día, la edición (o «Partida suelta»), los puestos y lo que sacó cada una. Con la clave, cargar una partida de ese juego desde ahí. Un juego sin partidas no muestra nada a quien solo mira |
+
+Sin la clave se ve todo y no se puede cambiar nada, como decidió Ángela. La clave es la misma de editar un juego, y se pide desde la misma página.
+
+### Cómo se carga una partida
+
+- **Si el juego tiene puntaje,** se escribe lo que sacó cada una: los puestos y los puntos de torneo se completan solos. Con el mismo puntaje comparten el puesto (dos primeras, nadie segunda) y se reparten los puntos: en 5 TORRES, 40 y 40 dan 3,5 cada una.
+- **Si no tiene puntaje,** se deja vacío y se escriben los puestos. Vacío quiere decir «no se anotó»: nunca es 0.
+- **Lo que la mesa acuerde vale:** un puesto o un punto se escribe encima, y desde ahí quedan como se escribieron. «Volver a calcular» los devuelve a lo que da la cuenta.
+- **«Gana el puntaje más bajo»,** para los juegos en que gana quien menos suma.
+- **Una partida de una edición** arranca con toda la gente de esa edición y con el día de la edición; quien no jugó se saca con la cruz.
+- **Desde la ficha de un juego** arranca suelta, salvo que haya una edición abierta con fecha de hoy.
+- **La nota** es para lo que no entra en un número: «Se jugó a 200».
+
+### Cómo está hecho
+
+- **La planilla:** las tres pestañas, `People`, `Events` y `Plays`, creadas vacías con `npm run sheets -- add-tournament-tabs`. Sus columnas, en [MODELO_DE_DATOS.md](MODELO_DE_DATOS.md).
+- **El backend** (`apps-script/Tournament.gs`): `getTournament` lee todo sin clave, en un pedido aparte del de la colección; `savePerson`, `saveEvent` y `savePlay` guardan con la clave. Una fila se guarda entera y nunca se borra. Lo que lee la app de la colección no cambió.
+- **Un guardado que llega dos veces agrega una sola fila.** La app reintenta sola cuando no tuvo respuesta; cada fila nueva lleva un número propio y el backend reconoce la repetida. Sin eso, una partida podía contar dos veces.
+- **La app:** las reglas (puestos, puntos, tabla), en `src/domain/tournament.ts`, sin pantalla; lo que se lee y se guarda, en `src/store/useTournament.ts`, con su copia en el dispositivo; las pantallas, en `src/tournament/`, una por archivo, y la página que las une en `src/screens/Tournament.tsx`. El torneo se baja aparte: quien solo mira la colección no lo carga hasta abrir una ficha.
+- **Lo visual** usa lo que ya había: el cielo azul de la app y la columna de BLEFF. No se rediseñó nada de lo existente: eso es la tercera tanda, y se charla antes.
+
+### Cómo se probó
+
+- `npm run lint`, `npm test` (244 de 244; 37 son del torneo) y `npm run build`.
+- **En un navegador, sobre una copia local de la planilla,** con un teléfono simulado de 360 de ancho, 55 de 55. Se cargó el Torneo I por pantalla, como lo va a cargar Ángela: las cuatro personas (con «Ailo» corregido a «Aylo», que conserva su id), la edición con sus cuatro juegos y disciplinas, Wingspan y BLEFF solo con puestos, TORITO con puntajes y su nota, 5 TORRES con el empate en 40. **La tabla dio 14,5, 10, 9,5 y 6,** como fue. Además: corregir una partida y que la tabla la siga, volver a calcular, anular una partida, cerrar la edición, una segunda edición con seis personas en una mesa (con dos sumadas desde la edición, cada una con un color distinto, y un empate en el tercer puesto), el historial en la ficha de TORITO, una partida suelta cargada desde la ficha, un segundo teléfono sin clave que lee y no puede cambiar nada, y el inglés.
+- **Una respuesta perdida:** con la respuesta de un guardado cortada dos veces seguidas, la partida quedó cargada una sola vez.
+- **En una copia local, nada de eso tocó la planilla de verdad.**
+- **El backend, antes de pasarlo al vivo,** en una dirección temporal: las verificaciones de siempre y 24 del torneo, con personas, una edición y una partida inventadas que se sacan al terminar; una mesa de BLEFF de cuatro, dos rondas. Después, lo mismo sobre el vivo. La planilla quedó como estaba: 114 juegos, y el torneo vacío.
+- **No probado:** en un teléfono de verdad; la mesa de MUNCHKIN en el backend nuevo (había una persona sentada y no se la tocó; su código no cambió).
+
+### Para volver atrás
+
+- **La app:** deshacer la unión de la rama `torneo` en `main` (`git revert -m 1 <la unión>`), y subir.
+- **El backend:** `npm run backend:release -- promote 13 "volver a antes del torneo"`. La versión 14 solo suma acciones: la app vieja anda igual con cualquiera de las dos.
+- **Lo que Ángela haya cargado queda en la planilla,** en sus tres pestañas, con cualquiera de las dos vueltas.
+
+### Lo que sigue
+
+1. **Segunda tanda, para el 2/1:** «Sumar al torneo» desde FLIP 7, TORITO y BLEFF. Las columnas `source` y `sheet` de `Plays` ya están para eso.
+2. **Tercera tanda:** lo visual de toda la app, charlado antes.
+3. Lo que quedó afuera de esta versión, más arriba.
