@@ -76,7 +76,7 @@ Lo que hace Claude con eso: el trabajo va en la rama `torneo`, subida a GitHub c
 
 ## Cómo quedó la primera tanda (1/1/2027)
 
-Hecha en la rama `torneo`. El backend quedó publicado ese día (versión 14); la app, al unir la rama a `main`.
+Hecha en la rama `torneo`. El backend quedó publicado ese día (versión 14), y la app también, al unir la rama a `main` (la unión es el commit `4bb070e`).
 
 ### Qué hay
 
@@ -126,11 +126,13 @@ Una página del torneo abierta vuelve a leer sola: cuando se la vuelve a mirar, 
 - **Una respuesta perdida:** con la respuesta de un guardado cortada dos veces seguidas, la partida quedó cargada una sola vez.
 - **En una copia local, nada de eso tocó la planilla de verdad.**
 - **El backend, antes de pasarlo al vivo,** en una dirección temporal: las verificaciones de siempre y 24 del torneo, con personas, una edición y una partida inventadas que se sacan al terminar; una mesa de BLEFF de cuatro, dos rondas. Después, lo mismo sobre el vivo. La planilla quedó como estaba: 114 juegos, y el torneo vacío.
+- **En el sitio publicado, solo mirando** (10 de 10): el trofeo está en la barra de abajo y la colección entra en un teléfono de 360; el torneo abre vacío y ofrece la clave; sin clave no se puede armar una edición, sumar una persona ni abrir el formulario de una partida; la ficha de TORITO no muestra «Partidas» ni cómo cargar; los títulos de pestaña son los de la tabla. Y lo que ya había sigue andando ahí: los anotadores 36 de 36, BLEFF con cuatro teléfonos 44 de 44, el anotador de MUNCHKIN 12 de 12 (sin la mesa).
+- **No se cargó nada por la pantalla del sitio publicado, a propósito:** habría dejado personas y partidas de prueba en la planilla de verdad, que no se pueden sacar desde la app, y los ids de Ángela habrían empezado después de esos. Que el guardado anda en el backend publicado lo prueban sus verificaciones, con filas que se sacan solas.
 - **No probado:** en un teléfono de verdad; la mesa de MUNCHKIN en el backend nuevo (había una persona sentada y no se la tocó; su código no cambió).
 
 ### Para volver atrás
 
-- **La app:** deshacer la unión de la rama `torneo` en `main` (`git revert -m 1 <la unión>`), y subir.
+- **La app:** deshacer la unión de la rama `torneo` en `main` (`git revert -m 1 4bb070e`), y subir.
 - **El backend:** `npm run backend:release -- promote 13 "volver a antes del torneo"`. La versión 14 solo suma acciones: la app vieja anda igual con cualquiera de las dos.
 - **Lo que Ángela haya cargado queda en la planilla,** en sus tres pestañas, con cualquiera de las dos vueltas.
 

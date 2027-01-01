@@ -340,7 +340,9 @@ Pedido de Ángela del 1/1, con su informe y lo que contestó en [docs/TORNEO_APP
 
 - [ ] **Se charla antes de tocar nada.** Las pantallas del torneo ya salieron con esa idea (el azul y el cielo de la app, la columna de BLEFF), sin cambiar nada de lo que había.
 
-**Para volver atrás:** la app, deshaciendo la unión de `torneo` en `main`; el backend, `npm run backend:release -- promote 13`. Lo cargado queda en la planilla.
+- [x] **Publicado el 1/1/2027:** el backend (versión 14) y la app (la unión de `torneo` en `main`, `4bb070e`). En el sitio publicado se miró sin cargar nada: el torneo abre vacío, pide la clave para cargar, y BLEFF y los anotadores siguen andando (44 de 44, 36 de 36).
+
+**Para volver atrás:** la app, `git revert -m 1 4bb070e` y subir; el backend, `npm run backend:release -- promote 13`. Lo cargado queda en la planilla.
 
 ## Sprint 4 - Anotador y partidas
 
