@@ -101,6 +101,16 @@ Sin la clave se ve todo y no se puede cambiar nada, como decidió Ángela. La cl
 - **Desde la ficha de un juego** arranca suelta, salvo que haya una edición abierta con fecha de hoy.
 - **La nota** es para lo que no entra en un número: «Se jugó a 200».
 
+### Lo que todavía no se deshace desde la pantalla
+
+- **Una partida anulada** deja de contar y de verse, y queda en la planilla con su número. No hay pantalla para traerla de vuelta: se carga de nuevo.
+- **Una edición borrada** tampoco vuelve desde la pantalla. Por eso solo se puede borrar una edición sin partidas: con partidas, la página pide anularlas primero.
+- **Una persona dada de baja** sí se reactiva, desde Personas.
+
+### Quien mira desde su teléfono
+
+Una página del torneo abierta vuelve a leer sola: cuando se la vuelve a mirar, al pasar de una pantalla a otra, y cada un minuto mientras está a la vista. Una invitada con la tabla abierta ve una partida recién cargada en un minuto, más o menos, sin tocar nada.
+
 ### Cómo está hecho
 
 - **La planilla:** las tres pestañas, `People`, `Events` y `Plays`, creadas vacías con `npm run sheets -- add-tournament-tabs`. Sus columnas, en [MODELO_DE_DATOS.md](MODELO_DE_DATOS.md).
@@ -112,7 +122,7 @@ Sin la clave se ve todo y no se puede cambiar nada, como decidió Ángela. La cl
 ### Cómo se probó
 
 - `npm run lint`, `npm test` (244 de 244; 37 son del torneo) y `npm run build`.
-- **En un navegador, sobre una copia local de la planilla,** con un teléfono simulado de 360 de ancho, 55 de 55. Se cargó el Torneo I por pantalla, como lo va a cargar Ángela: las cuatro personas (con «Ailo» corregido a «Aylo», que conserva su id), la edición con sus cuatro juegos y disciplinas, Wingspan y BLEFF solo con puestos, TORITO con puntajes y su nota, 5 TORRES con el empate en 40. **La tabla dio 14,5, 10, 9,5 y 6,** como fue. Además: corregir una partida y que la tabla la siga, volver a calcular, anular una partida, cerrar la edición, una segunda edición con seis personas en una mesa (con dos sumadas desde la edición, cada una con un color distinto, y un empate en el tercer puesto), el historial en la ficha de TORITO, una partida suelta cargada desde la ficha, un segundo teléfono sin clave que lee y no puede cambiar nada, y el inglés.
+- **En un navegador, sobre una copia local de la planilla,** con un teléfono simulado de 360 de ancho, 58 de 58. Se cargó el Torneo I por pantalla, como lo va a cargar Ángela: las cuatro personas (con «Ailo» corregido a «Aylo», que conserva su id), la edición con sus cuatro juegos y disciplinas, Wingspan y BLEFF solo con puestos, TORITO con puntajes y su nota, 5 TORRES con el empate en 40. **La tabla dio 14,5, 10, 9,5 y 6,** como fue. Además: corregir una partida y que la tabla la siga, volver a calcular, anular una partida, cerrar la edición, una segunda edición con seis personas en una mesa (con dos sumadas desde la edición, cada una con un color distinto, y un empate en el tercer puesto), el historial en la ficha de TORITO, una partida suelta cargada desde la ficha, un segundo teléfono sin clave que lee y no puede cambiar nada, y el inglés.
 - **Una respuesta perdida:** con la respuesta de un guardado cortada dos veces seguidas, la partida quedó cargada una sola vez.
 - **En una copia local, nada de eso tocó la planilla de verdad.**
 - **El backend, antes de pasarlo al vivo,** en una dirección temporal: las verificaciones de siempre y 24 del torneo, con personas, una edición y una partida inventadas que se sacan al terminar; una mesa de BLEFF de cuatro, dos rondas. Después, lo mismo sobre el vivo. La planilla quedó como estaba: 114 juegos, y el torneo vacío.

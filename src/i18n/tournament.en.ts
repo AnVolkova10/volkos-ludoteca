@@ -95,6 +95,7 @@ export const tournamentEn = {
   moveDown: (name: string) => `Move ${name} down`,
   remove: (name: string) => `Take ${name} out`,
   archiveEdition: 'Delete this edition',
+  archiveNeedsEmpty: 'To delete this edition, void its plays first.',
   needName: 'It needs a name.',
   needSeats: 'Choose who plays.',
 

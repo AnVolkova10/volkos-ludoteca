@@ -23,6 +23,9 @@ import { KeyPanel } from './KeyPanel';
 // edition. Anyone with the link reads it; loading and correcting ask for the key, like editing a game. It is a page
 // of its own, under the app's night sky: the collection is read behind it only for the games' names.
 
+/** How often an open page asks whether its copy of the tournament is old. Only a copy older than a minute is read again. */
+const LOOK_AGAIN_MS = 30_000;
+
 export default function Tournament() {
   const all = useT();
   const t = all.tournament;
@@ -44,11 +47,13 @@ export default function Tournament() {
     void loadCollection();
     const refresh = () => { if (document.visibilityState === 'visible') useTournament.getState().refresh(); };
     document.addEventListener('visibilitychange', refresh);
-    return () => document.removeEventListener('visibilitychange', refresh);
+    // A phone left on the table looking at an edition sees a play someone else loaded within a minute or so.
+    const timer = window.setInterval(refresh, LOOK_AGAIN_MS);
+    return () => { document.removeEventListener('visibilitychange', refresh); window.clearInterval(timer); };
   }, [load, loadCollection]);
   useEffect(() => { document.documentElement.lang = lang; }, [lang]);
-  // What a save said belongs to the screen it was made on.
-  useEffect(() => { dismiss(); }, [route.path, dismiss]);
+  // What a save said belongs to the screen it was made on; and moving to another screen is a moment to look again.
+  useEffect(() => { dismiss(); useTournament.getState().refresh(); }, [route.path, dismiss]);
 
   const home = route.path === TOURNAMENT || route.path === `${TOURNAMENT}/`;
   const keyOpen = route.params.panel === 'key';

@@ -74,7 +74,7 @@ ul { margin: 0; padding: 0; list-style: none; }
    there would show on every touch, and it already shows the caret. */
 :focus:not(:focus-visible) { outline: none; }
 :focus-visible { outline: 3px solid var(--accent, #f4c62a); outline-offset: 2px; border-radius: 6px; }
-input[type='search']:focus-visible, input[type='text']:focus-visible, input[type='url']:focus-visible, input[type='password']:focus-visible, input:not([type]):focus-visible, textarea:focus-visible { outline: none; }
+input[type='search']:focus-visible, input[type='text']:focus-visible, input[type='url']:focus-visible, input[type='password']:focus-visible, input[type='date']:focus-visible, input:not([type]):focus-visible, textarea:focus-visible { outline: none; }
 
 ::selection { background: var(--accent, #f4c62a); color: var(--on-accent, #2a2100); }
 

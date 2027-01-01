@@ -324,7 +324,10 @@ Pedido de Ángela del 1/1, con su informe y lo que contestó en [docs/TORNEO_APP
 - [x] El historial de partidas en la ficha de cada juego.
 - [x] Una entrada al torneo desde la colección: el trofeo de la barra de abajo. **Propuesta de lugar:** en el encabezado no entraba en un teléfono de 360.
 - [x] Los títulos de pestaña de las páginas nuevas, como propuesta, en [docs/TITULOS.md](docs/TITULOS.md).
-- [x] Probado: 244 pruebas; el Torneo I cargado por pantalla en una copia local da 14,5, 10, 9,5 y 6; seis personas en una mesa; 55 de 55 en navegador. El detalle, en el doc.
+- [x] Una edición con partidas no se puede borrar: pide anularlas primero (si no, sus partidas quedaban sueltas, contando para una edición que no se puede abrir).
+- [x] Una página del torneo abierta vuelve a leer sola, cada un minuto mientras está a la vista: quien mira la tabla desde su teléfono ve lo que se va cargando.
+- [x] Probado: 244 pruebas; el Torneo I cargado por pantalla en una copia local da 14,5, 10, 9,5 y 6; seis personas en una mesa; 58 de 58 en navegador. El detalle, en el doc.
+- [ ] **Sin pedir todavía:** traer de vuelta desde la pantalla una partida anulada o una edición borrada. Hoy quedan en la planilla y no hay cómo reactivarlas; una partida se carga de nuevo.
 - [ ] **Ángela:** cargar el Torneo I. Dijo que lo carga ella («el torneo 1 lo cargo yo»). Los datos están en [docs/TORNEO_I_2026-12-20.md](docs/TORNEO_I_2026-12-20.md).
 - [ ] **Ángela:** probarlo en su teléfono. No se probó en un teléfono de verdad.
 

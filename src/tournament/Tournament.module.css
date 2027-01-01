@@ -29,6 +29,7 @@
 
 .empty { font-size: 15px; color: var(--muted); }
 .hint { font-size: 13.500px; color: var(--muted); }
+.hint[data-center='true'] { padding: 6px 12px; text-align: center; }
 .notice { padding: 8px 12px; border-radius: 10px; background: var(--surface); font-size: 13.500px; color: var(--muted); }
 .state { display: grid; justify-items: center; gap: 14px; padding: 56px 16px; text-align: center; font-size: 17px; font-weight: 650; color: var(--muted); }
 

@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { goBack, navigate } from '@/app/router';
 import { Icon } from '@/components/Icon';
 import { Sure } from '@/components/Sure';
-import { DISCIPLINES, EVENT_NAME_LENGTH, NAME_LENGTH, PERSON_COLORS, cleanName, freeColor, isDay, today, type GameEvent, type Seat, type Slot } from '@/domain/tournament';
+import { DISCIPLINES, EVENT_NAME_LENGTH, NAME_LENGTH, PERSON_COLORS, cleanName, freeColor, isDay, playsOfEvent, today, type GameEvent, type Seat, type Slot } from '@/domain/tournament';
 import { useT } from '@/i18n';
 import { nonce } from '@/live/kept';
 import shell from '@/screens/Bleff.module.css';
@@ -153,7 +153,10 @@ export function EventForm({ lookup, existing }: { lookup: Lookup; existing?: Gam
       {tried && missing && <p className={shell.problem} role="alert">{missing}</p>}
       {problem && <p className={shell.problem} role="alert">{problem}</p>}
       <button type="submit" form="edition" className={shell.primary} disabled={saving}>{saving ? t.saving : t.save}</button>
-      {existing && <Sure className={styles.quiet} disabled={saving} onSure={() => void archive()}>{t.archiveEdition}</Sure>}
+      {/* An edition with plays is not deleted: its plays would be left behind, counting for an edition nobody can open. */}
+      {existing && (playsOfEvent(lookup.tournament.plays, existing.id).length > 0
+        ? <p className={styles.hint} data-center="true">{t.archiveNeedsEmpty}</p>
+        : <Sure className={styles.quiet} disabled={saving} onSure={() => void archive()}>{t.archiveEdition}</Sure>)}
     </>
   );
 }

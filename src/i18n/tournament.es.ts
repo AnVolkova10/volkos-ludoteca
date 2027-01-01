@@ -97,6 +97,7 @@ export const tournamentEs: TournamentDictionary = {
   moveDown: (name: string) => `Bajar ${name}`,
   remove: (name: string) => `Sacar ${name}`,
   archiveEdition: 'Borrar esta edición',
+  archiveNeedsEmpty: 'Para borrar esta edición, primero anulá sus partidas.',
   needName: 'Le falta un nombre.',
   needSeats: 'Elegí quiénes juegan.',
 
