@@ -12,6 +12,8 @@ import { useTheme } from '@/app/theme';
 import { useAccess } from '@/store/useAccess';
 import '@fontsource-variable/caveat/wght.css';
 import { usePrefs } from '@/store/usePrefs';
+import { today } from '@/domain/tournament';
+import { SendToTournament } from '@/tournament/SendToTournament';
 import styles from './Bleff.module.css';
 
 // BLEFF with one phone each (#/bleff): everyone types their definition, whoever coordinates reads them aloud from
@@ -468,6 +470,10 @@ function Room({ view }: { view: RoomView }) {
         </ul>
       </section>
       {readmitted && <p className={styles.notice} role="status">{t.readmitOpen(nameOf(readmitted))}</p>}
+      {/* Whoever made the room, with the key on this phone and an edition open: the points go to the tournament as they are now. */}
+      {isHost && view.round > 0 && (
+        <SendToTournament className={styles.secondary} game={() => ({ identity: `bleff:${today()}:${view.code}`, source: 'bleff', gameName: 'BLEFF', players: view.players.map(player => player.name), scores: view.players.map(player => player.score), sheet: JSON.stringify({ code: view.code, round: view.round, players: view.players.map(player => ({ name: player.name, score: player.score })) }) })} />
+      )}
       <div className={styles.exits}>
         {isHost && view.phase !== 'lobby' && <Sure className={styles.quiet} disabled={busy} onSure={() => void act('finish')}>{t.finish}</Sure>}
         <Sure className={styles.quiet} disabled={busy} onSure={() => void leave()}>{t.leave}</Sure>

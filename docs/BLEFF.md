@@ -95,3 +95,7 @@ Los del reglamento de Ruibal:
 
 - Que Ángela juegue una ronda con teléfonos de verdad antes de la reunión: es lo único que una prueba sin pantalla no reemplaza.
 - El plan B si algo falla en la mesa: los papelitos de siempre.
+
+## Sumar la partida al torneo (1/1/2027)
+
+En el teléfono de quien creó la sala, con la clave y una edición del torneo abierta, desde que empieza la primera ronda aparece **«Sumar al torneo»**: lleva los puntos que la sala muestra en ese momento al formulario de una partida. El detalle, en [TORNEO_APP.md](TORNEO_APP.md), «Cómo quedó la segunda tanda».

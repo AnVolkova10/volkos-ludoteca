@@ -136,8 +136,35 @@ Una página del torneo abierta vuelve a leer sola: cuando se la vuelve a mirar, 
 - **El backend:** `npm run backend:release -- promote 13 "volver a antes del torneo"`. La versión 14 solo suma acciones: la app vieja anda igual con cualquiera de las dos.
 - **Lo que Ángela haya cargado queda en la planilla,** en sus tres pestañas, con cualquiera de las dos vueltas.
 
+## Cómo quedó la segunda tanda (1/1/2027)
+
+«Sumar al torneo» desde los anotadores, para no cargar a mano lo que ya se anotó. No hizo falta publicar el backend otra vez: la versión 14 ya guardaba de dónde vino una partida y su hoja.
+
+### Qué hay
+
+- **En el anotador de FLIP 7 y en el de TORITO,** desde la primera ronda, el botón **«Sumar al torneo»**. Cuando la partida terminó es el botón principal; antes, uno secundario (la mesa puede cortar antes de llegar a los puntos).
+- **En BLEFF,** en el teléfono de quien creó la sala, desde que empezó la primera ronda, con los puntos que la sala muestra en ese momento.
+- **El botón aparece solo** si ese teléfono tiene la clave y hay una edición abierta. Quien no tiene la clave no lo ve, y su teléfono no le pregunta nada al backend.
+- **Al tocarlo se abre el formulario de una partida, ya completo:** el juego, la edición abierta, y cada persona con lo que sacó; los puestos y los puntos de torneo, calculados. Se revisa, se corrige lo que haga falta y se guarda. Al guardar vuelve al anotador, o a la sala.
+- **Los nombres del anotador se emparejan solos** con las personas de la edición cuando se llaman igual, sin importar mayúsculas ni acentos («aylo» es Aylo). Si algún nombre no es de nadie, antes del formulario pregunta **«¿Quién es quién?»**: se elige a quién corresponde, o «No la sumo».
+- **La misma partida no se suma dos veces.** Después de sumarla el botón dice «Ya está en el torneo. Actualizarla»: tocarlo de nuevo abre esa misma partida con los puntos de ahora y la corrige. «Partida nueva» en el anotador empieza otra, que se suma aparte. Esto lo recuerda el teléfono desde el que se sumó.
+- **La hoja entera del anotador** queda guardada con la partida en la planilla (columna `sheet`), y de qué anotador vino (`source`). Todavía no se muestra en ninguna pantalla.
+
+MUNCHKIN no tiene el botón: su anotador dice quién ganó pero no ordena al resto, y se carga a mano.
+
+### Cómo está hecho
+
+- `src/tournament/SendToTournament.tsx` es el botón, el mismo para los tres; cada anotador le dice su juego, sus jugadores y sus puntos. `src/tournament/handoff.ts` lleva la partida del anotador al formulario y recuerda qué se sumó. `src/tournament/FromScorer.tsx` empareja los nombres y abre el formulario de siempre (`PlayForm.tsx`), ya completo.
+- En `src/screens/Scorer.tsx` y `src/screens/Bleff.tsx` se sumaron el botón y, en el anotador, un número por partida (para saber que dos toques son la misma).
+
+### Cómo se probó
+
+- `npm run lint`, `npm test` (245 de 245) y `npm run build`.
+- **En un navegador, sobre una copia local,** 26 de 26: FLIP 7 terminado con un nombre que no coincide (pregunta quién es, y sigue); el formulario abre con el juego, la edición, los puntajes, un empate en el segundo puesto con 2,5 cada una; guardar vuelve al anotador; sumarla de nuevo con una ronda más corrige la misma partida y sigue habiendo una; «Partida nueva» ofrece sumar otra; TORITO con todos los nombres conocidos va directo al formulario; la tabla cuenta las dos; sin la clave el anotador no ofrece nada ni le pregunta nada al backend; BLEFF desde el teléfono de quien creó la sala, con los tres que están en la sala; con la edición cerrada no ofrece nada.
+- Lo que ya había, otra vez sobre la misma versión: la primera tanda 58 de 58, los anotadores 36 de 36, BLEFF con cuatro teléfonos 44 de 44.
+- **No probado:** en un teléfono de verdad; ni sumar una partida por la pantalla del sitio publicado, por lo mismo que en la primera tanda.
+
 ### Lo que sigue
 
-1. **Segunda tanda, para el 2/1:** «Sumar al torneo» desde FLIP 7, TORITO y BLEFF. Las columnas `source` y `sheet` de `Plays` ya están para eso.
-2. **Tercera tanda:** lo visual de toda la app, charlado antes.
-3. Lo que quedó afuera de esta versión, más arriba.
+1. **Tercera tanda:** lo visual de toda la app, charlado antes.
+2. Lo que quedó afuera de esta versión, más arriba.

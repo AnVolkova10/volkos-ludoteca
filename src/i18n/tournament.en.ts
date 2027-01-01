@@ -109,6 +109,17 @@ export const tournamentEn = {
   bringBack: 'Bring back',
   retired: 'Retired',
 
+  send: 'Add to the tournament',
+  sendAgain: 'In the tournament already. Update it',
+  nothingHanded: 'There is no game from a scorekeeper to add.',
+  matchTitle: 'Who is who?',
+  matchHelp: (game: string) => `From the ${game} scorekeeper. Some of its names are not the name of anyone in the edition: say who each one is.`,
+  matchWho: (name: string, score: number) => `${name}, with ${score}`,
+  matchChoose: 'Choose who it is',
+  matchSkip: 'Leave them out',
+  matchContinue: 'Go on',
+  matchMissing: 'If someone is missing, add them to the edition first.',
+
   history: 'Plays',
   historyEmpty: 'No play loaded yet.',
   seeTournament: 'See the tournament',

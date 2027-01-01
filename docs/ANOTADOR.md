@@ -84,3 +84,7 @@ Pedido de Ángela: «en todos los juegos y anotadores que tengo, si alguien gana
 - Las cuentas, en `src/domain/score.ts`, con sus pruebas en `tests/score.test.mjs`.
 - La pantalla, en `src/screens/Scorer.tsx`: una página aparte que se baja solo cuando se abre.
 - Sumar otro juego es una línea en `SCORED_GAMES` y otra en `src/domain/miniApps.ts`.
+
+## Sumar la partida al torneo (1/1/2027)
+
+Con la clave en el teléfono y una edición del torneo abierta, los anotadores de FLIP 7 y de TORITO muestran **«Sumar al torneo»** desde la primera ronda: abre el formulario de una partida ya completo, con lo que sacó cada una. El detalle, en [TORNEO_APP.md](TORNEO_APP.md), «Cómo quedó la segunda tanda».

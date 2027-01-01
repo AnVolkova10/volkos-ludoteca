@@ -10,6 +10,7 @@ import { usePrefs } from '@/store/usePrefs';
 import { useTournament } from '@/store/useTournament';
 import { EventForm } from '@/tournament/EventForm';
 import { EventPage } from '@/tournament/EventPage';
+import { FromScorer } from '@/tournament/FromScorer';
 import { HomePage } from '@/tournament/HomePage';
 import { useLookup } from '@/tournament/lookup';
 import { EVENT_FORM, PEOPLE, PLAY_FORM, TOURNAMENT } from '@/tournament/paths';
@@ -82,7 +83,9 @@ export default function Tournament() {
   } else if (route.path === PLAY_FORM) {
     const existing = route.params.play ? tournament.plays.find(play => play.id === route.params.play && play.active) : undefined;
     title = existing ? t.editPlay : t.newPlay;
-    view = !canEdit ? needsKey : route.params.play && !existing ? <p className={styles.empty}>{t.notFound}</p>
+    // From a scorekeeper: the game it handed over, matched to the people of the edition and then the same form.
+    view = !canEdit ? needsKey : route.params.from === 'anotador' ? <FromScorer lookup={lookup} />
+      : route.params.play && !existing ? <p className={styles.empty}>{t.notFound}</p>
       : <PlayForm key={existing?.id ?? `new:${route.params.event ?? ''}:${route.params.game ?? ''}`} lookup={lookup} existing={existing} presetEvent={route.params.event && lookup.event(route.params.event) ? route.params.event : undefined} presetGame={/^\d+$/.test(route.params.game ?? '') ? Number(route.params.game) : undefined} />;
   } else {
     const event = eventId ? tournament.events.find(one => one.id === eventId && one.active) : undefined;
