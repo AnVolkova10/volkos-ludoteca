@@ -1,0 +1,159 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { DISCIPLINES, PERSON_COLORS, asTournament, byPlace, cleanName, dayLabel, eventsNewestFirst, freeColor, gamesOfEvent, idNumber, isDay, leadersOf, openEvent, placesFromScores, playsOfGame, pointsFromPlaces, standings, typedNumber, validPlaces, winnersOf, withRow } from '../src/domain/tournament.ts';
+import { loadBackend } from './backend/harness.mjs';
+
+// The tournament's own rules (src/domain/tournament.ts): places, points and the table of an edition.
+
+const seat = (person, color = 'red') => ({ person, color });
+const result = (person, place, points, score = null) => ({ person, score, place, points });
+let made = 0;
+const play = (gameId, results, more = {}) => ({ id: `M${(made += 1)}`, gameId, date: '2026-12-20', eventId: 'E1', results, note: '', source: 'manual', active: true, addedAt: '', ...more });
+
+// The first edition, as it was played on 20/12/2026 (docs/TORNEO_I_2026-12-20.md). P1 Ant, P2 Aylo, P3 Yani, P4 Aldi.
+const TORNEO_I = { id: 'E1', name: 'Torneo I', date: '2026-12-20', seats: ['P1', 'P2', 'P3', 'P4'].map(person => seat(person)), games: [{ gameId: 10, discipline: 'strategy' }, { gameId: 20, discipline: 'dexterity' }, { gameId: 30, discipline: 'tactics' }, { gameId: 40, discipline: 'wit' }], closed: true, active: true };
+const torneoPlays = () => [
+  play(10, [result('P1', 1, 4), result('P2', 2, 3), result('P3', 3, 2), result('P4', 4, 1)]),
+  play(20, [result('P1', 1, 4, 240), result('P4', 2, 3, 180), result('P3', 3, 2, 160), result('P2', 4, 1, 90)]),
+  play(30, [result('P1', 1, 3.5, 40), result('P3', 1, 3.5, 40), result('P2', 3, 2, 37), result('P4', 4, 1, 32)]),
+  play(40, [result('P2', 1, 4), result('P1', 2, 3), result('P3', 3, 2), result('P4', 4, 1)]),
+];
+
+test('the first takes as many points as there are players, and each place after it one fewer', () => {
+  assert.deepEqual(pointsFromPlaces([1, 2, 3, 4]), [4, 3, 2, 1]);
+  assert.deepEqual(pointsFromPlaces([3, 1, 2]), [1, 3, 2], 'in the order the players were given, not the order of the places');
+  assert.deepEqual(pointsFromPlaces([1, 2, 3, 4, 5, 6]), [6, 5, 4, 3, 2, 1], 'six at the table, as on 2/1');
+  assert.deepEqual(pointsFromPlaces([1]), [1]);
+  assert.deepEqual(pointsFromPlaces([]), []);
+});
+
+test('players who share a place share the points of the places they take up', () => {
+  assert.deepEqual(pointsFromPlaces([1, 1, 3, 4]), [3.5, 3.5, 2, 1], '5 TORRES in the first edition: Ant and Yani, 3.5 each');
+  assert.deepEqual(pointsFromPlaces([1, 2, 2, 4]), [4, 2.5, 2.5, 1]);
+  assert.deepEqual(pointsFromPlaces([1, 2, 2, 2]), [4, 2, 2, 2]);
+  assert.deepEqual(pointsFromPlaces([1, 1, 1, 1]), [2.5, 2.5, 2.5, 2.5]);
+  assert.deepEqual(pointsFromPlaces([1, 1, 2, 3]), [3.5, 3.5, 2, 1], 'places written 1, 1, 2, 3 mean the same as 1, 1, 3, 4');
+  for (const places of [[1, 2, 3, 4, 5, 6], [1, 1, 3, 3, 5, 6], [2, 2, 2, 1, 5, 5]]) {
+    assert.equal(pointsFromPlaces(places).reduce((sum, points) => sum + points, 0), 21, 'a play of six always gives out 21 points');
+  }
+});
+
+test('places come from what each one scored, and the same score is the same place', () => {
+  assert.deepEqual(placesFromScores([240, 90, 160, 180]), [1, 4, 3, 2], 'TORITO in the first edition');
+  assert.deepEqual(placesFromScores([40, 37, 40, 32]), [1, 3, 1, 4], '5 TORRES: two first, nobody second');
+  assert.deepEqual(placesFromScores([3, 1, 2], true), [3, 1, 2], 'a game won with the fewest points');
+  assert.deepEqual(placesFromScores([-5, 0]), [2, 1]);
+  assert.equal(placesFromScores([40, null, 32]), null, 'a score that was not noted is never 0: no places until it is there');
+  assert.equal(placesFromScores([]), null);
+});
+
+test('places are whole numbers from 1 to the number of players, and someone is first', () => {
+  assert.equal(validPlaces([1, 2, 3, 4]), true);
+  assert.equal(validPlaces([1, 1, 3, 4]), true);
+  assert.equal(validPlaces([2, 2, 3, 4]), false);
+  assert.equal(validPlaces([1, 2, 5]), false);
+  assert.equal(validPlaces([1, 1.5]), false);
+  assert.equal(validPlaces([]), false);
+});
+
+test('the table of the first edition comes out as it was: 14.5, 10, 9.5 and 6', () => {
+  const table = standings(TORNEO_I, torneoPlays());
+  assert.deepEqual(table.map(row => [row.person, row.rank, row.total]), [['P1', 1, 14.5], ['P2', 2, 10], ['P3', 3, 9.5], ['P4', 4, 6]]);
+  assert.deepEqual(table[0].byGame, { 10: 4, 20: 4, 30: 3.5, 40: 3 });
+  assert.deepEqual([table[0].wins, table[1].wins, table[2].wins, table[3].wins], [3, 1, 1, 0]);
+  assert.equal(table.every(row => row.played === 4), true);
+  assert.deepEqual(leadersOf(TORNEO_I, torneoPlays()), ['P1']);
+});
+
+test('the table counts only the plays of its edition that were not voided', () => {
+  const plays = [...torneoPlays(), play(10, [result('P4', 1, 4), result('P1', 2, 3)], { active: false }), play(10, [result('P4', 1, 4), result('P1', 2, 3)], { eventId: 'E2' }), play(10, [result('P4', 1, null), result('P1', 2, null)], { eventId: '' })];
+  assert.deepEqual(standings(TORNEO_I, plays).map(row => row.total), [14.5, 10, 9.5, 6]);
+});
+
+test('before any play everyone is there with nothing, and nobody leads; the same total is the same place', () => {
+  const table = standings(TORNEO_I, []);
+  assert.deepEqual(table.map(row => [row.person, row.rank, row.total, row.played]), [['P1', 1, 0, 0], ['P2', 1, 0, 0], ['P3', 1, 0, 0], ['P4', 1, 0, 0]]);
+  assert.deepEqual(leadersOf(TORNEO_I, []), []);
+  const tied = standings(TORNEO_I, [play(10, [result('P2', 1, 3.5), result('P4', 1, 3.5), result('P1', 3, 2), result('P3', 4, 1)])]);
+  assert.deepEqual(tied.map(row => [row.person, row.rank]), [['P2', 1], ['P4', 1], ['P1', 3], ['P3', 4]]);
+});
+
+test('someone a play names is in the table even when the edition does not list them, and a game outside the plan gets its column', () => {
+  const plays = [play(99, [result('P9', 1, 2), result('P1', 2, 1)])];
+  assert.deepEqual(standings(TORNEO_I, plays).map(row => row.person), ['P9', 'P1', 'P2', 'P3', 'P4']);
+  assert.deepEqual(gamesOfEvent(TORNEO_I, plays), [10, 20, 30, 40, 99]);
+});
+
+test('two plays of the same game in an edition add up in that game', () => {
+  const plays = [play(10, [result('P1', 1, 2), result('P2', 2, 1)]), play(10, [result('P1', 2, 1), result('P2', 1, 2)])];
+  assert.deepEqual(standings(TORNEO_I, plays)[0].byGame, { 10: 3 });
+});
+
+test('a game\'s history is its plays that count, newest first', () => {
+  const plays = [play(10, [result('P1', 1, null)], { id: 'M1', date: '2026-12-20' }), play(10, [result('P1', 1, null)], { id: 'M2', date: '2027-01-02' }), play(10, [result('P1', 1, null)], { id: 'M3', date: '2027-01-02' }), play(10, [result('P1', 1, null)], { id: 'M4', date: '2027-01-03', active: false }), play(20, [result('P1', 1, null)], { id: 'M5' })];
+  assert.deepEqual(playsOfGame(plays, 10).map(one => one.id), ['M3', 'M2', 'M1']);
+});
+
+test('a play reads from the first place to the last, and everyone in the first place won', () => {
+  const one = play(30, [result('P2', 3, 2), result('P1', 1, 3.5), result('P4', 4, 1), result('P3', 1, 3.5)]);
+  assert.deepEqual(byPlace(one).map(row => row.person), ['P1', 'P3', 'P2', 'P4']);
+  assert.deepEqual(winnersOf(one), ['P1', 'P3']);
+});
+
+test('the edition a new play goes to is the newest one still open', () => {
+  const events = [{ ...TORNEO_I }, { ...TORNEO_I, id: 'E2', date: '2027-01-02', closed: false }, { ...TORNEO_I, id: 'E3', date: '2027-01-17', closed: false, active: false }];
+  assert.equal(openEvent(events)?.id, 'E2');
+  assert.equal(openEvent([TORNEO_I]), null);
+  assert.deepEqual(eventsNewestFirst(events).map(event => event.id), ['E2', 'E1']);
+});
+
+test('a number is read as it is typed at the table: empty is not noted, never 0', () => {
+  assert.equal(typedNumber('3,5'), 3.5);
+  assert.equal(typedNumber(' 240 '), 240);
+  assert.equal(typedNumber('-5'), -5);
+  assert.equal(typedNumber('0'), 0);
+  assert.equal(typedNumber(''), null);
+  assert.equal(typedNumber('   '), null);
+  assert.equal(typedNumber('doce'), undefined);
+  assert.equal(typedNumber('1e5'), undefined);
+  assert.equal(typedNumber('3,5,1'), undefined);
+});
+
+test('names, ids, colours and days', () => {
+  assert.equal(cleanName('  Ant   la  roja '), 'Ant la roja');
+  assert.equal(cleanName('x'.repeat(40)).length, 24);
+  assert.equal(idNumber('P12'), 12);
+  assert.equal(freeColor([]), 'red');
+  assert.equal(freeColor(['red', 'orange']), 'yellow');
+  assert.equal(PERSON_COLORS.includes(freeColor([...PERSON_COLORS])), true, 'with every colour taken, they start over');
+  assert.equal(isDay('2026-12-20'), true);
+  assert.equal(isDay('2026-02-30'), false);
+  assert.equal(isDay('20/12/2026'), false);
+  assert.equal(dayLabel('2026-12-20', 'es'), '20/12/2026');
+  assert.equal(dayLabel('2026-12-20', 'en'), 'Dec 20, 2026');
+  assert.equal(dayLabel('someday', 'es'), 'someday');
+});
+
+test('the colours and the disciplines are the backend\'s own', () => {
+  const backend = loadBackend();
+  assert.deepEqual([...PERSON_COLORS], backend.config('PERSON_COLORS'));
+  assert.deepEqual(DISCIPLINES.map(discipline => discipline.key), backend.config('DISCIPLINES'));
+});
+
+test('what the backend answers is taken row by row: a broken row is left out, and anything else is no tournament', () => {
+  const person = { id: 'P1', name: 'Ant', color: 'red', active: true };
+  const good = play(10, [result('P1', 1, 4)]);
+  const read = asTournament({ ready: true, people: [person, { id: 'P2' }, null], events: [TORNEO_I, { ...TORNEO_I, seats: 'P1' }], plays: [good, { ...good, results: [{ person: 'P1', place: 'first' }] }] });
+  assert.deepEqual(read, { ready: true, people: [person], events: [TORNEO_I], plays: [good] });
+  assert.equal(asTournament({ people: [] }), null);
+  assert.equal(asTournament(null), null);
+  assert.equal(asTournament({ people: [], events: [], plays: [] }).ready, false);
+});
+
+test('a saved row takes the place of the one with its id, or goes at the end', () => {
+  const start = { ready: true, people: [{ id: 'P1', name: 'Ailo', color: 'green', active: true }], events: [], plays: [] };
+  const renamed = withRow(start, 'people', { id: 'P1', name: 'Aylo', color: 'green', active: true });
+  assert.deepEqual(renamed.people.map(person => person.name), ['Aylo']);
+  assert.deepEqual(withRow(renamed, 'people', { id: 'P2', name: 'Yani', color: 'purple', active: true }).people.map(person => person.id), ['P1', 'P2']);
+  assert.deepEqual(start.people[0].name, 'Ailo', 'the one before is not changed');
+});
