@@ -44,6 +44,22 @@ export const NOTE_LENGTH = 300;
 /** A name as it is kept: single spaces, no more than it may be long. */
 export const cleanName = (name: string, length = NAME_LENGTH): string => name.replace(/\s+/g, ' ').trim().slice(0, length);
 
+/** A name without what makes two spellings of it differ: capitals, accents and spaces. */
+export const plainName = (name: string): string => name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim().toLowerCase();
+
+/**
+ * Who each name typed in a scorekeeper is, among these people: the one called the same, or '' when nobody is.
+ * Nobody is given to two names.
+ */
+export function matchNames(names: string[], people: Person[]): string[] {
+  const taken = new Set<string>();
+  return names.map(name => {
+    const found = people.find(person => !taken.has(person.id) && plainName(person.name) === plainName(name));
+    if (found) taken.add(found.id);
+    return found?.id ?? '';
+  });
+}
+
 /** The number in an id: 12 for «P12». For putting rows in the order they were made. */
 export const idNumber = (id: string): number => Number(/\d+$/.exec(id)?.[0] ?? 0);
 

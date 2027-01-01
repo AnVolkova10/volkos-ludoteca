@@ -18,6 +18,12 @@ type Row = { person: string; score: string; place: string; points: string };
 const same = (a: number[], b: number[]) => a.length === b.length && a.every((value, index) => value === b[index]);
 const emptyRow = (person: string): Row => ({ person, score: '', place: '', points: '' });
 
+/**
+ * A play that comes from a scorekeeper: who played and what each one scored, the sheet it was kept on, and the
+ * number that makes it one play however many times it is sent.
+ */
+export interface FromScorer { eventId: string; rows: { person: string; score: number }[]; source: string; sheet: string; token: string; onSaved: (play: Play) => void }
+
 /** How a play that is being corrected was worked out: by itself from its results, or by hand. */
 function readPlay(play: Play, shown: (value: number | null) => string) {
   const scores = play.results.map(result => result.score);
@@ -37,7 +43,7 @@ function readPlay(play: Play, shown: (value: number | null) => string) {
  * come from the results and tournament points from the places, by themselves; what the table agreed otherwise is
  * typed over them, and then they stay as typed.
  */
-export function PlayForm({ lookup, existing, presetEvent, presetGame }: { lookup: Lookup; existing?: Play; presetEvent?: string; presetGame?: number }) {
+export function PlayForm({ lookup, existing, presetEvent, presetGame, scorer }: { lookup: Lookup; existing?: Play; presetEvent?: string; presetGame?: number; scorer?: FromScorer }) {
   const t = useT().tournament;
   const lang = useLang();
   const saving = useTournament(state => state.saving);
@@ -47,6 +53,8 @@ export function PlayForm({ lookup, existing, presetEvent, presetGame }: { lookup
   const shown = (value: number | null) => (value === null ? '' : lang === 'es' ? String(value).replace('.', ',') : String(value));
   const events = eventsNewestFirst(lookup.tournament.events);
   const [start] = useState(() => {
+    // From a scorekeeper: its players and what they scored. Places and points are worked out from that, as always.
+    if (scorer) return { eventId: existing?.eventId ?? scorer.eventId, rows: scorer.rows.map(row => ({ ...emptyRow(row.person), score: shown(row.score) })), lowWins: false, placesByHand: false, pointsByHand: false };
     if (existing) return { eventId: existing.eventId, ...readPlay(existing, shown) };
     // A new play belongs to the edition it was opened from; opened from a game, to the edition being played today.
     const live = openEvent(lookup.tournament.events);
@@ -62,7 +70,7 @@ export function PlayForm({ lookup, existing, presetEvent, presetGame }: { lookup
   const [pointsByHand, setPointsByHand] = useState(start.pointsByHand);
   const [note, setNote] = useState(existing?.note ?? '');
   const [tried, setTried] = useState(false);
-  const [token] = useState(nonce);
+  const [token] = useState(() => scorer?.token ?? nonce());
 
   const event = eventId ? lookup.event(eventId) : undefined;
   const inEvent = eventId !== '';
@@ -104,7 +112,10 @@ export function PlayForm({ lookup, existing, presetEvent, presetGame }: { lookup
     setTried(true);
     if (missing || gameId === null) return;
     const results = rows.map((row, index) => ({ person: row.person, score: scores[index] as number | null, place: placeNumbers[index], points: inEvent ? pointNumbers[index] as number : null }));
-    if (await savePlay({ id: existing?.id, gameId, date, eventId, results, note: note.trim(), ...(existing ? {} : { token }) })) done();
+    const saved = await savePlay({ id: existing?.id, gameId, date, eventId, results, note: note.trim(), ...(scorer ? { source: scorer.source, sheet: scorer.sheet } : {}), ...(existing ? {} : { token }) });
+    if (!saved) return;
+    scorer?.onSaved(saved);
+    done();
   };
   const voidPlay = async () => {
     if (existing && await savePlay({ id: existing.id, gameId: existing.gameId, date: existing.date, eventId: existing.eventId, results: existing.results, active: false })) done();

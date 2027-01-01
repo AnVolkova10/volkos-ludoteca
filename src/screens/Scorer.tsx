@@ -7,7 +7,9 @@ import { Sure } from '@/components/Sure';
 import { pageTitle } from '@/domain/format';
 import { FLIP7_NUMBERS, FLIP7_PLUS, TORITO_ANIMALS, closersOf, closes, emptyHand, emptySheet, flip7Points, isOver, isSheet, leaders, scarecrowsOf, scares, toggleNumber, toritoAnimal, toritoHolder, toritoRound, totals, withRound, withoutLastRound, type Flip7Hand, type ScoredGame, type Sheet } from '@/domain/score';
 import { useT } from '@/i18n';
+import { nonce, stored, store } from '@/live/kept';
 import { usePrefs } from '@/store/usePrefs';
+import { SendToTournament } from '@/tournament/SendToTournament';
 import shell from './Bleff.module.css';
 import styles from './Scorer.module.css';
 
@@ -35,6 +37,16 @@ const CONFETTI: Record<string, string[]> = { flip7: FLIP7_TONES, torito: Object.
 const APP_CONFETTI = ['#e2c58a', '#f4c62a', '#8fb4ff', '#f08a6a', '#f6f1e4'];
 
 const keyOf = (game: ScoredGame) => `volkoteca:score:${game.key}`;
+// The number of the game being scored on this device: the same one from its first round until a new game starts.
+// It tells the tournament that a game added twice is one game.
+const gameNumberKey = (game: ScoredGame) => `${keyOf(game)}:game`;
+function gameNumber(game: ScoredGame): string {
+  const kept = stored<string>(gameNumberKey(game));
+  if (typeof kept === 'string' && kept !== '') return kept;
+  const made = nonce();
+  store(gameNumberKey(game), made);
+  return made;
+}
 
 function readSheet(game: ScoredGame): Sheet {
   try {
@@ -285,6 +297,11 @@ export default function Scorer({ game }: { game: ScoredGame }) {
 
         {!scoring && sheet.players.length >= 2 && !over && <button type="button" className={shell.primary} onClick={open}>{t.scoreRound(sheet.rounds.length + 1)}</button>}
 
+        {/* With the key on this phone and an edition open: this game goes to the tournament without typing it again. */}
+        {started && !scoring && (
+          <SendToTournament className={over ? shell.primary : shell.secondary} game={() => ({ identity: `${game.key}:${gameNumber(game)}`, source: game.key, gameName: game.title, players: sheet.players, scores: points, sheet: JSON.stringify(sheet) })} />
+        )}
+
         {started && !scoring && (
           <>
             <details className={styles.rounds}>
@@ -321,7 +338,7 @@ export default function Scorer({ game }: { game: ScoredGame }) {
             </details>
             <div className={shell.exits}>
               <Sure className={shell.quiet} onSure={() => keep(withoutLastRound(sheet))}>{t.undo}</Sure>
-              <Sure className={shell.quiet} onSure={() => keep({ ...sheet, rounds: [], closers: [], scarecrows: [] })}>{t.newGame}</Sure>
+              <Sure className={shell.quiet} onSure={() => { store(gameNumberKey(game), null); keep({ ...sheet, rounds: [], closers: [], scarecrows: [] }); }}>{t.newGame}</Sure>
             </div>
           </>
         )}

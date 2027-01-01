@@ -111,6 +111,17 @@ export const tournamentEs: TournamentDictionary = {
   bringBack: 'Reactivar',
   retired: 'De baja',
 
+  send: 'Sumar al torneo',
+  sendAgain: 'Ya está en el torneo. Actualizarla',
+  nothingHanded: 'No hay ninguna partida de un anotador para sumar.',
+  matchTitle: '¿Quién es quién?',
+  matchHelp: (game: string) => `Del anotador de ${game}. Algunos de sus nombres no son el nombre de nadie de la edición: decí quién es cada uno.`,
+  matchWho: (name: string, score: number) => `${name}, con ${score}`,
+  matchChoose: 'Elegí quién es',
+  matchSkip: 'No la sumo',
+  matchContinue: 'Seguir',
+  matchMissing: 'Si falta alguien, primero sumala a la edición.',
+
   history: 'Partidas',
   historyEmpty: 'Todavía no se cargó ninguna partida.',
   seeTournament: 'Ver el torneo',

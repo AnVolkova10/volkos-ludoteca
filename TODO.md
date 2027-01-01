@@ -333,8 +333,13 @@ Pedido de Ángela del 1/1, con su informe y lo que contestó en [docs/TORNEO_APP
 
 **Segunda tanda, para el 2/1: «Sumar al torneo» desde los anotadores.**
 
-- [ ] Al terminar una partida de FLIP 7 o de TORITO, con una edición abierta y la clave en el teléfono, ofrecer sumarla: emparejar los nombres del anotador con las personas y guardar la partida con su hoja. **Es lo que sigue.**
-- [ ] Lo mismo desde BLEFF, en el teléfono de quien creó la sala, con los puntos que la sala muestra.
+- [x] En el anotador de FLIP 7 y en el de TORITO, con una edición abierta y la clave en el teléfono, el botón «Sumar al torneo»: abre el formulario de una partida ya completo (el juego, la edición, lo que sacó cada una), para revisar y guardar. La hoja del anotador queda guardada con la partida.
+- [x] Los nombres del anotador se emparejan solos con las personas de la edición; por los que no coinciden pregunta «¿Quién es quién?».
+- [x] Lo mismo desde BLEFF, en el teléfono de quien creó la sala, con los puntos que la sala muestra.
+- [x] La misma partida no se suma dos veces: sumarla de nuevo la corrige.
+- [x] Probado en navegador, sobre una copia local: 26 de 26, y lo anterior otra vez (58, 36 y 44). No hizo falta publicar el backend de nuevo.
+- [ ] **Ángela:** probarlo en su teléfono antes de que llegue la gente el 2/1: sumar una partida de prueba desde un anotador y anularla. **Si algo falla ese día, todo se puede cargar a mano** desde la edición.
+- [ ] **Sin pedir todavía:** mostrar en la ficha la hoja del anotador de una partida (ya se guarda).
 
 **Tercera tanda: lo visual de toda la app.** Ángela, 1/1: «quiero un poco cambiar lo visual porque siento que no me gustó cómo quedó. Haría una mezcla de cómo quedó ahora. Modo azul, espacio, con la prolijidad que usamos en el blef. Siento que lo quiero más sobrio, más moderno. Ahora quedó muy hecho con IA el diseño.»
 

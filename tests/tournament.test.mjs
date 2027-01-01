@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { DISCIPLINES, PERSON_COLORS, asTournament, byPlace, cleanName, dayLabel, eventsNewestFirst, freeColor, gamesOfEvent, idNumber, isDay, leadersOf, openEvent, placesFromScores, playsOfGame, pointsFromPlaces, standings, typedNumber, validPlaces, winnersOf, withRow } from '../src/domain/tournament.ts';
+import { DISCIPLINES, PERSON_COLORS, asTournament, byPlace, cleanName, dayLabel, eventsNewestFirst, freeColor, gamesOfEvent, idNumber, isDay, leadersOf, matchNames, openEvent, placesFromScores, plainName, playsOfGame, pointsFromPlaces, standings, typedNumber, validPlaces, winnersOf, withRow } from '../src/domain/tournament.ts';
 import { loadBackend } from './backend/harness.mjs';
 
 // The tournament's own rules (src/domain/tournament.ts): places, points and the table of an edition.
@@ -156,4 +156,12 @@ test('a saved row takes the place of the one with its id, or goes at the end', (
   assert.deepEqual(renamed.people.map(person => person.name), ['Aylo']);
   assert.deepEqual(withRow(renamed, 'people', { id: 'P2', name: 'Yani', color: 'purple', active: true }).people.map(person => person.id), ['P1', 'P2']);
   assert.deepEqual(start.people[0].name, 'Ailo', 'the one before is not changed');
+});
+
+test('a name typed in a scorekeeper is the person called the same, whatever its capitals and accents', () => {
+  const people = [{ id: 'P1', name: 'Ant', color: 'red', active: true }, { id: 'P2', name: 'Aylo', color: 'green', active: true }, { id: 'P3', name: 'Ángela M', color: 'blue', active: true }];
+  assert.deepEqual(matchNames(['ant', ' AYLO ', 'angela  m', 'Yani'], people), ['P1', 'P2', 'P3', '']);
+  assert.deepEqual(matchNames(['Ant', 'Ant'], people), ['P1', ''], 'nobody is given to two names');
+  assert.deepEqual(matchNames([], people), []);
+  assert.equal(plainName('  ÁNGELA   M '), 'angela m');
 });
