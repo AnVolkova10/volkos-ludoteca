@@ -239,8 +239,23 @@ MUNCHKIN no tiene el botón: su anotador dice quién ganó pero no ordena al res
 
 Probado: `npm run lint`, `npm test` (257 de 257) y `npm run build`; en un navegador sobre una copia local con el torneo vacío, 96 de 96 (los meses en el inicio; una partida de BLEFF cargada solo con puestos que recibe su detalle después, con la edición cerrada, y la tabla sigue igual; una partida que cambia de edición toma su día, y un día cambiado a mano se queda) y «Sumar al torneo» 35 de 35. Para volver atrás solo esto: `git revert af67097` y subir; el backend no cambió.
 
+Ángela, 2/1/2027, después de ver los cinco ejemplos:
+
+> a ver vamos a hacer un popurri de estilos me gutaron todos peeeero:
+> Volkoteca Originals jajaj amo por ahora ese jajaj en rojo
+> […]
+> ah ok la mayus su es igual pa todos
+>
+> bueno estilos me gusta mucho esto de dia y noche
+> me gusto la simpleza de carta estelas y las fuentes y el grafico tmb haceme 5 ejemplos mezclando las 2 y tmb mostrame como quedan las pantallas de estantes y 3d las 3 vistas, mientras tanto contentamoe si puedo ir anotando cosas ya que todo esto es solo visual
+
+- **La etiqueta de sus juegos:** «Volkoteca Originals», en rojo. Se crea con el alta de «Búsqueda de patitos».
+- **El id:** queda con mayúscula, igual para personas, ediciones y partidas.
+- **Lo visual:** le gustan Día y noche, y de Carta estelar la simpleza, la letra y el gráfico. Se le entregaron cinco mezclas de las dos, con las tres vistas, la ficha y el torneo, de día y de noche. Ver el [TODO](../TODO.md), «Tercera tanda».
+- **Cargar mientras tanto:** sí; las maquetas están fuera de la app y no tocan los datos ni el sitio.
+
 ### Lo que sigue
 
-1. **«Búsqueda de patitos»** y la etiqueta propia: esperan a Ángela.
-2. **Tercera tanda:** lo visual de toda la app. Los cinco ejemplos están entregados; falta que elija. No se toca ningún estilo antes.
+1. **«Búsqueda de patitos»:** espera el sí de Ángela y qué quiso decir con «que aparezca onda objeto».
+2. **Tercera tanda:** lo visual de toda la app. Las cinco mezclas están entregadas; falta que elija. No se toca ningún estilo antes.
 3. Lo que quedó afuera de esta versión, más arriba.
