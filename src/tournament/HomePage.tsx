@@ -1,7 +1,7 @@
 import { navigate } from '@/app/router';
 import { Icon } from '@/components/Icon';
 import { formatNumber } from '@/domain/format';
-import { dayLabel, eventsNewestFirst, leadersOf, newestFirst, standings, type GameEvent } from '@/domain/tournament';
+import { dayLabel, eventsByMonth, leadersOf, newestFirst, monthLabel, standings, type GameEvent } from '@/domain/tournament';
 import { useLang, useT } from '@/i18n';
 import shell from '@/screens/Bleff.module.css';
 import type { Lookup } from './lookup';
@@ -14,7 +14,9 @@ export function HomePage({ lookup, editing }: { lookup: Lookup; editing: boolean
   const t = useT().tournament;
   const lang = useLang();
   const { tournament } = lookup;
-  const events = eventsNewestFirst(tournament.events);
+  // Under the month each one was held in: two editions of January are seen as January's.
+  const months = eventsByMonth(tournament.events);
+  const events = months.flatMap(month => month.events);
   const latest = newestFirst(tournament.plays).slice(0, 5);
   const people = tournament.people.filter(person => person.active).length;
 
@@ -33,22 +35,25 @@ export function HomePage({ lookup, editing }: { lookup: Lookup; editing: boolean
       <section className={shell.card}>
         <h2 className={shell.label}>{t.editions}</h2>
         {events.length === 0 && <p className={styles.empty}>{t.noEditions}{editing ? ` ${t.noEditionsHint}` : ''}</p>}
-        {events.length > 0 && (
-          <ul className={styles.list}>
-            {events.map(event => (
-              <li key={event.id}>
-                <button type="button" className={styles.row} onClick={() => navigate(eventPath(event.id))}>
-                  <span className={styles.rowText}>
-                    <strong>{event.name}</strong>
-                    <span>{event.name !== event.id && `${event.id} · `}{dayLabel(event.date, lang)} · {t.playersCount(event.seats.length)} · <span data-closed={event.closed} className={styles.status}>{event.closed ? t.isClosed : t.isOpen}</span></span>
-                    {leading(event) && <span className={styles.leading}>{leading(event)}</span>}
-                  </span>
-                  <Icon name="next" size={18} />
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
+        {months.map(({ month, events: held }) => (
+          <div key={month} className={styles.month}>
+            <h3>{monthLabel(held[0].date, lang)}</h3>
+            <ul className={styles.list}>
+              {held.map(event => (
+                <li key={event.id}>
+                  <button type="button" className={styles.row} onClick={() => navigate(eventPath(event.id))}>
+                    <span className={styles.rowText}>
+                      <strong>{event.name}</strong>
+                      <span>{event.name !== event.id && `${event.id} · `}{dayLabel(event.date, lang)} · {t.playersCount(event.seats.length)} · <span data-closed={event.closed} className={styles.status}>{event.closed ? t.isClosed : t.isOpen}</span></span>
+                      {leading(event) && <span className={styles.leading}>{leading(event)}</span>}
+                    </span>
+                    <Icon name="next" size={18} />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
         {editing && <button type="button" className={events.length === 0 && people > 0 ? shell.primary : shell.secondary} onClick={() => navigate(EVENT_FORM)}>{t.newEdition}</button>}
       </section>
 

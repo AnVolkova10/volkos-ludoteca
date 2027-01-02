@@ -46,6 +46,11 @@
 .notice { padding: 8px 12px; border-radius: 10px; background: var(--surface); font-size: 13.500px; color: var(--muted); }
 .state { display: grid; justify-items: center; gap: 14px; padding: 56px 16px; text-align: center; font-size: 17px; font-weight: 650; color: var(--muted); }
 
+/* The editions of one month, under its name. */
+.month { display: grid; gap: 2px; }
+.month + .month { margin-top: 6px; }
+.month h3 { font-size: 15px; font-weight: 750; color: var(--ink); }
+
 .list { display: grid; margin: 0; padding: 0; list-style: none; }
 .list > li + li { border-top: 1px solid color-mix(in srgb, var(--line) 60%, transparent); }
 

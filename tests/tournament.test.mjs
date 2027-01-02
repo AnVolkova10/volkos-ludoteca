@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { DISCIPLINES, PERSON_COLORS, asTournament, byPlace, cleanName, dayLabel, detailLabels, detailOf, detailText, detailTotal, eventsNewestFirst, freeColor, nextEventNumber, seatColor, gamesOfEvent, idNumber, isDay, leadersOf, matchNames, openEvent, placesFromScores, plainName, playsOfGame, pointsFromPlaces, standings, typedNumber, validPlaces, winnersOf, withRow } from '../src/domain/tournament.ts';
+import { DISCIPLINES, PERSON_COLORS, asTournament, byPlace, cleanName, dayLabel, dayLong, detailLabels, detailOf, detailText, detailTotal, eventsByMonth, eventsNewestFirst, freeColor, monthLabel, nextEventNumber, seatColor, gamesOfEvent, idNumber, isDay, leadersOf, matchNames, openEvent, placesFromScores, plainName, playsOfGame, pointsFromPlaces, standings, typedNumber, validPlaces, winnersOf, withRow } from '../src/domain/tournament.ts';
 import { loadBackend } from './backend/harness.mjs';
 
 // The tournament's own rules (src/domain/tournament.ts): places, points and the table of an edition.
@@ -107,6 +107,12 @@ test('the edition a new play goes to is the newest one still open', () => {
   assert.deepEqual(eventsNewestFirst(events).map(event => event.id), ['T2', 'T1']);
 });
 
+test('the editions are listed under the month each one was held in, the newest month first', () => {
+  const events = [{ ...TORNEO_I }, { ...TORNEO_I, id: 'T2', date: '2027-01-02' }, { ...TORNEO_I, id: 'T3', date: '2027-01-17' }, { ...TORNEO_I, id: 'T4', date: '2027-01-30', active: false }];
+  assert.deepEqual(eventsByMonth(events).map(group => [group.month, group.events.map(event => event.id)]), [['2027-01', ['T3', 'T2']], ['2026-12', ['T1']]]);
+  assert.deepEqual(eventsByMonth([]), []);
+});
+
 test('a number is read as it is typed at the table: empty is not noted, never 0', () => {
   assert.equal(typedNumber('3,5'), 3.5);
   assert.equal(typedNumber(' 240 '), 240);
@@ -129,7 +135,13 @@ test('names, ids, colours and days', () => {
   assert.equal(isDay('2026-12-20'), true);
   assert.equal(isDay('2026-02-30'), false);
   assert.equal(isDay('20/12/2026'), false);
-  assert.equal(dayLabel('2026-12-20', 'es'), '20/12/2026');
+  assert.equal(dayLabel('2026-12-20', 'es'), '20 dic 2026', 'the month is read, in letters');
+  assert.equal(dayLabel('2027-01-02', 'es'), '2 ene 2027');
+  assert.equal(dayLong('2026-12-20', 'es'), '20 de diciembre de 2026');
+  assert.equal(dayLong('2026-12-20', 'en'), 'December 20, 2026');
+  assert.equal(dayLong('someday', 'en'), 'someday');
+  assert.equal(monthLabel('2027-01-02', 'es'), 'Enero 2027');
+  assert.equal(monthLabel('2027-01-17', 'en'), 'January 2027');
   assert.equal(dayLabel('2026-12-20', 'en'), 'Dec 20, 2026');
   assert.equal(dayLabel('someday', 'es'), 'someday');
 });

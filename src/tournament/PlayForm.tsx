@@ -125,6 +125,9 @@ export function PlayForm({ lookup, existing, presetEvent, presetGame, scorer }: 
   };
 
   const chooseEvent = (next: string) => {
+    // The day follows the edition while it is still the one the edition before gave: a game noted in a scorekeeper
+    // today and moved to last month's edition is a play of that day, not of today.
+    if (!existing && date === (lookup.event(eventId)?.date ?? today())) setDate(lookup.event(next)?.date ?? today());
     setEventId(next);
     // A new play nobody typed in yet starts over with that edition's people and day.
     if (!existing && rows.every(row => row.score === '' && row.place === '' && row.points === '')) {

@@ -277,12 +277,40 @@ export function today(now = new Date()): string {
   return `${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())}`;
 }
 
-/** A day as it is read: 20/12/2026 in Spanish, Dec 20, 2026 in English. */
+const LOCALES = { es: 'es-AR', en: 'en-US' } as const;
+const partOf = (day: string, lang: 'en' | 'es', month: 'short' | 'long') => new Date(`${day}T00:00:00Z`).toLocaleDateString(LOCALES[lang], { month, timeZone: 'UTC' }).replace('.', '');
+
+/** A day as it is read, with its month in letters: 20 dic 2026 in Spanish, Dec 20, 2026 in English. */
 export function dayLabel(day: string, lang: 'en' | 'es'): string {
   if (!isDay(day)) return day;
-  return new Date(`${day}T00:00:00Z`).toLocaleDateString(lang === 'es' ? 'es-AR' : 'en-US', lang === 'es'
-    ? { day: 'numeric', month: 'numeric', year: 'numeric', timeZone: 'UTC' }
-    : { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+  const date = Number(day.slice(8));
+  return lang === 'es' ? `${date} ${partOf(day, lang, 'short')} ${day.slice(0, 4)}` : `${partOf(day, lang, 'short')} ${date}, ${day.slice(0, 4)}`;
+}
+
+/** A day written out, for the head of an edition: 20 de diciembre de 2026, December 20, 2026. */
+export function dayLong(day: string, lang: 'en' | 'es'): string {
+  if (!isDay(day)) return day;
+  const date = Number(day.slice(8));
+  return lang === 'es' ? `${date} de ${partOf(day, lang, 'long')} de ${day.slice(0, 4)}` : `${partOf(day, lang, 'long')} ${date}, ${day.slice(0, 4)}`;
+}
+
+/** The month an edition was held in, as a heading: Enero 2027, January 2027. */
+export function monthLabel(day: string, lang: 'en' | 'es'): string {
+  if (!isDay(day)) return day;
+  const month = partOf(day, lang, 'long');
+  return `${month.charAt(0).toUpperCase()}${month.slice(1)} ${day.slice(0, 4)}`;
+}
+
+/** The editions that count, newest first, under the month each one was held in. */
+export function eventsByMonth(events: GameEvent[]): { month: string; events: GameEvent[] }[] {
+  const months: { month: string; events: GameEvent[] }[] = [];
+  for (const event of eventsNewestFirst(events)) {
+    const month = event.date.slice(0, 7);
+    const last = months[months.length - 1];
+    if (last && last.month === month) last.events.push(event);
+    else months.push({ month, events: [event] });
+  }
+  return months;
 }
 
 /** Whether what the backend answered is a tournament: only its shape, row by row, so a broken row cannot break a screen. */
