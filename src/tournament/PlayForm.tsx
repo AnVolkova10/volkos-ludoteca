@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { goBack } from '@/app/router';
 import { Icon } from '@/components/Icon';
 import { Sure } from '@/components/Sure';
-import { NOTE_LENGTH, eventsNewestFirst, isDay, openEvent, placesFromScores, pointsFromPlaces, today, typedNumber, validPlaces, type Play } from '@/domain/tournament';
+import { DETAIL_LINES, LABEL_LENGTH, NOTE_LENGTH, detailLabels, detailOf, detailText, eventsNewestFirst, isDay, openEvent, placesFromScores, plainName, pointsFromPlaces, today, typedNumber, validPlaces, type DetailLine, type Play } from '@/domain/tournament';
 import { useLang, useT } from '@/i18n';
 import { nonce } from '@/live/kept';
 import shell from '@/screens/Bleff.module.css';
@@ -15,14 +15,20 @@ import styles from './Tournament.module.css';
 /** One player of the play being loaded: what was typed for them. Place and points are only used once corrected by hand. */
 type Row = { person: string; score: string; place: string; points: string };
 
+/** A line of the detail being typed: a round, or something the game counts, and what it gave each player. */
+type Line = { label: string; cells: Record<string, string> };
+
 const same = (a: number[], b: number[]) => a.length === b.length && a.every((value, index) => value === b[index]);
 const emptyRow = (person: string): Row => ({ person, score: '', place: '', points: '' });
 
+/** The games whose score pad is known: the plain name of the game, and where the dictionary keeps its lines. */
+const SCORE_PADS: Record<string, 'wingspan'> = { wingspan: 'wingspan' };
+
 /**
- * A play that comes from a scorekeeper: who played and what each one scored, the sheet it was kept on, and the
+ * A play that comes from a scorekeeper: who played and what each one scored, how it went round by round, and the
  * number that makes it one play however many times it is sent.
  */
-export interface FromScorer { eventId: string; rows: { person: string; score: number }[]; source: string; sheet: string; token: string; onSaved: (play: Play) => void }
+export interface FromScorer { eventId: string; rows: { person: string; score: number }[]; lines: DetailLine[]; source: string; token: string; onSaved: (play: Play) => void }
 
 /** How a play that is being corrected was worked out: by itself from its results, or by hand. */
 function readPlay(play: Play, shown: (value: number | null) => string) {
@@ -68,6 +74,8 @@ export function PlayForm({ lookup, existing, presetEvent, presetGame, scorer }: 
   const [lowWins, setLowWins] = useState(start.lowWins);
   const [placesByHand, setPlacesByHand] = useState(start.placesByHand);
   const [pointsByHand, setPointsByHand] = useState(start.pointsByHand);
+  // The detail: from the scorekeeper, round by round; or what the play was noted with before.
+  const [lines, setLines] = useState<Line[]>(() => (scorer ? scorer.lines : detailOf(existing?.sheet ?? '')).map(line => ({ label: line.label, cells: Object.fromEntries(Object.entries(line.values).map(([person, value]) => [person, shown(value)])) })));
   const [note, setNote] = useState(existing?.note ?? '');
   const [tried, setTried] = useState(false);
   const [token] = useState(() => scorer?.token ?? nonce());
@@ -95,6 +103,25 @@ export function PlayForm({ lookup, existing, presetEvent, presetGame, scorer }: 
   const typePoints = (index: number, value: string) => { setPointsByHand(true); setRows(rows.map((row, at) => ({ ...row, points: at === index ? value : points[at] }))); };
   const canRecalculate = pointsByHand || (placesByHand && rows.length > 0 && scores.every(score => typeof score === 'number'));
   const recalculate = () => { if (scores.every(score => typeof score === 'number')) setPlacesByHand(false); setPointsByHand(false); };
+  // The detail. A cell that is typed puts the sum of that player's lines in their result, which can still be typed over.
+  const cellsOk = lines.every(line => rows.every(row => typedNumber(line.cells[row.person] ?? '') !== undefined));
+  const roundLike = lines.every((line, index) => line.label === t.roundLabel(index + 1));
+  const openDetail = () => {
+    const game = gameId === null ? undefined : lookup.game(gameId);
+    const pad = game ? SCORE_PADS[plainName(game.name)] : undefined;
+    const labels = pad ? t.scorePads[pad] : gameId === null ? [] : detailLabels(lookup.tournament.plays, gameId);
+    setLines((labels.length > 0 ? labels : [t.roundLabel(1)]).map(label => ({ label, cells: {} })));
+  };
+  const typeCell = (at: number, person: string, value: string) => {
+    const next = lines.map((line, index) => (index === at ? { ...line, cells: { ...line.cells, [person]: value } } : line));
+    setLines(next);
+    const typed = next.map(line => typedNumber(line.cells[person] ?? ''));
+    const noted = typed.filter((one): one is number => typeof one === 'number');
+    if (typed.includes(undefined) || noted.length === 0) return;
+    const sum = Math.round(noted.reduce((total, one) => total + one, 0) * 100) / 100;
+    setRows(rows.map(row => (row.person === person ? { ...row, score: shown(sum) } : row)));
+  };
+
   const chooseEvent = (next: string) => {
     setEventId(next);
     // A new play nobody typed in yet starts over with that edition's people and day.
@@ -105,14 +132,16 @@ export function PlayForm({ lookup, existing, presetEvent, presetGame, scorer }: 
   };
 
   const missing = gameId === null ? t.needGame : !isDay(date) ? t.needDay : rows.length === 0 ? (bench.length === 0 ? t.needPeople : t.needPlayers)
-    : !scoresOk ? t.badResult : !placesOk ? t.badPlaces(rows.length) : inEvent && !pointsOk ? t.badPoints : '';
+    : !scoresOk ? t.badResult : !cellsOk ? t.badDetail : !placesOk ? t.badPlaces(rows.length) : inEvent && !pointsOk ? t.badPoints : '';
   const done = () => goBack(eventId ? eventPath(eventId) : TOURNAMENT);
   const submit = async (submitted: FormEvent) => {
     submitted.preventDefault();
     setTried(true);
     if (missing || gameId === null) return;
     const results = rows.map((row, index) => ({ person: row.person, score: scores[index] as number | null, place: placeNumbers[index], points: inEvent ? pointNumbers[index] as number : null }));
-    const saved = await savePlay({ id: existing?.id, gameId, date, eventId, results, note: note.trim(), ...(scorer ? { source: scorer.source, sheet: scorer.sheet } : {}), ...(existing ? {} : { token }) });
+    const detail = lines.map(line => ({ label: line.label, values: Object.fromEntries(rows.flatMap(row => { const value = typedNumber(line.cells[row.person] ?? ''); return typeof value === 'number' ? [[row.person, value]] : []; })) }));
+    const sheet = detailText(detail, rows.map(row => row.person));
+    const saved = await savePlay({ id: existing?.id, gameId, date, eventId, results, note: note.trim(), sheet, ...(scorer ? { source: scorer.source } : {}), ...(existing ? {} : { token }) });
     if (!saved) return;
     scorer?.onSaved(saved);
     done();
@@ -142,7 +171,7 @@ export function PlayForm({ lookup, existing, presetEvent, presetGame, scorer }: 
           <span className={styles.select}>
             <select id="play-edition" value={eventId} onChange={changed => chooseEvent(changed.target.value)}>
               <option value="">{t.noEdition}</option>
-              {events.filter(one => !one.closed || one.id === eventId || one.id === presetEvent).map(one => <option key={one.id} value={one.id}>{one.name}</option>)}
+              {events.filter(one => !one.closed || one.id === eventId || one.id === presetEvent).map(one => <option key={one.id} value={one.id}>{one.name === one.id ? one.id : `${one.id} · ${one.name}`}</option>)}
             </select>
           </span>
         </div>
@@ -192,6 +221,38 @@ export function PlayForm({ lookup, existing, presetEvent, presetGame, scorer }: 
           </>
         )}
       </section>
+
+      {rows.length > 0 && (
+        <section className={shell.card}>
+          <h2 className={shell.label}>{t.detail}</h2>
+          {lines.length === 0 && <p className={styles.hint}>{t.detailHelp}</p>}
+          {lines.map((line, at) => (
+            <div key={at} className={styles.line}>
+              <div className={styles.lineHead}>
+                <input type="text" value={line.label} maxLength={LABEL_LENGTH} placeholder={t.linePlaceholder} autoComplete="off" aria-label={t.lineName(at + 1)} onChange={changed => setLines(lines.map((other, index) => (index === at ? { ...other, label: changed.target.value } : other)))} />
+                <button type="button" className={styles.icon} aria-label={t.removeLine(line.label || String(at + 1))} title={t.removeLine(line.label || String(at + 1))} onClick={() => setLines(lines.filter((_, index) => index !== at))}><Icon name="close" size={16} /></button>
+              </div>
+              <div className={styles.lineCells}>
+                {rows.map(row => {
+                  const name = lookup.nameOf(row.person);
+                  return (
+                    <label key={row.person} className={styles.cell}>
+                      <span><Dot color={lookup.colorOf(row.person, event)} size={9} /><span>{name}</span></span>
+                      <input type="text" inputMode="decimal" autoComplete="off" aria-label={t.cellOf(line.label || t.lineName(at + 1), name)} aria-invalid={typedNumber(line.cells[row.person] ?? '') === undefined} value={line.cells[row.person] ?? ''} onChange={changed => typeCell(at, row.person, changed.target.value)} />
+                    </label>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
+          {lines.length === 0
+            ? <button type="button" className={shell.secondary} onClick={openDetail}>{t.detailOpen}</button>
+            : <>
+              {lines.length < DETAIL_LINES && <button type="button" className={styles.small} onClick={() => setLines([...lines, { label: roundLike ? t.roundLabel(lines.length + 1) : '', cells: {} }])}>{t.addLine}</button>}
+              <p className={styles.hint}>{t.detailSums}</p>
+            </>}
+        </section>
+      )}
 
       <section className={shell.card}>
         <label className={shell.field}><span>{t.note}</span><input type="text" value={note} maxLength={NOTE_LENGTH} placeholder={t.notePlaceholder} autoComplete="off" onChange={changed => setNote(changed.target.value)} /></label>

@@ -1,10 +1,15 @@
 import { nonce, stored, store } from '@/live/kept';
 
 // A game kept by a scorekeeper, on its way to the tournament. The scorekeeper leaves it here and opens the form of a
-// play, which reads it: who played, what each one scored, and the sheet it was kept on.
+// play, which reads it: who played, what each one scored, and how it went round by round.
 
-/** `identity` names one game of one scorekeeper: sent twice, it is the same play, which the second time is corrected. */
-export interface Handoff { identity: string; source: string; gameName: string; players: string[]; scores: number[]; sheet: string }
+/** A round as the scorekeeper kept it: its name («Round 3 · Bull») and what it gave each player, in their order. */
+export interface HandoffRound { label: string; points: number[] }
+/**
+ * `identity` names one game of one scorekeeper: sent twice, it is the same play, which the second time is corrected.
+ * `rounds` is empty for a scorekeeper that only knows the totals.
+ */
+export interface Handoff { identity: string; source: string; gameName: string; players: string[]; scores: number[]; rounds: HandoffRound[] }
 /** What this device remembers of a game it sent: the number it was sent with, and the play it became. */
 export interface Sent { token: string; playId?: string }
 
@@ -15,10 +20,12 @@ const REMEMBERED = 40;
 
 function isHandoff(value: unknown): value is Handoff {
   if (typeof value !== 'object' || value === null) return false;
-  const { identity, source, gameName, players, scores, sheet } = value as Record<string, unknown>;
-  return typeof identity === 'string' && typeof source === 'string' && typeof gameName === 'string' && typeof sheet === 'string'
+  const { identity, source, gameName, players, scores, rounds } = value as Record<string, unknown>;
+  const numbers = (list: unknown, length: number) => Array.isArray(list) && list.length === length && list.every(one => typeof one === 'number' && Number.isFinite(one));
+  return typeof identity === 'string' && typeof source === 'string' && typeof gameName === 'string'
     && Array.isArray(players) && players.every(name => typeof name === 'string')
-    && Array.isArray(scores) && scores.length === players.length && scores.every(score => typeof score === 'number' && Number.isFinite(score));
+    && numbers(scores, players.length)
+    && Array.isArray(rounds) && rounds.every((round: HandoffRound | null) => typeof round === 'object' && round !== null && typeof round.label === 'string' && numbers(round.points, players.length));
 }
 
 /** The scorekeeper leaves its game for the form of a play. It lasts while the tab lives. */

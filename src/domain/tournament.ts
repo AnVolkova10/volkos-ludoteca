@@ -3,26 +3,34 @@
 // that edition's table, which is never stored: it is worked out from the plays, so correcting a play corrects it.
 // Pure: the backend keeps the rows (apps-script/Tournament.gs) and the screens only show this.
 
-/** Someone who plays. The id (P1, P2…) never changes and is never used again; the name can be corrected. */
-export interface Person { id: string; name: string; color: string; active: boolean }
+/**
+ * Someone who plays. The id (P1, P2…) never changes and is never used again; the name can be corrected. `color2` is
+ * the colour they take when theirs is not in the game or someone else has it; '' when they have none.
+ */
+export interface Person { id: string; name: string; color: string; color2: string; active: boolean }
 /** Someone in an edition, with the colour they wear in it. */
 export interface Seat { person: string; color: string }
 /** A game of an edition, in the order it is played, with the discipline it stands for ('' when none). */
 export interface Slot { gameId: number; discipline: string }
+/** An edition of the tournament. Its id is its number: T1, T2… It is chosen when the edition is made, and stays. */
 export interface GameEvent { id: string; name: string; date: string; seats: Seat[]; games: Slot[]; closed: boolean; active: boolean }
 /**
  * How one person did in a play. `score` is what the game itself counts, null when it was not noted (never 0).
  * `points` are the tournament's, null in a play that belongs to no edition.
  */
 export interface Result { person: string; score: number | null; place: number; points: number | null }
-export interface Play { id: string; gameId: number; date: string; eventId: string; results: Result[]; note: string; source: string; active: boolean; addedAt: string }
+/** `sheet`: what happened inside the play, line by line, as `detailText` writes it; '' when it was not noted. */
+export interface Play { id: string; gameId: number; date: string; eventId: string; results: Result[]; note: string; source: string; sheet: string; active: boolean; addedAt: string }
 /** `ready`: the spreadsheet has the three tabs. Without them there is nothing to read and nowhere to save. */
 export interface Tournament { ready: boolean; people: Person[]; events: GameEvent[]; plays: Play[] }
 
 export const NO_TOURNAMENT: Tournament = { ready: false, people: [], events: [], plays: [] };
 
-/** The colours a person can wear. The backend takes these and no other: a test holds the two lists together. */
-export const PERSON_COLORS = ['red', 'orange', 'yellow', 'green', 'teal', 'blue', 'purple', 'pink', 'brown', 'gray'] as const;
+/**
+ * The colours a person can wear: the ones the pieces of a game come in, and no shade of them (a light blue piece is
+ * blue). The backend takes these and no other: a test holds the two lists together.
+ */
+export const PERSON_COLORS = ['red', 'orange', 'yellow', 'green', 'blue', 'purple', 'pink', 'brown', 'black', 'white', 'gray'] as const;
 /** The nine disciplines (docs/TORNEO.md), in their order. Their names are in the dictionaries. */
 export const DISCIPLINES = [
   { key: 'dexterity', sign: '⚡' },
@@ -69,6 +77,18 @@ export function freeColor(taken: string[]): string {
 }
 
 /**
+ * The colour someone wears in an edition: their own; when someone else already wears it, their second one; and when
+ * that one is taken too, the first colour nobody wears.
+ */
+export function seatColor(person: Pick<Person, 'color' | 'color2'>, taken: string[]): string {
+  if (!taken.includes(person.color)) return person.color;
+  return person.color2 && !taken.includes(person.color2) ? person.color2 : freeColor(taken);
+}
+
+/** The number a new edition is offered: one more than the highest ever given, also to an edition that was deleted. */
+export const nextEventNumber = (events: GameEvent[]): number => 1 + Math.max(0, ...events.map(event => idNumber(event.id)));
+
+/**
  * A number as someone types it at the table: «3,5» is 3.5. Empty is null, which means «not noted» and never 0.
  * Something that is not a number is undefined, for the form to say so.
  */
@@ -109,6 +129,56 @@ export function pointsFromPlaces(places: number[]): number[] {
     start = end;
   }
   return points;
+}
+
+/**
+ * What happened inside a play, line by line: a round, or one of the things the game counts (the eggs, the bonus
+ * cards). `values` is what the line gave each player, by their id; someone it says nothing about is not in it.
+ */
+export interface DetailLine { label: string; values: Record<string, number> }
+export const LABEL_LENGTH = 60;
+export const DETAIL_LINES = 60;
+
+/** The lines kept with a play. What is not a detail (nothing, a text that broke) reads as no lines. */
+export function detailOf(sheet: string): DetailLine[] {
+  if (!sheet) return [];
+  try {
+    const kept = JSON.parse(sheet) as { lines?: unknown } | null;
+    if (typeof kept !== 'object' || kept === null || !Array.isArray(kept.lines)) return [];
+    return kept.lines.flatMap(line => {
+      if (typeof line !== 'object' || line === null) return [];
+      const { label, values } = line as Record<string, unknown>;
+      if (typeof label !== 'string' || typeof values !== 'object' || values === null) return [];
+      return [{ label, values: Object.fromEntries(Object.entries(values).filter(([, value]) => typeof value === 'number' && Number.isFinite(value))) as Record<string, number> }];
+    }).slice(0, DETAIL_LINES);
+  } catch { return []; }
+}
+
+/** The lines as they are kept: the ones that say something, and only about who played. '' when none is left. */
+export function detailText(lines: DetailLine[], players: string[]): string {
+  const kept = lines
+    .map(line => ({ label: cleanName(line.label, LABEL_LENGTH), values: Object.fromEntries(players.flatMap(person => (line.values[person] === undefined ? [] : [[person, line.values[person]]]))) }))
+    .filter(line => Object.keys(line.values).length > 0)
+    .slice(0, DETAIL_LINES);
+  return kept.length > 0 ? JSON.stringify({ lines: kept }) : '';
+}
+
+/** What the lines add up to for one player, or null when none of them says anything about that player. */
+export function detailTotal(lines: DetailLine[], person: string): number | null {
+  const values = lines.flatMap(line => line.values[person] ?? []);
+  return values.length > 0 ? Math.round(values.reduce((sum, value) => sum + value, 0) * 100) / 100 : null;
+}
+
+/**
+ * The lines the last play of a game was noted with, for the next one to start from: a game counts the same things
+ * every time. None when no play of it has a detail.
+ */
+export function detailLabels(plays: Play[], gameId: number): string[] {
+  for (const play of playsOfGame(plays, gameId)) {
+    const labels = detailOf(play.sheet).map(line => line.label);
+    if (labels.length > 0) return labels;
+  }
+  return [];
 }
 
 /** Whether places can be the places of one play: whole numbers from 1 to the number of players, and someone first. */
@@ -228,7 +298,13 @@ export function asTournament(data: unknown): Tournament | null {
   const isPlay = (row: Play) => row && text(row.id) && Number.isInteger(row.gameId) && text(row.date) && text(row.eventId) && text(row.note) && text(row.source)
     && typeof row.active === 'boolean' && text(row.addedAt)
     && Array.isArray(row.results) && row.results.every(result => result && text(result.person) && numberOrNull(result.score) && Number.isInteger(result.place) && numberOrNull(result.points));
-  return { ready: ready === true, people: (people as Person[]).filter(isPerson), events: (events as GameEvent[]).filter(isEvent), plays: (plays as Play[]).filter(isPlay) };
+  // What a backend before the second colour and the detail answers, or a copy kept from then, has neither: none.
+  return {
+    ready: ready === true,
+    people: (people as Person[]).filter(isPerson).map(row => ({ ...row, color2: text(row.color2) ? row.color2 : '' })),
+    events: (events as GameEvent[]).filter(isEvent),
+    plays: (plays as Play[]).filter(isPlay).map(row => ({ ...row, sheet: text(row.sheet) ? row.sheet : '' })),
+  };
 }
 
 /** The tournament with a saved row in its place: the one with its id swapped, or added at the end. */

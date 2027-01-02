@@ -59,17 +59,23 @@ function cellToDay(value) {
   return cellToText(value).slice(0, 10);
 }
 
+// An edition's id is T1, T2…: the number of the tournament. The first backend called them E1, E2…: a row kept
+// that way reads as T1, and is found as T1.
+function tidyId(text) {
+  return /^E[1-9]\d*$/.test(text) ? 'T' + text.slice(1) : text;
+}
+
 function personFromRow(row) {
   const id = cellToText(row.id);
   if (!/^P[1-9]\d*$/.test(id)) return null;
-  return { id: id, name: cellToText(row.name), color: cellToText(row.color), active: cellToFlag(row.active) };
+  return { id: id, name: cellToText(row.name), color: cellToText(row.color), color2: cellToText(row.color2), active: cellToFlag(row.active) };
 }
 
 function eventFromRow(row) {
-  const id = cellToText(row.id);
+  const id = tidyId(cellToText(row.id));
   const seats = seatsFromCell(row.participants);
   const games = slotsFromCell(row.games);
-  if (!/^E[1-9]\d*$/.test(id) || !seats || !games) return null;
+  if (!/^T[1-9]\d*$/.test(id) || !seats || !games) return null;
   return { id: id, name: cellToText(row.name), date: cellToDay(row.date), seats: seats, games: games, closed: cellToFlag(row.closed), active: cellToFlag(row.active) };
 }
 
@@ -82,10 +88,11 @@ function playFromRow(row) {
     id: id,
     gameId: gameId,
     date: cellToDay(row.date),
-    eventId: cellToText(row.eventId),
+    eventId: tidyId(cellToText(row.eventId)),
     results: results,
     note: cellToText(row.note),
     source: cellToText(row.source),
+    sheet: cellToText(row.sheet),
     active: cellToFlag(row.active),
     addedAt: cellToText(row.addedAt),
   };
@@ -139,14 +146,14 @@ function tournamentTab(spreadsheet, name, columns) {
 
 // The row with this id, or undefined.
 function tournamentRow(tab, id) {
-  return tab.rows.filter(function (found) { return cellToText(found.row.id) === id; })[0];
+  return tab.rows.filter(function (found) { return tidyId(cellToText(found.row.id)) === tidyId(id); })[0];
 }
 
 // The next id of a tab: the letter and one more than the highest number ever given. None is used again.
 function nextTournamentId(tab, letter) {
   let highest = 0;
   tab.rows.forEach(function (found) {
-    const match = new RegExp('^' + letter + '([1-9]\\d*)$').exec(cellToText(found.row.id));
+    const match = new RegExp('^' + letter + '([1-9]\\d*)$').exec(tidyId(cellToText(found.row.id)));
     if (match) highest = Math.max(highest, Number(match[1]));
   });
   return letter + (highest + 1);
@@ -209,11 +216,11 @@ function isNewRow(payload) {
 }
 
 // Saves the row a request describes: a new one when it has no id, the one with that id otherwise. `cells` is what
-// the row holds, already checked; `stamp`, for the tabs that keep when a row was added and changed. Answers the row
-// as it reads afterwards.
-function saveTournamentRow(tab, letter, payload, cells, stamp) {
+// the row holds, already checked; `stamp`, for the tabs that keep when a row was added and changed; `id`, the one a
+// new row was asked to have, when the tab lets it be chosen. Answers the row as it reads afterwards.
+function saveTournamentRow(tab, letter, payload, cells, stamp, id) {
   if (isNewRow(payload)) {
-    const row = Object.assign({ id: nextTournamentId(tab, letter), token: saveToken(payload) }, cells, stamp ? { addedAt: stamp, updatedAt: stamp } : {});
+    const row = Object.assign({ id: id || nextTournamentId(tab, letter), token: saveToken(payload) }, cells, stamp ? { addedAt: stamp, updatedAt: stamp } : {});
     return appendTournamentRow(tab, row);
   }
   return rewriteTournamentRow(tab, tournamentRow(tab, payload.id), Object.assign({}, cells, stamp ? { updatedAt: stamp } : {}));
@@ -235,7 +242,8 @@ function openSave(spreadsheet, payload, name, columns, notFound) {
   return { tab: tab, found: found };
 }
 
-// payload: { id?, name, color, active?, token? }. Answers { person }.
+// payload: { id?, name, color, color2?, active?, token? }. `color2` is '' for none; left out, it stays as it was.
+// Answers { person }.
 function savePerson(spreadsheet, payload) {
   const open = openSave(spreadsheet, payload, TAB_PEOPLE, PEOPLE_COLUMNS, 'person_not_found');
   if (open.issues) return { issues: open.issues, data: null };
@@ -245,14 +253,18 @@ function savePerson(spreadsheet, payload) {
   const say = function (code, message) { issues.push(createIssue('error', code, message)); };
   const name = tidyText(payload.name);
   const active = flagOr(payload.active, true);
+  // The second colour is another one: the same as the first says nothing, and is kept as none.
+  const second = payload.color2 === undefined ? cellToText(open.found ? open.found.row.color2 : '') : payload.color2;
+  const color2 = second === payload.color ? '' : second;
   if (name === '' || name.length > TOURNAMENT_LIMITS.name) say('invalid_value', 'name: va un nombre de hasta ' + TOURNAMENT_LIMITS.name + ' letras.');
   if (PERSON_COLORS.indexOf(payload.color) === -1) say('invalid_value', 'color: «' + payload.color + '» no es un color.');
+  if (color2 !== '' && PERSON_COLORS.indexOf(color2) === -1) say('invalid_value', 'color2: «' + color2 + '» no es un color.');
   if (active === null) say('invalid_value', 'active: va sí o no.');
   const taken = open.tab.rows.some(function (other) { return other !== open.found && cellToText(other.row.name).toLowerCase() === name.toLowerCase(); });
   if (name !== '' && taken) say('name_taken', 'Ya hay una persona que se llama «' + name + '».');
   if (issues.length > 0) return { issues: issues, data: null };
 
-  const row = saveTournamentRow(open.tab, 'P', payload, { name: name, color: payload.color, active: active });
+  const row = saveTournamentRow(open.tab, 'P', payload, { name: name, color: payload.color, color2: color2, active: active });
   return { issues: [], data: { person: personFromRow(row) } };
 }
 
@@ -263,8 +275,9 @@ function idsOf(spreadsheet, name) {
   return ids;
 }
 
-// payload: { id?, name, date, seats: [{ person, color }], games: [{ gameId, discipline }], closed?, active?, token? }.
-// Answers { event }.
+// payload: { id?, number?, name, date, seats: [{ person, color }], games: [{ gameId, discipline }], closed?, active?, token? }.
+// `number` is the one a new edition is asked to have: 2 makes it T2. Left out, it takes the next one. An edition
+// keeps its id for good. Answers { event }.
 function saveEvent(spreadsheet, payload) {
   const open = openSave(spreadsheet, payload, TAB_EVENTS, EVENT_COLUMNS, 'event_not_found');
   if (open.issues) return { issues: open.issues, data: null };
@@ -278,6 +291,12 @@ function saveEvent(spreadsheet, payload) {
   if (name === '' || name.length > TOURNAMENT_LIMITS.eventName) say('invalid_value', 'name: va un nombre de hasta ' + TOURNAMENT_LIMITS.eventName + ' letras.');
   if (!isDay(payload.date)) say('invalid_value', 'date: va un día, como 2026-12-20.');
   if (closed === null || active === null) say('invalid_value', 'closed y active: va sí o no.');
+  let asked = '';
+  if (!open.found && payload.number !== undefined && payload.number !== null) {
+    if (!isWholeNumber(payload.number) || payload.number < 1 || payload.number > TOURNAMENT_LIMITS.eventNumber) say('invalid_value', 'number: el número de la edición va de 1 a ' + TOURNAMENT_LIMITS.eventNumber + '.');
+    else if (tournamentRow(open.tab, 'T' + payload.number)) say('id_taken', 'Ya hay una edición T' + payload.number + '. Un número no se usa dos veces, tampoco el de una edición borrada.');
+    else asked = 'T' + payload.number;
+  }
 
   const seats = Array.isArray(payload.seats) ? payload.seats : null;
   const games = Array.isArray(payload.games) ? payload.games : null;
@@ -306,14 +325,14 @@ function saveEvent(spreadsheet, payload) {
   });
   if (issues.length > 0) return { issues: issues.slice(0, 10), data: null };
 
-  const row = saveTournamentRow(open.tab, 'E', payload, {
+  const row = saveTournamentRow(open.tab, 'T', payload, {
     name: name,
     date: payload.date,
     participants: seats.map(function (seat) { return seat.person + ':' + seat.color; }).join(' ' + LIST_SEPARATOR + ' '),
     games: games.map(function (slot) { return slot.gameId + ':' + slot.discipline; }).join(' ' + LIST_SEPARATOR + ' '),
     closed: closed,
     active: active,
-  });
+  }, null, asked);
   return { issues: [], data: { event: eventFromRow(row) } };
 }
 
@@ -336,7 +355,9 @@ function savePlay(spreadsheet, payload) {
   const source = payload.source === undefined ? (cellToText(before.source) || PLAY_SOURCES[0]) : payload.source;
   const sheet = payload.sheet === undefined ? cellToText(before.sheet) : payload.sheet;
   const active = flagOr(payload.active, true);
-  const eventId = payload.eventId === undefined || payload.eventId === null ? '' : payload.eventId;
+  // A phone that read the tournament before the editions were T1, T2… still says E1.
+  const eventId = typeof payload.eventId === 'string' ? tidyId(payload.eventId) : '';
+  if (payload.eventId !== undefined && payload.eventId !== null && typeof payload.eventId !== 'string') say('invalid_value', 'eventId: va el id de una edición, o vacío.');
   const results = Array.isArray(payload.results) ? payload.results : null;
 
   const owned = {};

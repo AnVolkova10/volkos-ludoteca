@@ -25,7 +25,7 @@ export function EventPage({ event, lookup, editing }: { event: GameEvent; lookup
     <>
       <header className={styles.head}>
         <h1>{event.name}</h1>
-        <p>{dayLabel(event.date, lang)} · <span className={styles.status} data-closed={event.closed}>{event.closed ? t.isClosed : t.isOpen}</span></p>
+        <p>{event.name !== event.id && `${event.id} · `}{dayLabel(event.date, lang)} · <span className={styles.status} data-closed={event.closed}>{event.closed ? t.isClosed : t.isOpen}</span></p>
       </header>
 
       <section className={shell.card}>

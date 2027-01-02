@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { formatNumber } from '@/domain/format';
-import { byPlace, dayLabel, type Play } from '@/domain/tournament';
+import { byPlace, dayLabel, detailOf, detailTotal, type Play } from '@/domain/tournament';
 import { useLang, useT } from '@/i18n';
 import { Dot } from './Dot';
 import type { Lookup } from './lookup';
@@ -29,7 +29,51 @@ export function PlayCard({ play, lookup, head, action }: { play: Play; lookup: L
         ))}
       </ol>
       {play.note && <p className={styles.note}>{play.note}</p>}
+      <PlayDetail play={play} lookup={lookup} />
     </div>
+  );
+}
+
+/**
+ * What happened inside a play, folded until someone wants it: a line per round, or per thing the game counts, and a
+ * column per player, in the order they finished. Nothing when the play was noted without it.
+ */
+function PlayDetail({ play, lookup }: { play: Play; lookup: Lookup }) {
+  const t = useT().tournament;
+  const lang = useLang();
+  const lines = detailOf(play.sheet);
+  if (lines.length === 0) return null;
+  const event = play.eventId ? lookup.event(play.eventId) : null;
+  const people = byPlace(play).map(result => result.person);
+  const shown = (value: number | null | undefined) => (value === null || value === undefined ? <span className={styles.none}>·</span> : formatNumber(value, lang));
+  return (
+    <details className={styles.detail}>
+      <summary>{t.detail}</summary>
+      <div className={styles.tableWrap}>
+        <table className={styles.detailTable}>
+          <thead>
+            <tr>
+              <td />
+              {people.map(person => <th key={person} scope="col"><Dot color={lookup.colorOf(person, event)} size={9} /><span>{lookup.nameOf(person)}</span></th>)}
+            </tr>
+          </thead>
+          <tbody>
+            {lines.map((line, index) => (
+              <tr key={index}>
+                <th scope="row">{line.label || t.lineName(index + 1)}</th>
+                {people.map(person => <td key={person}>{shown(line.values[person])}</td>)}
+              </tr>
+            ))}
+          </tbody>
+          <tfoot>
+            <tr>
+              <th scope="row">{t.total}</th>
+              {people.map(person => <td key={person}>{shown(detailTotal(lines, person))}</td>)}
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </details>
   );
 }
 

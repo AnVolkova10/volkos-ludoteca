@@ -1,7 +1,8 @@
 /* The tournament: under the app's night sky, with BLEFF's one quiet column (src/screens/Bleff.module.css gives the
    page, the cards, the fields and the buttons). Here, only what is the tournament's own: tables, rows and results. */
 
-/* The colour someone wears. Ten, apart enough to tell at a glance on the dark blue. */
+/* The colour someone wears: the ones the pieces of a game come in, apart enough to tell at a glance. Turquoise is
+   not offered any more: it stays for whoever was given it before. */
 .dot, .swatch { --tone: #9aa3c0; flex: none; display: inline-block; border-radius: 50%; background: var(--tone); }
 .dot[data-color='red'], .swatch[data-color='red'] { --tone: #e5645a; }
 .dot[data-color='orange'], .swatch[data-color='orange'] { --tone: #e8964a; }
@@ -12,11 +13,23 @@
 .dot[data-color='purple'], .swatch[data-color='purple'] { --tone: #a17be0; }
 .dot[data-color='pink'], .swatch[data-color='pink'] { --tone: #e07fb0; }
 .dot[data-color='brown'], .swatch[data-color='brown'] { --tone: #a9805f; }
-.dot[data-color='gray'], .swatch[data-color='gray'] { --tone: #9aa3c0; }
+.dot[data-color='gray'], .swatch[data-color='gray'] { --tone: #8f95a3; }
+.dot[data-color='black'], .swatch[data-color='black'] { --tone: #1b1d24; }
+.dot[data-color='white'], .swatch[data-color='white'] { --tone: #f6f4ee; }
+/* Black and white are lost on a page that is dark, or light: an edge the colour of the text tells them from it. */
+.dot[data-color='black'], .dot[data-color='white'] { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ink) 50%, transparent); }
+.dots { flex: none; display: flex; align-items: center; gap: 3px; }
 
+.colorField { display: grid; gap: 8px; }
+.colorLabel { font-size: 14px; font-weight: 650; color: var(--muted); }
+.colorLabel strong { color: var(--ink); }
 .swatches { display: flex; flex-wrap: wrap; gap: 10px; }
 .swatch { width: 34px; height: 34px; box-shadow: inset 0 0 0 2px rgb(0 0 0 / 0.18); }
+.swatch[data-color='black'], .swatch[data-color='white'] { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ink) 50%, transparent); }
+/* No colour: an empty ring, crossed. */
+.swatch[data-color='none'] { background: linear-gradient(135deg, transparent 46%, var(--muted) 46% 54%, transparent 54%); box-shadow: inset 0 0 0 1.5px var(--muted); }
 .swatch[aria-checked='true'] { box-shadow: 0 0 0 3px var(--bg), 0 0 0 5px var(--ink); }
+.swatch:disabled { opacity: 0.22; cursor: default; }
 
 .hero { padding: 14px 4px 2px; }
 .hero h1 { font-size: 40px; font-weight: 800; font-stretch: 78%; line-height: 1; letter-spacing: 0.01em; }
@@ -103,6 +116,11 @@ li[data-retired='true'] .who { color: var(--muted); }
 .tag { flex: none; padding: 1px 9px; border-radius: 999px; font-size: 12px; font-weight: 700; background: var(--chosen); }
 .editor { display: grid; gap: 12px; padding: 4px 0 16px; }
 .colorButton { flex: none; display: grid; place-items: center; width: 40px; height: 40px; margin-left: -10px; border-radius: 50%; }
+.colorName { flex: none; min-height: 40px; font-size: 13px; color: var(--muted); text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--muted) 45%, transparent); text-underline-offset: 3px; }
+/* The number of an edition: the T is always there, only the number is typed. */
+.numbered { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 10px; }
+.numbered > span { font-size: 24px; font-weight: 800; }
+.numbered input[aria-invalid='true'] { box-shadow: inset 0 0 0 2px var(--k-red); }
 
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .chip { min-height: 38px; padding: 5px 14px; border-radius: 999px; font-size: 14.500px; font-weight: 700; color: var(--muted); box-shadow: inset 0 0 0 1.5px var(--line); }
@@ -142,7 +160,7 @@ li[data-retired='true'] .who { color: var(--muted); }
 .entryHead { font-size: 11px; font-weight: 650; letter-spacing: 0.02em; text-transform: uppercase; text-align: center; color: var(--muted); }
 .entryName { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 16.500px; font-weight: 700; }
 .entryName span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.entryRow input {
+.entryRow input, .lineHead input, .cell input {
   width: 100%;
   min-height: 46px;
   padding: 6px 4px;
@@ -156,11 +174,34 @@ li[data-retired='true'] .who { color: var(--muted); }
 }
 /* What filled in by itself reads quieter than what was typed. */
 .entryRow input[data-auto='true'] { color: var(--muted); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--line) 55%, transparent); }
-.entryRow input[aria-invalid='true'] { box-shadow: inset 0 0 0 2px var(--k-red); }
+.entryRow input[aria-invalid='true'], .cell input[aria-invalid='true'] { box-shadow: inset 0 0 0 2px var(--k-red); }
 .entryRow .icon { width: 36px; height: 40px; }
 .bench { display: grid; gap: 8px; }
 .check { display: flex; align-items: center; gap: 10px; min-height: 40px; font-size: 15px; }
 .check input { width: 20px; height: 20px; accent-color: var(--accent); }
+
+/* The detail of a play being loaded: a line per round, or per thing the game counts, and under its name a box per
+   player. The boxes wrap, so it is the same with four players or with ten. */
+.line { display: grid; gap: 8px; padding: 12px 0 4px; border-top: 1px solid color-mix(in srgb, var(--line) 60%, transparent); }
+.line:first-of-type { padding-top: 0; border-top: 0; }
+.lineHead { display: grid; grid-template-columns: minmax(0, 1fr) 36px; align-items: center; gap: 6px; }
+.lineHead input { padding: 6px 12px; font-size: 16px; font-weight: 700; text-align: left; }
+.lineHead .icon { width: 36px; height: 40px; }
+.lineCells { display: grid; grid-template-columns: repeat(auto-fill, minmax(62px, 1fr)); gap: 8px 6px; }
+.cell { display: grid; gap: 3px; min-width: 0; }
+.cell > span { display: flex; align-items: center; gap: 4px; min-width: 0; font-size: 12px; color: var(--muted); }
+.cell > span span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cell input { min-height: 42px; }
+
+/* The detail of a play, folded under its results. */
+.detail summary { width: fit-content; padding: 6px 0; font-size: 13.500px; font-weight: 700; color: var(--muted); cursor: pointer; }
+.detailTable { width: 100%; border-collapse: collapse; font-size: 14px; }
+.detailTable th, .detailTable td { padding: 6px; text-align: center; white-space: nowrap; }
+.detailTable thead th { font-size: 12px; font-weight: 650; color: var(--muted); }
+.detailTable thead th span { margin-left: 4px; }
+.detailTable tbody tr, .detailTable tfoot tr { border-top: 1px solid color-mix(in srgb, var(--line) 60%, transparent); }
+.detailTable tbody th, .detailTable tfoot th { min-width: 92px; padding-left: 6px; text-align: left; font-weight: 600; white-space: normal; color: var(--muted); }
+.detailTable tfoot th, .detailTable tfoot td { font-weight: 800; color: var(--ink); }
 
 /* In a game's ficha. */
 .history { display: grid; gap: 12px; }

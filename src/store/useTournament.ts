@@ -15,8 +15,9 @@ const STALE_AFTER_MS = 60_000;
 type Cache = { tournament: Tournament; updatedAt: string };
 
 /** What a save sends. A row without an id is new, and carries a number of its own so that sent twice it is added once. */
-export type PersonDraft = { id?: string; name: string; color: string; active?: boolean; token?: string };
-export type EventDraft = { id?: string; name: string; date: string; seats: Seat[]; games: Slot[]; closed?: boolean; active?: boolean; token?: string };
+export type PersonDraft = { id?: string; name: string; color: string; color2?: string; active?: boolean; token?: string };
+/** `number`: the one a new edition is asked to have, 2 for T2. */
+export type EventDraft = { id?: string; number?: number; name: string; date: string; seats: Seat[]; games: Slot[]; closed?: boolean; active?: boolean; token?: string };
 export type PlayDraft = { id?: string; gameId: number; date: string; eventId: string; results: Result[]; note?: string; source?: string; sheet?: string; active?: boolean; token?: string };
 
 interface TournamentStore {

@@ -20,7 +20,7 @@ export const LAYOUT_COLUMNS = ['kind', 'gameId', 'x', 'y', 'upright'];
  * column holds text but the ones named in TOURNAMENT_NOT_TEXT, which hold true or false, or a game's number.
  */
 export const TOURNAMENT_TABS = {
-  People: ['id', 'name', 'color', 'active', 'token'],
+  People: ['id', 'name', 'color', 'active', 'token', 'color2'],
   Events: ['id', 'name', 'date', 'participants', 'games', 'closed', 'active', 'token'],
   Plays: ['id', 'gameId', 'date', 'eventId', 'results', 'note', 'source', 'sheet', 'active', 'addedAt', 'updatedAt', 'token'],
 };

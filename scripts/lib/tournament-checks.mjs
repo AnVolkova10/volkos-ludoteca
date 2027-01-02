@@ -52,15 +52,18 @@ export async function checkTournament({ ask, url, key, expect, openSheet, firstG
   try {
     const tag = randomBytes(2).toString('hex');
     const people = [];
-    for (const [name, color] of [[`zz check ${tag} a`, 'red'], [`zz check ${tag} b`, 'teal']]) {
-      const saved = await ask(url, { action: 'savePerson', payload: { name, color, token: newToken() }, key });
-      expect(`a person is added (${color})`, saved.answer?.ok === true && /^P\d+$/.test(saved.answer.data?.person?.id ?? '') && saved.answer.data.person.name === name, `${codesOf(saved)}, ${saved.took} ms`);
+    for (const [name, color, color2] of [[`zz check ${tag} a`, 'red', 'black'], [`zz check ${tag} b`, 'white', '']]) {
+      const saved = await ask(url, { action: 'savePerson', payload: { name, color, color2, token: newToken() }, key });
+      expect(`a person is added (${color}${color2 ? `, and ${color2} as a second colour` : ''})`, saved.answer?.ok === true && /^P\d+$/.test(saved.answer.data?.person?.id ?? '') && saved.answer.data.person.name === name && saved.answer.data.person.color2 === color2, `${codesOf(saved)}, ${saved.took} ms`);
       people.push(saved.answer?.data?.person);
     }
     if (people.some(person => !person)) return;
     const [a, b] = people.map(person => person.id);
     const renamed = await ask(url, { action: 'savePerson', payload: { id: b, name: `zz check ${tag} B`, color: 'blue' }, key });
     expect('a name is corrected and the id stays', renamed.answer?.data?.person?.id === b && renamed.answer.data.person.color === 'blue', codesOf(renamed));
+    const kept = await ask(url, { action: 'savePerson', payload: { id: a, name: people[0].name, color: 'red' }, key });
+    expect('a save that says nothing of the second colour keeps it', kept.answer?.data?.person?.color2 === 'black', codesOf(kept));
+    expect('a colour that is not of the list is refused (teal)', (await ask(url, { action: 'savePerson', payload: { id: b, name: `zz check ${tag} B`, color: 'teal' }, key })).answer?.errors?.[0]?.code === 'invalid_value');
     expect('a name someone else has is refused', (await ask(url, { action: 'savePerson', payload: { id: b, name: people[0].name, color: 'blue' }, key })).answer?.errors?.[0]?.code === 'name_taken');
 
     const seats = [{ person: a, color: 'red' }, { person: b, color: 'blue' }];
@@ -68,13 +71,21 @@ export async function checkTournament({ ask, url, key, expect, openSheet, firstG
     const eventId = event.answer?.data?.event?.id;
     expect('an edition is added, with who plays and its games', event.answer?.ok === true && isDeepStrictEqual(event.answer.data.event.seats, seats) && event.answer.data.event.date === '2026-12-20', `${codesOf(event)}, ${event.took} ms`);
     if (!eventId) return;
+    expect('an edition is T and its number', /^T[1-9]\d*$/.test(eventId), eventId);
+    // The number it is asked to have: the one after, which nobody has. And one that is taken is refused.
+    const asked = Number(eventId.slice(1)) + 1;
+    const second = await ask(url, { action: 'saveEvent', payload: { name: `zz check ${tag} 2`, number: asked, date: '2026-12-20', seats, games: [], token: newToken() }, key });
+    expect('an edition takes the number it is asked to have', second.answer?.data?.event?.id === `T${asked}`, codesOf(second));
+    const taken = await ask(url, { action: 'saveEvent', payload: { name: `zz check ${tag} 3`, number: asked, date: '2026-12-20', seats, games: [], token: newToken() }, key });
+    expect('a number an edition already has is refused', taken.answer?.ok === false && taken.answer.errors?.[0]?.code === 'id_taken', codesOf(taken));
 
     const results = [{ person: a, score: 40, place: 1, points: 1.5 }, { person: b, score: null, place: 1, points: 1.5 }];
     const playToken = newToken();
-    const play = await ask(url, { action: 'savePlay', payload: { gameId: firstGame, date: '2026-12-20', eventId, results, note: '12/3', token: playToken }, key });
-    expect('a play is added: a score, a score not noted and half points', play.answer?.ok === true && isDeepStrictEqual(play.answer.data.play.results, results), `${codesOf(play)}, ${play.took} ms`);
+    const sheet = JSON.stringify({ lines: [{ label: 'Ronda 1', values: { [a]: 40 } }] });
+    const play = await ask(url, { action: 'savePlay', payload: { gameId: firstGame, date: '2026-12-20', eventId, results, note: '12/3', sheet, token: playToken }, key });
+    expect('a play is added: a score, a score not noted, half points and its detail', play.answer?.ok === true && isDeepStrictEqual(play.answer.data.play.results, results) && play.answer.data.play.sheet === sheet, `${codesOf(play)}, ${play.took} ms`);
     const playId = play.answer?.data?.play?.id;
-    const twice = await ask(url, { action: 'savePlay', payload: { gameId: firstGame, date: '2026-12-20', eventId, results, note: '12/3', token: playToken }, key });
+    const twice = await ask(url, { action: 'savePlay', payload: { gameId: firstGame, date: '2026-12-20', eventId, results, note: '12/3', sheet, token: playToken }, key });
     expect('the same play sent again is the same play', twice.answer?.ok === true && twice.answer.data?.play?.id === playId, codesOf(twice));
 
     // The sheet itself, read without the backend: the cells hold text, and one row per save.
@@ -90,7 +101,7 @@ export async function checkTournament({ ask, url, key, expect, openSheet, firstG
     expect('a read never answers a token', !JSON.stringify(fresh).includes(CHECK_TOKEN));
 
     const corrected = await ask(url, { action: 'savePlay', payload: { id: playId, gameId: firstGame, date: '2026-12-21', eventId, results: [{ person: b, score: 41, place: 1, points: 2 }, { person: a, score: 40, place: 2, points: 1 }] }, key });
-    expect('a play is corrected in its own row', corrected.answer?.data?.play?.id === playId && corrected.answer.data.play.date === '2026-12-21' && corrected.answer.data.play.results[0].person === b && corrected.answer.data.play.note === '12/3', codesOf(corrected));
+    expect('a play is corrected in its own row, and keeps the note and the detail it says nothing about', corrected.answer?.data?.play?.id === playId && corrected.answer.data.play.date === '2026-12-21' && corrected.answer.data.play.results[0].person === b && corrected.answer.data.play.note === '12/3' && corrected.answer.data.play.sheet === sheet, codesOf(corrected));
     for (const [what, payload, code] of [
       ['a play for a game that does not exist is refused', { gameId: 987654, date: '2026-12-20', eventId, results }, 'game_not_found'],
       ['a play with nobody first is refused', { gameId: firstGame, date: '2026-12-20', eventId, results: results.map(result => ({ ...result, place: 2 })) }, 'invalid_value'],

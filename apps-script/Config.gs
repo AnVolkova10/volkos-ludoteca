@@ -23,20 +23,23 @@ const LAYOUT_LIMITS = { inner: [300, 6000], shelves: [1, 40], place: 100000 };
 const TAB_PEOPLE = 'People';
 const TAB_EVENTS = 'Events';
 const TAB_PLAYS = 'Plays';
-// Their ids are text and never used again: P1, E1, M1. `token` is a number the app makes up for each row it adds: a
+// Their ids are text and never used again: P1, T1, M1. `token` is a number the app makes up for each row it adds: a
 // save that arrives twice adds one row. In a cell with several things, they go joined by LIST_SEPARATOR:
 // participants is «P1:red | P2:green»; games, «60:strategy | 12:»; results, «P1:240:1:4 | P4::2:3», which is
 // person : what the game counted (empty when not noted) : place : tournament points (empty outside an edition).
-const PEOPLE_COLUMNS = ['id', 'name', 'color', 'active', 'token'];
+// `color2` is the colour a person takes when theirs is not in the game, or someone else has it; empty when none.
+// `sheet` is what happened inside a play, line by line, as the app writes it (src/domain/tournament.ts): text.
+const PEOPLE_COLUMNS = ['id', 'name', 'color', 'active', 'token', 'color2'];
 const EVENT_COLUMNS = ['id', 'name', 'date', 'participants', 'games', 'closed', 'active', 'token'];
 const PLAY_COLUMNS = ['id', 'gameId', 'date', 'eventId', 'results', 'note', 'source', 'sheet', 'active', 'addedAt', 'updatedAt', 'token'];
-// The colours a person can wear and the nine disciplines: the app's own lists (src/domain/tournament.ts).
-const PERSON_COLORS = ['red', 'orange', 'yellow', 'green', 'teal', 'blue', 'purple', 'pink', 'brown', 'gray'];
+// The colours a person can wear and the nine disciplines: the app's own lists (src/domain/tournament.ts). The
+// colours are the ones the pieces of a game come in, and no shade of them: a light blue piece is blue.
+const PERSON_COLORS = ['red', 'orange', 'yellow', 'green', 'blue', 'purple', 'pink', 'brown', 'black', 'white', 'gray'];
 const DISCIPLINES = ['dexterity', 'strategy', 'tactics', 'risk', 'wit', 'knowledge', 'logic', 'social', 'memory'];
 // Where a play came from: loaded by hand, or sent by the scorekeeper of a game.
 const PLAY_SOURCES = ['manual', 'flip7', 'torito', 'bleff'];
 // The most a row may say, so a broken request cannot fill a tab with nonsense.
-const TOURNAMENT_LIMITS = { name: 24, eventName: 60, note: 300, seats: 30, games: 30, players: 30, sheet: 20000, points: 999, score: 1000000000, token: [12, 64] };
+const TOURNAMENT_LIMITS = { name: 24, eventName: 60, note: 300, seats: 30, games: 30, players: 30, sheet: 20000, points: 999, score: 1000000000, eventNumber: 9999, token: [12, 64] };
 
 // Columns that hold a number (empty is "not loaded", never 0) and columns that hold true or false.
 // Fields.id is the one `id` that is text.

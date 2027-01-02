@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { buildSeed } from '../scripts/import/build.mjs';
 import { TOURNAMENT_TABS, seedToTabs } from '../scripts/lib/tabs.mjs';
-import { collectionTabs, differences, planTournamentTabs, readTournamentWithBackend, readWithBackend, textColumns } from '../scripts/sheets.mjs';
+import { collectionTabs, differences, planTournamentColumns, planTournamentTabs, readTournamentWithBackend, readWithBackend, textColumns } from '../scripts/sheets.mjs';
 import { corrections, exported } from './fixtures/miniExport.mjs';
 
 // The parts of `npm run sheets` that need no network: what gets the text format, and how a sheet is compared.
@@ -50,6 +50,20 @@ test('the tournament\'s tabs: only the missing ones are added, with their header
   assert.deepEqual(columnsOf(11).map(index => TOURNAMENT_TABS.Events[index]), ['id', 'name', 'date', 'participants', 'games', 'token']);
   assert.deepEqual(columnsOf(12).map(index => TOURNAMENT_TABS.Plays[index]), ['id', 'date', 'eventId', 'results', 'note', 'source', 'sheet', 'addedAt', 'updatedAt', 'token']);
   assert.deepEqual(planTournamentTabs(['People', 'Events', 'Plays']).missing, []);
+});
+
+test('a column the tournament gained is added at the end of the header of a tab that is already there, as text', () => {
+  const tabs = { People: [['id', 'name', 'color', 'active', 'token'], ['P1', 'Ant', 'red', true, '']], Events: [TOURNAMENT_TABS.Events], Plays: [TOURNAMENT_TABS.Plays] };
+  const sheets = [{ title: 'People', sheetId: 7, gridProperties: { columnCount: 5 } }, { title: 'Events', sheetId: 8, gridProperties: { columnCount: 10 } }];
+  const plan = planTournamentColumns(tabs, sheets);
+  assert.deepEqual(plan.missing, [{ title: 'People', column: 'color2', at: 6 }]);
+  assert.deepEqual(plan.headers, [{ title: 'People', row: 1, column: 6, values: [['color2']] }]);
+  assert.deepEqual(plan.grow, [{ appendDimension: { sheetId: 7, dimension: 'COLUMNS', length: 1 } }], 'the grid gets the column it lacks');
+  assert.deepEqual(plan.asText.map(request => [request.repeatCell.range.sheetId, request.repeatCell.range.startColumnIndex, request.repeatCell.range.endColumnIndex]), [[7, 5, 6]]);
+  const wide = planTournamentColumns(tabs, [{ title: 'People', sheetId: 7, gridProperties: { columnCount: 7 } }]);
+  assert.deepEqual(wide.grow, []);
+  assert.deepEqual(planTournamentColumns({ People: [TOURNAMENT_TABS.People], Events: [TOURNAMENT_TABS.Events], Plays: [TOURNAMENT_TABS.Plays] }, sheets).missing, []);
+  assert.deepEqual(planTournamentColumns({ Games: [['id']] }, sheets).missing, [], 'a tab that is not there is not its business');
 });
 
 test('the backend\'s code is given the tabs it knows, the tournament\'s among them, and no other', () => {
