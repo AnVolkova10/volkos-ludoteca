@@ -87,14 +87,18 @@ export const tournamentEs: TournamentDictionary = {
   lineName: (line: number) => `Línea ${line}`,
   linePlaceholder: 'Ronda, huevos, cartas…',
   removeLine: (line: string) => `Sacar «${line}»`,
+  subtracts: 'Resta',
+  lineSubtracts: (line: string) => `«${line}» resta lo que se escribe`,
   cellOf: (line: string, name: string) => `${line}: ${name}`,
-  detailSums: 'El resultado de cada persona es la suma de sus líneas. Si no coincide, se corrige arriba.',
+  detailSums: 'El resultado de cada persona es la suma de sus líneas. Si no coincide, se corrige arriba. Una línea con «Resta» marcado descuenta lo que se escribe en ella.',
   badDetail: 'En el detalle hay algo que no es un número.',
   roundLabel: (round: number) => `Ronda ${round}`,
   scorePads: {
     wingspan: ['Aves', 'Cartas de bonificación', 'Objetivos de final de ronda', 'Huevos', 'Comida en cartas', 'Cartas solapadas'],
     // 5 TORRES, from its rule sheet (Deep Print Games, v1.0): the three ways its towers score, and what the teardown pile takes away.
-    towers: ['Torres sin remate (1 por carta)', 'Torres con remate (2 por carta)', 'Torre principal (1 más por carta)', 'Pila de derribo (resta 1, 2, 3…)'],
+    // Short, to be read whole in a phone's field: cards in towers without a top (1 each), with a top (2 each), one more
+    // for each card of the main tower, and the teardown pile (1 for the first card, 2 for the second, 3 for the third…).
+    towers: ['Sin remate (×1)', 'Con remate (×2)', 'Principal (+1)', 'Derribo (1+2+3…)'],
   },
 
   newEditionTitle: 'Nueva edición',

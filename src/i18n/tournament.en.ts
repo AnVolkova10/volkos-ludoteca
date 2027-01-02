@@ -83,13 +83,15 @@ export const tournamentEn = {
   lineName: (line: number) => `Line ${line}`,
   linePlaceholder: 'Round, eggs, cards…',
   removeLine: (line: string) => `Remove “${line}”`,
+  subtracts: 'Subtracts',
+  lineSubtracts: (line: string) => `“${line}” takes away what is typed`,
   cellOf: (line: string, name: string) => `${line}: ${name}`,
-  detailSums: 'Each person\'s result is the sum of their lines. If it does not match, correct it above.',
+  detailSums: 'Each person\'s result is the sum of their lines. If it does not match, correct it above. A line with “Subtracts” on takes away what is typed in it.',
   badDetail: 'Something in the detail is not a number.',
   roundLabel: (round: number) => `Round ${round}`,
   scorePads: {
     wingspan: ['Birds', 'Bonus cards', 'End-of-round goals', 'Eggs', 'Food on cards', 'Tucked cards'],
-    towers: ['Towers without a top (1 per card)', 'Towers with a top (2 per card)', 'Main tower (1 more per card)', 'Teardown pile (takes 1, 2, 3…)'],
+    towers: ['No top (×1)', 'With top (×2)', 'Main tower (+1)', 'Teardown (1+2+3…)'],
   },
   badPoints: 'Tournament points are numbers, 0 or more.',
 

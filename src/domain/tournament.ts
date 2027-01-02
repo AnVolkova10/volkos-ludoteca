@@ -175,9 +175,20 @@ export function detailTotal(lines: DetailLine[], person: string): number | null 
  * it was noted by hand with a detail.
  */
 export function detailLabels(plays: Play[], gameId: number): string[] {
+  return detailShape(plays, gameId).map(line => line.label);
+}
+
+/** Whether a line of a detail takes points away: nothing in it adds, and something in it subtracts. */
+export function subtracts(line: DetailLine): boolean {
+  const values = Object.values(line.values);
+  return values.some(value => value < 0) && values.every(value => value <= 0);
+}
+
+/** The lines `detailLabels` speaks of, each with whether it took points away (the teardown pile of 5 TORRES). */
+export function detailShape(plays: Play[], gameId: number): { label: string; minus: boolean }[] {
   for (const play of playsOfGame(plays, gameId).filter(one => one.source === 'manual')) {
-    const labels = detailOf(play.sheet).map(line => line.label);
-    if (labels.length > 0) return labels;
+    const lines = detailOf(play.sheet);
+    if (lines.length > 0) return lines.map(line => ({ label: line.label, minus: subtracts(line) }));
   }
   return [];
 }

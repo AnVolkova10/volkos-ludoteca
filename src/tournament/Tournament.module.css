@@ -189,7 +189,10 @@ li[data-retired='true'] .who { color: var(--muted); }
    player. The boxes wrap, so it is the same with four players or with ten. */
 .line { display: grid; gap: 8px; padding: 12px 0 4px; border-top: 1px solid color-mix(in srgb, var(--line) 60%, transparent); }
 .line:first-of-type { padding-top: 0; border-top: 0; }
-.lineHead { display: grid; grid-template-columns: minmax(0, 1fr) 36px; align-items: center; gap: 6px; }
+.lineHead { display: grid; grid-template-columns: minmax(0, 1fr) auto 36px; align-items: center; gap: 6px; }
+/* «Resta»: on, the line takes away what is typed in it. */
+.lineHead .small { color: var(--muted); }
+.lineHead .small[aria-pressed='true'] { background: var(--ink); color: var(--bg); box-shadow: none; }
 .lineHead input { padding: 6px 12px; font-size: 16px; font-weight: 700; text-align: left; }
 .lineHead .icon { width: 36px; height: 40px; }
 .lineCells { display: grid; grid-template-columns: repeat(auto-fill, minmax(62px, 1fr)); gap: 8px 6px; }

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { DISCIPLINES, PERSON_COLORS, asTournament, byPlace, cleanName, dayLabel, dayLong, detailLabels, detailOf, detailText, detailTotal, eventsByMonth, eventsNewestFirst, freeColor, monthLabel, nextEventNumber, seatColor, gamesOfEvent, idNumber, isDay, leadersOf, matchNames, openEvent, placesFromScores, plainName, playsOfGame, pointsFromPlaces, standings, typedNumber, validPlaces, winnersOf, withRow } from '../src/domain/tournament.ts';
+import { DISCIPLINES, PERSON_COLORS, asTournament, byPlace, cleanName, dayLabel, dayLong, detailLabels, detailOf, detailShape, detailText, detailTotal, eventsByMonth, eventsNewestFirst, freeColor, monthLabel, nextEventNumber, seatColor, gamesOfEvent, idNumber, isDay, leadersOf, matchNames, openEvent, placesFromScores, plainName, playsOfGame, pointsFromPlaces, standings, subtracts, typedNumber, validPlaces, winnersOf, withRow } from '../src/domain/tournament.ts';
 import { loadBackend } from './backend/harness.mjs';
 
 // The tournament's own rules (src/domain/tournament.ts): places, points and the table of an edition.
@@ -209,6 +209,17 @@ test('the next play of a game starts from the lines its last play was noted with
   ];
   assert.deepEqual(detailLabels(plays, 10), ['Aves', 'Huevos', 'Néctar'], 'the newest noted by hand that has one: not a voided play, nor the rounds a scorekeeper sent');
   assert.deepEqual(detailLabels(plays, 30), []);
+});
+
+test('a line of a detail that only takes points away is one that subtracts, and the next play of the game knows it', () => {
+  assert.equal(subtracts({ label: 'Derribo', values: { P1: -3, P2: 0 } }), true);
+  assert.equal(subtracts({ label: 'Derribo', values: { P1: 0, P2: 0 } }), false, 'nothing taken away yet: it is not known to subtract');
+  assert.equal(subtracts({ label: 'Ronda 2', values: { P1: -10, P2: 40 } }), false, 'a round where someone lost points is still a round');
+  assert.equal(subtracts({ label: 'Vacía', values: {} }), false);
+  const sheet = detailText([{ label: 'Torres', values: { P1: 43, P2: 40 } }, { label: 'Derribo', values: { P1: -3, P2: 0 } }], ['P1', 'P2']);
+  const towers = [{ ...play(30, [result('P1', 1, 2), result('P2', 2, 1)]), id: 'M9', sheet, source: 'manual' }];
+  assert.deepEqual(detailShape(towers, 30), [{ label: 'Torres', minus: false }, { label: 'Derribo', minus: true }]);
+  assert.deepEqual(detailShape(towers, 10), []);
 });
 
 test('a saved row takes the place of the one with its id, or goes at the end', () => {

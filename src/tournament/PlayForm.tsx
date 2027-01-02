@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { goBack } from '@/app/router';
 import { Icon } from '@/components/Icon';
 import { Sure } from '@/components/Sure';
-import { DETAIL_LINES, LABEL_LENGTH, NOTE_LENGTH, detailLabels, detailOf, detailText, eventsNewestFirst, isDay, openEvent, placesFromScores, plainName, pointsFromPlaces, today, typedNumber, validPlaces, type DetailLine, type Play } from '@/domain/tournament';
+import { DETAIL_LINES, LABEL_LENGTH, NOTE_LENGTH, detailOf, detailShape, detailText, eventsNewestFirst, isDay, openEvent, placesFromScores, plainName, pointsFromPlaces, subtracts, today, typedNumber, validPlaces, type DetailLine, type Play } from '@/domain/tournament';
 import { useLang, useT } from '@/i18n';
 import { nonce } from '@/live/kept';
 import shell from '@/screens/Bleff.module.css';
@@ -16,13 +16,16 @@ import styles from './Tournament.module.css';
 type Row = { person: string; score: string; place: string; points: string };
 
 /** A line of the detail being typed: a round, or something the game counts, and what it gave each player. */
-type Line = { label: string; cells: Record<string, string> };
+/** `minus`: the line takes away what is typed in it, so nobody has to find a minus sign on a phone's number keys. */
+type Line = { label: string; cells: Record<string, string>; minus: boolean };
 
 const same = (a: number[], b: number[]) => a.length === b.length && a.every((value, index) => value === b[index]);
 const emptyRow = (person: string): Row => ({ person, score: '', place: '', points: '' });
 
 /** The games whose score pad is known: the plain name of the game, and where the dictionary keeps its lines. */
 const SCORE_PADS: Record<string, 'wingspan' | 'towers'> = { wingspan: 'wingspan', '5 torres': 'towers', '5 towers': 'towers' };
+/** Which lines of a pad take points away: the teardown pile of 5 TORRES. */
+const PAD_MINUS: Record<'wingspan' | 'towers', number[]> = { wingspan: [], towers: [3] };
 
 /**
  * A play that comes from a scorekeeper: who played and what each one scored, how it went round by round, and the
@@ -75,7 +78,7 @@ export function PlayForm({ lookup, existing, presetEvent, presetGame, scorer }: 
   const [placesByHand, setPlacesByHand] = useState(start.placesByHand);
   const [pointsByHand, setPointsByHand] = useState(start.pointsByHand);
   // The detail: from the scorekeeper, round by round; or what the play was noted with before.
-  const [lines, setLines] = useState<Line[]>(() => (scorer ? scorer.lines : detailOf(existing?.sheet ?? '')).map(line => ({ label: line.label, cells: Object.fromEntries(Object.entries(line.values).map(([person, value]) => [person, shown(value)])) })));
+  const [lines, setLines] = useState<Line[]>(() => (scorer ? scorer.lines : detailOf(existing?.sheet ?? '')).map(line => { const minus = subtracts(line); return { label: line.label, minus, cells: Object.fromEntries(Object.entries(line.values).map(([person, value]) => [person, shown(minus ? Math.abs(value) : value)])) }; }));
   const [note, setNote] = useState(existing?.note ?? '');
   const [tried, setTried] = useState(false);
   const [token] = useState(() => scorer?.token ?? nonce());
@@ -106,22 +109,35 @@ export function PlayForm({ lookup, existing, presetEvent, presetGame, scorer }: 
   // The detail. A cell that is typed puts the sum of that player's lines in their result, which can still be typed over.
   const cellsOk = lines.every(line => rows.every(row => typedNumber(line.cells[row.person] ?? '') !== undefined));
   const roundLike = lines.every((line, index) => line.label === t.roundLabel(index + 1));
+  // What a cell is worth: as typed, or taken away when its line subtracts (with or without a minus sign typed).
+  const worth = (line: Line, person: string) => { const typed = typedNumber(line.cells[person] ?? ''); return typeof typed === 'number' && line.minus ? -Math.abs(typed) : typed; };
   const openDetail = () => {
     const game = gameId === null ? undefined : lookup.game(gameId);
     const pad = game ? SCORE_PADS[plainName(game.name)] : undefined;
     // The lines its last play was noted with, which may have one more than the pad (an expansion's); else the pad.
-    const before = gameId === null ? [] : detailLabels(lookup.tournament.plays, gameId);
-    const labels = before.length > 0 ? before : pad ? t.scorePads[pad] : [t.roundLabel(1)];
-    setLines(labels.map(label => ({ label, cells: {} })));
+    const before = gameId === null ? [] : detailShape(lookup.tournament.plays, gameId);
+    const shape = before.length > 0 ? before : pad ? t.scorePads[pad].map((label, at) => ({ label, minus: PAD_MINUS[pad].includes(at) })) : [{ label: t.roundLabel(1), minus: false }];
+    setLines(shape.map(line => ({ ...line, cells: {} })));
+  };
+  // The sum of each of these players' lines goes to their result, which can still be typed over.
+  const fill = (next: Line[], people: string[]) => {
+    setRows(rows.map(row => {
+      if (!people.includes(row.person)) return row;
+      const values = next.map(line => worth(line, row.person));
+      const noted = values.filter((one): one is number => typeof one === 'number');
+      if (values.includes(undefined) || noted.length === 0) return row;
+      return { ...row, score: shown(Math.round(noted.reduce((total, one) => total + one, 0) * 100) / 100) };
+    }));
   };
   const typeCell = (at: number, person: string, value: string) => {
     const next = lines.map((line, index) => (index === at ? { ...line, cells: { ...line.cells, [person]: value } } : line));
     setLines(next);
-    const typed = next.map(line => typedNumber(line.cells[person] ?? ''));
-    const noted = typed.filter((one): one is number => typeof one === 'number');
-    if (typed.includes(undefined) || noted.length === 0) return;
-    const sum = Math.round(noted.reduce((total, one) => total + one, 0) * 100) / 100;
-    setRows(rows.map(row => (row.person === person ? { ...row, score: shown(sum) } : row)));
+    fill(next, [person]);
+  };
+  const toggleMinus = (at: number) => {
+    const next = lines.map((line, index) => (index === at ? { ...line, minus: !line.minus } : line));
+    setLines(next);
+    fill(next, rows.map(row => row.person));
   };
 
   const chooseEvent = (next: string) => {
@@ -144,7 +160,7 @@ export function PlayForm({ lookup, existing, presetEvent, presetGame, scorer }: 
     setTried(true);
     if (missing || gameId === null) return;
     const results = rows.map((row, index) => ({ person: row.person, score: scores[index] as number | null, place: placeNumbers[index], points: inEvent ? pointNumbers[index] as number : null }));
-    const detail = lines.map(line => ({ label: line.label, values: Object.fromEntries(rows.flatMap(row => { const value = typedNumber(line.cells[row.person] ?? ''); return typeof value === 'number' ? [[row.person, value]] : []; })) }));
+    const detail = lines.map(line => ({ label: line.label, values: Object.fromEntries(rows.flatMap(row => { const value = worth(line, row.person); return typeof value === 'number' ? [[row.person, value]] : []; })) }));
     const sheet = detailText(detail, rows.map(row => row.person));
     const saved = await savePlay({ id: existing?.id, gameId, date, eventId, results, note: note.trim(), sheet, ...(scorer ? { source: scorer.source } : {}), ...(existing ? {} : { token }) });
     if (!saved) return;
@@ -235,6 +251,7 @@ export function PlayForm({ lookup, existing, presetEvent, presetGame, scorer }: 
             <div key={at} className={styles.line}>
               <div className={styles.lineHead}>
                 <input type="text" value={line.label} maxLength={LABEL_LENGTH} placeholder={t.linePlaceholder} autoComplete="off" aria-label={t.lineName(at + 1)} onChange={changed => setLines(lines.map((other, index) => (index === at ? { ...other, label: changed.target.value } : other)))} />
+                <button type="button" className={styles.small} aria-pressed={line.minus} aria-label={t.lineSubtracts(line.label || t.lineName(at + 1))} title={t.lineSubtracts(line.label || t.lineName(at + 1))} onClick={() => toggleMinus(at)}>{t.subtracts}</button>
                 <button type="button" className={styles.icon} aria-label={t.removeLine(line.label || String(at + 1))} title={t.removeLine(line.label || String(at + 1))} onClick={() => setLines(lines.filter((_, index) => index !== at))}><Icon name="close" size={16} /></button>
               </div>
               <div className={styles.lineCells}>
@@ -253,7 +270,7 @@ export function PlayForm({ lookup, existing, presetEvent, presetGame, scorer }: 
           {lines.length === 0
             ? <button type="button" className={shell.secondary} onClick={openDetail}>{t.detailOpen}</button>
             : <>
-              {lines.length < DETAIL_LINES && <button type="button" className={styles.small} onClick={() => setLines([...lines, { label: roundLike ? t.roundLabel(lines.length + 1) : '', cells: {} }])}>{t.addLine}</button>}
+              {lines.length < DETAIL_LINES && <button type="button" className={styles.small} onClick={() => setLines([...lines, { label: roundLike ? t.roundLabel(lines.length + 1) : '', cells: {}, minus: false }])}>{t.addLine}</button>}
               <p className={styles.hint}>{t.detailSums}</p>
             </>}
         </section>
