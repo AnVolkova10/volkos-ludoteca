@@ -340,12 +340,28 @@ Pedido de Ángela del 1/1, con su informe y lo que contestó en [docs/TORNEO_APP
 - [x] Probado en navegador, sobre una copia local: 26 de 26, y lo anterior otra vez (58, 36 y 44). No hizo falta publicar el backend de nuevo.
 - [x] **Publicada el 1/1/2027** (la unión, `26f0e8e`; para volver atrás solo esta tanda, `git revert -m 1 26f0e8e`). En el sitio publicado BLEFF y los anotadores siguen andando (44 de 44, 36 de 36). El botón no se vio ahí: aparece solo con una edición abierta, y la planilla todavía no tiene ninguna.
 - [ ] **Ángela:** probarlo en su teléfono antes de que llegue la gente el 2/1: sumar una partida de prueba desde un anotador y anularla. **Si algo falla ese día, todo se puede cargar a mano** desde la edición.
-- [ ] **Sin pedir todavía:** mostrar en la ficha la hoja del anotador de una partida (ya se guarda).
+- [x] Mostrar en la ficha cómo fue una partida sumada desde un anotador (1/1, a la noche): sus rondas van como el detalle de la partida. Ver «Ajustes del 1/1 a la noche», abajo.
 - [ ] **Sin pedir todavía:** que «Terminar la partida» de BLEFF avise, a quien tiene la clave y una edición abierta, que los puntos se van a perder si no los sumó. Hoy hay que sumar antes de terminar.
+
+**Ajustes del 1/1 a la noche.** Pedidos de Ángela después de probarlo; sus palabras, en [docs/TORNEO_APP.md](docs/TORNEO_APP.md), «Los ajustes del 1/1 a la noche».
+
+- [x] Los colores son los de las fichas de un juego: entran negro y blanco, sale el turquesa («el celeste del Wingspan es azul: no inventemos»). Once: rojo, naranja, amarillo, verde, azul, violeta, rosa, marrón, negro, blanco y gris. Se revisaron HUES AND CUES, Catan, Carcassonne, Ticket to Ride y Wingspan: ningún color de sus fichas queda afuera. **No verificado:** la lista completa de los diez de HUES AND CUES; su reglamento nombra seis.
+- [x] Cada persona puede tener un segundo color. **Cómo lo entendió Claude:** es el que lleva cuando el suyo no está en el juego o ya lo tiene otra persona; al sentarse en una edición con su color ocupado, toma el segundo. Si Ángela quería otra cosa (los dos colores siempre a la vista, por ejemplo), se cambia.
+- [x] El color se elige de la lista entera, con su nombre al lado, también en la edición (antes un toque pasaba al color siguiente, y no se notaba que se podía elegir).
+- [x] Cada edición tiene su id: `T1`, `T2`… Es el número del torneo; se propone al armarla (el siguiente), se puede escribir otro, y no cambia más. El nombre sí se cambia. Un número no se usa dos veces, tampoco el de una edición borrada: una edición de prueba conviene hacerla con un número alto (`T99`).
+- [x] El detalle de una partida: una línea por ronda o por cosa que cuenta el juego, y un valor por persona. El resultado de cada una es la suma de sus líneas. Se ve plegado debajo de cada partida, en la edición y en la ficha.
+- [x] Wingspan abre con las seis líneas de su hoja. Un juego sin hoja conocida arranca con «Ronda 1» y las líneas se nombran a mano; su partida siguiente arranca con las mismas líneas. **No verificado:** los nombres de las líneas de Wingspan en la edición en castellano (son una propuesta, y se pueden escribir encima). **Sin hoja propia:** 5 TORRES (no se consiguió el reglamento oficial), TORITO y FLIP 7 (son por rondas) y BLEFF (la sala solo guarda los puntos).
+- [x] FLIP 7 y TORITO mandan sus rondas como detalle al sumarse al torneo; TORITO, con el animal de cada ronda.
+- [x] La planilla: una columna nueva, `color2`, en `People` (`npm run sheets -- add-tournament-tabs`, que ahora también agrega una columna que falta, con copia antes). El backend, versión 15.
+- [x] Probado: 256 pruebas; en navegador sobre una copia local, 87 de 87 y 35 de 35; las verificaciones del backend en la dirección temporal y en el vivo; en el sitio publicado, solo mirando, 10 de 10, y los anotadores y BLEFF como antes (36 y 44).
+- [ ] **Espera a Ángela:** «BÚSQUEDA DEL PATITO» como juego 115 de la colección. Está la vista previa, sin escribir nada (`.data/busqueda-del-patito.json`); falta su visto bueno, porque queda en la colección para siempre y aparece en la biblioteca.
+- [ ] **Sin pedir todavía:** en un iPhone el teclado de números no tiene signo menos: una línea que resta (el derribo de 5 TORRES) no se podría escribir ahí. No se probó en un teléfono de verdad.
+
+**Para volver atrás solo estos ajustes:** la app, `git revert -m 1 048bcde` y subir; el backend, `npm run backend:release -- promote 14`. La columna `color2` puede quedar: el backend anterior no la mira.
 
 **Tercera tanda: lo visual de toda la app.** Ángela, 1/1: «quiero un poco cambiar lo visual porque siento que no me gustó cómo quedó. Haría una mezcla de cómo quedó ahora. Modo azul, espacio, con la prolijidad que usamos en el blef. Siento que lo quiero más sobrio, más moderno. Ahora quedó muy hecho con IA el diseño.»
 
-- [ ] **Se charla antes de tocar nada.** Las pantallas del torneo ya salieron con esa idea (el azul y el cielo de la app, la columna de BLEFF), sin cambiar nada de lo que había.
+- [ ] **Se charla antes de tocar nada.** Las pantallas del torneo ya salieron con esa idea (el azul y el cielo de la app, la columna de BLEFF), sin cambiar nada de lo que había. El 1/1 a la noche pidió cinco opciones para elegir: Claude se las pasó en el chat, como charla, sin tocar ningún estilo.
 
 - [x] **Publicado el 1/1/2027:** el backend (versión 14) y la app (la unión de `torneo` en `main`, `4bb070e`). En el sitio publicado se miró sin cargar nada: el torneo abre vacío, pide la clave para cargar, y BLEFF y los anotadores siguen andando (44 de 44, 36 de 36).
 

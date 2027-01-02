@@ -28,11 +28,11 @@ Estado: el nombre, **Volkoteca**, lo decidió Ángela el 19/12/2026. El formato 
 | El anotador de MUNCHKIN (29/12), en inglés | `#/anotador/munchkin` | MUNCHKIN scorekeeper · Volkoteca | La de la colección |
 | El torneo (1/1/2027), en castellano | `#/torneo` | Torneo · Volkoteca | La de la colección |
 | El torneo, en inglés | `#/torneo` | Tournament · Volkoteca | La de la colección |
-| Una edición del torneo, en los dos idiomas | `#/torneo/E1` | `<nombre de la edición>` · Volkoteca, por ejemplo «Torneo I · Volkoteca» | La de la colección |
+| Una edición del torneo, en los dos idiomas | `#/torneo/T1` | `<nombre de la edición>` · Volkoteca, por ejemplo «Torneo I · Volkoteca» | La de la colección |
 | Las personas del torneo, en castellano | `#/torneo/personas` | Personas · Volkoteca | La de la colección |
 | Las personas del torneo, en inglés | `#/torneo/personas` | People · Volkoteca | La de la colección |
-| Armar o editar una edición, en castellano | `#/torneo/edicion`, `#/torneo/edicion?id=E1` | Nueva edición · Volkoteca, o Editar la edición · Volkoteca | La de la colección |
-| Armar o editar una edición, en inglés | `#/torneo/edicion`, `#/torneo/edicion?id=E1` | New edition · Volkoteca, o Edit the edition · Volkoteca | La de la colección |
+| Armar o editar una edición, en castellano | `#/torneo/edicion`, `#/torneo/edicion?id=T1` | Nueva edición · Volkoteca, o Editar la edición · Volkoteca | La de la colección |
+| Armar o editar una edición, en inglés | `#/torneo/edicion`, `#/torneo/edicion?id=T1` | New edition · Volkoteca, o Edit the edition · Volkoteca | La de la colección |
 | Cargar o corregir una partida, en castellano | `#/torneo/partida` | Cargar una partida · Volkoteca, o Corregir la partida · Volkoteca | La de la colección |
 | Cargar o corregir una partida, en inglés | `#/torneo/partida` | Load a play · Volkoteca, o Correct the play · Volkoteca | La de la colección |
 | Sumar al torneo una partida de un anotador, en los dos idiomas | `#/torneo/partida?from=anotador` | Los de cargar o corregir una partida, también mientras pregunta «¿Quién es quién?» | La de la colección |

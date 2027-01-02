@@ -12,7 +12,7 @@ La base es una planilla de Google leída y escrita por un Apps Script, como en v
 | `Fields` | campo | `id`, `label`, `labelEs`, `type`, `group`, `order`, `optionSet`, `min`, `max`, `step`, `help`, `active` |
 | `Options` | opción de una lista | `set`, `label`, `labelEs`, `color`, `order`, `none`, `active` |
 | `Related` | expansión, reimplementación o secuela | `id`, `gameId`, `category`, `name`, `year`, `status`, `note`, `link`, `order` |
-| `People` | persona que juega (desde el 1/1/2027) | `id`, `name`, `color`, `active`, `token` |
+| `People` | persona que juega (desde el 1/1/2027) | `id`, `name`, `color`, `active`, `token`, `color2` |
 | `Events` | edición del torneo (desde el 1/1/2027) | `id`, `name`, `date`, `participants`, `games`, `closed`, `active`, `token` |
 | `Plays` | partida (desde el 1/1/2027) | `id`, `gameId`, `date`, `eventId`, `results`, `note`, `source`, `sheet`, `active`, `addedAt`, `updatedAt`, `token` |
 | `Notes` | texto largo de un juego | `gameId`, `text`, `updatedAt` |
@@ -122,16 +122,17 @@ Nueve relacionados ya son juegos de la colección (UNO FLIP!, Azul Duel, CLAIM 2
 
 | Pestaña | Columna | Qué guarda |
 |---|---|---|
-| las tres | `id` | Texto, fijo, y no se reusa: `P1` una persona, `E1` una edición, `M1` una partida. Lo pone el backend: el siguiente al más alto |
+| las tres | `id` | Texto, fijo, y no se reusa: `P1` una persona, `T1` una edición, `M1` una partida. Lo pone el backend: el siguiente al más alto. El de una edición es el número del torneo y se puede elegir al armarla. Una edición guardada como `E1` por el primer backend se lee como `T1` |
 | las tres | `active` | Una fila nunca se borra: una persona que ya no viene, una edición o una partida cargada por error quedan con esto apagado |
 | las tres | `token` | Un número que inventa la app para cada fila que agrega. Un guardado que llega dos veces agrega una sola fila. No se muestra ni se devuelve |
-| `People` | `name`, `color` | El nombre corto con que se la anota (hasta 24 letras, sin repetir) y su color: `red`, `orange`, `yellow`, `green`, `teal`, `blue`, `purple`, `pink`, `brown` o `gray` |
+| `People` | `name`, `color` | El nombre corto con que se la anota (hasta 24 letras, sin repetir) y su color, uno de los de las fichas de un juego: `red`, `orange`, `yellow`, `green`, `blue`, `purple`, `pink`, `brown`, `black`, `white` o `gray` |
+| `People` | `color2` | Su segundo color, de la misma lista, o vacío: el que lleva cuando el suyo no está o lo tiene otra persona. Columna agregada el 1/1/2027, al final |
 | `Events` | `name`, `date`, `closed` | El nombre («Torneo II»), el día como `2026-12-20`, y si ya se cerró |
 | `Events` | `participants` | Quiénes participan, cada una con el color que lleva en esa edición: `P1:red \| P2:green` |
 | `Events` | `games` | Los juegos en orden, cada uno con su disciplina o sin ninguna: `60:strategy \| 12:`. Las nueve disciplinas: `dexterity`, `strategy`, `tactics`, `risk`, `wit`, `knowledge`, `logic`, `social`, `memory` |
 | `Plays` | `gameId`, `date`, `eventId` | El juego, el día, y la edición (vacío en una partida suelta) |
 | `Plays` | `results` | Cómo salió cada persona: `P1:240:1:4 \| P4::2:3`, que es persona : lo que sacó en el juego : puesto : puntos de torneo. Lo que sacó va vacío cuando no se anotó, y **nunca es 0**; los puntos van vacíos en una partida suelta |
-| `Plays` | `note`, `source`, `sheet` | Una nota («Se jugó a 200»); de dónde vino (`manual`, o el anotador: `flip7`, `torito`, `bleff`); y la hoja entera del anotador, como texto, cuando vino de uno |
+| `Plays` | `note`, `source`, `sheet` | Una nota («Se jugó a 200»); de dónde vino (`manual`, o el anotador: `flip7`, `torito`, `bleff`); y el detalle de la partida, como texto: `{"lines":[{"label":"Huevos","values":{"P1":9,"P2":11}}]}`, una línea por ronda o por cosa que cuenta el juego, con lo que le dio a cada persona. Vacío cuando no se anotó. El backend lo guarda como viene y lo contesta al leer |
 | `Plays` | `addedAt`, `updatedAt` | Cuándo se cargó y cuándo se corrigió |
 
 Todas las columnas son de texto plano salvo `active`, `closed` y `gameId`: un día escrito `2026-12-20` tiene que seguir siendo ese texto.

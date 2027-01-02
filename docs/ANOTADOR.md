@@ -87,4 +87,4 @@ Pedido de Ángela: «en todos los juegos y anotadores que tengo, si alguien gana
 
 ## Sumar la partida al torneo (1/1/2027)
 
-Con la clave en el teléfono y una edición del torneo abierta, los anotadores de FLIP 7 y de TORITO muestran **«Sumar al torneo»** desde la primera ronda: abre el formulario de una partida ya completo, con lo que sacó cada una. El detalle, en [TORNEO_APP.md](TORNEO_APP.md), «Cómo quedó la segunda tanda».
+Con la clave en el teléfono y una edición del torneo abierta, los anotadores de FLIP 7 y de TORITO muestran **«Sumar al torneo»** desde la primera ronda: abre el formulario de una partida ya completo, con lo que sacó cada una y, desde el 1/1 a la noche, con sus rondas como detalle de la partida (en TORITO, cada ronda con su animal). El detalle, en [TORNEO_APP.md](TORNEO_APP.md), «Cómo quedó la segunda tanda» y «Los ajustes del 1/1 a la noche».

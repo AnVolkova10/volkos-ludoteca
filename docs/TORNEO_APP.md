@@ -83,7 +83,7 @@ Hecha en la rama `torneo`. El backend quedó publicado ese día (versión 14), y
 | Dónde | Qué |
 |---|---|
 | El trofeo de la barra de abajo de la colección, o `#/torneo` | **El torneo:** las ediciones (cada una con su día, cuánta gente, si está abierta o cerrada y quién va ganando o ganó), las personas, y las últimas partidas cargadas |
-| `#/torneo/E1` | **Una edición:** su tabla (el puesto, cada persona con su color, lo que le dio cada juego y el total) y sus juegos en orden, cada uno con su disciplina y cómo salió. Con la clave: cargar la partida de cada juego, corregirla, cargar una de un juego que no estaba en el plan, editar la edición, cerrarla o abrirla de nuevo |
+| `#/torneo/T1` (hasta el 1/1 a la noche, `E1`) | **Una edición:** su tabla (el puesto, cada persona con su color, lo que le dio cada juego y el total) y sus juegos en orden, cada uno con su disciplina y cómo salió. Con la clave: cargar la partida de cada juego, corregirla, cargar una de un juego que no estaba en el plan, editar la edición, cerrarla o abrirla de nuevo |
 | `#/torneo/partida` | **Cargar o corregir una partida:** el juego, la edición (o ninguna: partida suelta), el día, y una línea por persona con lo que sacó en el juego, su puesto y sus puntos de torneo. Con la clave. También anula una partida cargada por error |
 | `#/torneo/edicion` | **Armar o editar una edición:** nombre, día, quiénes juegan (tocando su nombre; una persona nueva se suma ahí mismo), el color de cada una en esa edición, y los juegos en orden con su disciplina. Con la clave. También la borra |
 | `#/torneo/personas` | **Las personas:** cada una con su id (`P1`, `P2`…), su nombre y su color. Con la clave: sumar, corregir el nombre o el color, dar de baja y reactivar |
@@ -151,7 +151,7 @@ Una página del torneo abierta vuelve a leer sola: cuando se la vuelve a mirar, 
 - **Una partida anulada desde el torneo y sumada otra vez desde su anotador vuelve a contar,** como la misma partida (arreglado el 1/1: antes quedaba anulada sin avisar).
 - **En BLEFF hay que sumar antes de «Terminar la partida»:** terminar pone los puntos en cero, y la sala ya no tiene qué sumar. Otra partida en la misma sala se suma aparte, no corrige la anterior.
 - **Va a la edición abierta más nueva.** Con dos ediciones abiertas, a la de fecha más reciente; en el formulario se puede cambiar.
-- **La hoja entera del anotador** queda guardada con la partida en la planilla (columna `sheet`), y de qué anotador vino (`source`). Todavía no se muestra en ninguna pantalla.
+- **De qué anotador vino** queda guardado con la partida (`source`). Desde el 1/1 a la noche, las rondas de FLIP 7 y de TORITO van como el detalle de la partida y se ven en la edición y en la ficha (antes se guardaba la hoja cruda, sin mostrarla).
 
 MUNCHKIN no tiene el botón: su anotador dice quién ganó pero no ordena al resto, y se carga a mano.
 
@@ -169,7 +169,45 @@ MUNCHKIN no tiene el botón: su anotador dice quién ganó pero no ordena al res
 - **No probado:** en un teléfono de verdad. **Y el botón «Sumar al torneo» no se vio en el sitio publicado:** aparece solo con una edición abierta, y la planilla de verdad todavía no tiene ninguna; armar una de prueba habría dejado filas que no se pueden sacar desde la app. Se probó en la copia local, con el mismo código.
 - **Para volver atrás solo esta tanda:** `git revert -m 1 26f0e8e` y subir. El backend no cambia.
 
+## Los ajustes del 1/1 a la noche
+
+Ángela, 1/1/2027, después de probar lo publicado:
+
+> Bueno, quiero que las personas se pueda agregarle un color secundario. Fíjate que el color sea seleccionable. No sé cómo... Ay, ¿cómo está hecho? O sea, decime cómo está hecho. O ponemos todos los colores posibles que se puedan seleccionar en los juegos. Me parece lo más sensato, un select de un montón de colores que generalmente se seleccionan en un juego. Podemos usar como referencia el Hues and Cues, que tiene 10 colores. Ahí hay 10 colores, hay gris, blanco, negro. Y fijarnos otros colores que suelen estar en los juegos, como ponerle en el Catán está el marrón. Bueno, fíjate que no quede ningún juego afuera. Después, no sé, el Wingspan, si bien hay un celeste en el Wingspan, para mí corresponde al azul, ¿entendés? No inventemos. En el Wingspan hay un celeste, un verde claro, bueno, es azul y verde. Bien. Después yo quiero que cada torneo que anotemos se anote con un ID, o que me dejes ponerle el ID, porque cada torneo, ponele, el torneo 1 le puse T1, le quiero poner de nombre T1. Pero ponele el de mañana, tal vez se llame torneo 2. Entonces quiero que el nombre se mantenga, pero que los ID sean iguales. Torneo 1, torneo 2, o si encontrás una nomenclatura mejor, prefiero usar esa. Tal vez en inglés, pero el tournament es larguísimo. Fijémonos que podemos poner ahí, elegí lo mejor. Ahora voy a cargar el torneo 1. Ponele, a ver si estamos al tanto. Por ejemplo, en el torneo 1, bueno, se anota los puntos por cada uno. Dijimos que se pueden poner puntos con comas si hay empate. Y después, por ejemplo, el torito, si se puede ir anotando cómo fue desarrollándose la partida mejor. Si no, no pasa nada. En el Wingspan también, si es posible, me gustaría que cada uno puedas anotar realmente lo que pasó, ¿viste? Ahora puedo ir a la partida de Wingspan y ver, bueno, sacó tanto en huevo, sacó tanto. Investigar los que se juegan en el torneo 1 y fíjate cómo se anota. Ahora, en el torneo 2 voy a agregar un juego que no tengo en los juegos de mesa, que va a ser buscar el patito. Tal vez lo deberíamos agregar como un juego de mesa, pienso, para que podamos agregarlo. Igual el torneo 2 lo vamos a anotar después probablemente, pero si lo puedo anotar en el mismo momento, joya. Es búsqueda del patito. Voy a tirar 5 patitos a una pileta y vamos a buscarlo, bucear y buscarlo. Me parece un juego de... como es de deporte, de agilidad, ¿viste? Destreza. Sí, era yo. Estuve probando el backend. Si no hiciste la segunda tanda, haz la segunda tanda con estas modificaciones. Y si ya hiciste la segunda tanda, haz estas modificaciones. Y si querés, después de estas modificaciones, charlemos la mejora visual. Incluso podés darme 5 opciones.
+
+### Qué se hizo con cada cosa
+
+| Qué pidió | Cómo quedó |
+|---|---|
+| Los colores que se eligen en los juegos | **Once:** rojo, naranja, amarillo, verde, azul, violeta, rosa, marrón, negro, blanco y gris. Entraron negro y blanco; salió el turquesa, que era un tono (como ella dijo del celeste de Wingspan: es azul). Negro y blanco llevan un borde, para que se vean sobre el fondo |
+| Que no quede ningún juego afuera | Se revisaron las fichas de HUES AND CUES, Catan (con su extensión de 5 y 6), Carcassonne (con la sexta ficha de su primera expansión), Ticket to Ride y Wingspan: todos sus colores están en la lista. **No verificado:** los diez de HUES AND CUES completos; su reglamento dice «diez colores» y nombra seis (gris, amarillo, rojo, blanco, rosa y verde); el azul sale en una reseña; el negro no se pudo confirmar en una fuente |
+| Un color secundario para cada persona | Cada persona tiene su color y, si quiere, un segundo. **Cómo lo entendió Claude:** el segundo es el que lleva cuando el suyo no está en el juego o lo tiene otra; al sentarse en una edición con su color ocupado toma el segundo, y si también está ocupado, uno libre. En Personas se ven los dos, el segundo más chico |
+| Que el color sea seleccionable | En cada lugar donde hay un color se abre la lista entera, con el nombre del elegido al lado. En la edición, tocar el color de una persona abre sus colores; los que llevan las demás no se pueden elegir. Antes un toque pasaba al siguiente y no se entendía |
+| Un id para cada torneo | **`T1`, `T2`…**: la T de torneo y su número, que se lee igual en castellano y en inglés. Al armar una edición se propone el siguiente y se puede escribir otro; después no cambia. El nombre es aparte y se cambia cuando quiera («Torneo I», «T1» o lo que sea). Se muestra junto al día, en la lista y en la edición, y es su dirección: `#/torneo/T1` |
+| Anotar cómo se desarrolló una partida | **El detalle:** en el formulario de una partida, «Anotar el detalle» abre líneas, cada una con un valor por persona. Una línea es una ronda o una cosa que cuenta el juego. El resultado de cada persona se completa con la suma de sus líneas, y se puede corregir. Queda plegado debajo de la partida, en la edición y en la ficha del juego |
+| Cómo se anota cada juego del Torneo I | **Wingspan:** las seis líneas de su hoja de puntaje: aves, cartas de bonificación, objetivos de final de ronda, huevos, comida en cartas y cartas solapadas (los nombres en castellano son una propuesta: no se pudo ver la hoja de la edición en castellano). **TORITO y FLIP 7:** por rondas; desde su anotador las rondas llegan solas (TORITO, con el animal de cada una). **5 TORRES:** sin hoja propia; su puntaje, según una transcripción del reglamento y no el oficial, suma las cartas de cada torre (doble si tiene remate), una torre principal, y resta por la pila de derribo: se puede anotar con líneas a mano, y la partida siguiente arranca con esas mismas líneas. **BLEFF:** la sala guarda solo los puntos, no hay detalle |
+| El Torneo I ya jugado | Ángela tiene los totales de TORITO y de 5 TORRES y los puestos de Wingspan y BLEFF: el detalle se puede sumar después, corrigiendo la partida, cuando tenga las fotos de las hojas |
+| «Búsqueda del patito» | **Espera su visto bueno.** Está armada la vista previa para sumarlo como juego 115 de la colección, sin escribir nada. Una partida necesita un juego de la colección; sumarlo ahí es lo que ella propuso, y queda para siempre con su número y en la biblioteca |
+
+### Cómo está hecho
+
+- **La planilla:** una columna nueva al final de `People`, `color2`. La agregó `npm run sheets -- add-tournament-tabs`, que ahora también agrega una columna que falta en una pestaña que ya está, con copia antes; lo demás no se movió.
+- **El backend, versión 15:** `savePerson` guarda el segundo color; `saveEvent` da a una edición nueva el número que pide, o el siguiente, y rechaza uno ya usado (`id_taken`); `getTournament` contesta el detalle de cada partida. Una edición que hubiera quedado guardada como `E1` se lee y se encuentra como `T1`: no hizo falta tocar ninguna fila.
+- **El detalle** va en la columna `sheet` de la partida, que ya existía: un texto con las líneas. Antes ahí iba la hoja cruda del anotador, que no se mostraba.
+- **La app:** las reglas nuevas (qué color lleva alguien en una edición, el número siguiente, las líneas y su suma), en `src/domain/tournament.ts`; el selector de colores, en `src/tournament/ColorPicker.tsx`; el detalle, en `PlayForm.tsx` (cargarlo) y `PlayCard.tsx` (verlo).
+
+### Cómo se probó
+
+- `npm run lint`, `npm test` (256 de 256) y `npm run build`.
+- **En un navegador, sobre una copia local con el torneo vacío,** 87 de 87: los once colores, el segundo color (se guarda, se agrega después, no puede ser el primero), el Torneo I cargado por pantalla con Wingspan por sus seis líneas (80, 75, 70 y 60, y de ahí los puestos y los puntos), 5 TORRES con una línea que resta (43 y −3 dan 40), la tabla en 14,5, 10, 9,5 y 6; el número de la edición (propone el 1, avisa de uno usado, una de prueba como `T99`, y la siguiente elegida como `T2`); alguien con el color ocupado se sienta con su segundo color; los colores de una persona en la edición se abren y los ocupados no se eligen; el detalle plegado en la edición y en la ficha; la partida siguiente de un juego arranca con las líneas de la anterior; todo entra en un teléfono de 360.
+- **«Sumar al torneo»,** 35 de 35: FLIP 7 llega con sus rondas como detalle y al sumarlo de nuevo con una ronda más tiene cuatro; TORITO, con «Ronda 2 · Conejo»; la edición muestra cómo fue, ronda por ronda.
+- **El backend, antes de pasarlo al vivo** y después sobre el vivo: todas las verificaciones, con las nuevas del torneo (segundo color, el número que se pide, el detalle); una mesa de BLEFF de cuatro, dos rondas. La planilla quedó como estaba, con el torneo vacío.
+- **En el sitio publicado, solo mirando:** el torneo 10 de 10, los anotadores 36 de 36, BLEFF con cuatro teléfonos 44 de 44.
+- **No probado:** en un teléfono de verdad. En un iPhone el teclado de números no tiene signo menos: una línea que resta quizá no se pueda escribir ahí. Tampoco se guardó nada por la pantalla del sitio publicado, a propósito.
+- **Para volver atrás solo esto:** `git revert -m 1 048bcde` y subir; el backend, `npm run backend:release -- promote 14`.
+
 ### Lo que sigue
 
-1. **Tercera tanda:** lo visual de toda la app, charlado antes.
-2. Lo que quedó afuera de esta versión, más arriba.
+1. **«Búsqueda del patito»:** falta el visto bueno de Ángela para sumarlo a la colección.
+2. **Tercera tanda:** lo visual de toda la app. Ángela pidió cinco opciones para elegir; se charla antes de tocar nada.
+3. Lo que quedó afuera de esta versión, más arriba.

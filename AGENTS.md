@@ -115,7 +115,8 @@ Desde el 1/1/2027 la app guarda el torneo: personas, ediciones y partidas, en tr
 - **Lo carga Ángela desde la app,** con su clave: `#/torneo`. Un agente no carga ni corrige partidas, personas ni ediciones en la planilla: no hay un comando para eso, y no se hace a mano.
 - Las pestañas se crearon con `npm run sheets -- add-tournament-tabs`. `npm run sheets -- check` dice cuántas personas, ediciones y partidas hay.
 - Las verificaciones de una publicación del backend prueban el torneo con filas inventadas, que sacan al terminar una por una. **Nunca se vacía una pestaña del torneo:** puede haber alguien cargando.
-- Una fila del torneo no se borra: se apaga (`active`), y su id no se reusa.
+- Una fila del torneo no se borra: se apaga (`active`), y su id no se reusa. Los ids: `P1` una persona, `T1` una edición (el número del torneo, que Ángela elige al armarla), `M1` una partida.
+- Una columna nueva del torneo se agrega con el mismo comando, `npm run sheets -- add-tournament-tabs`, **antes** de publicar el backend que la usa: el backend anterior no mira las columnas de más, y el nuevo se niega a guardar si le falta una.
 
 ## De Notion a la planilla
 
