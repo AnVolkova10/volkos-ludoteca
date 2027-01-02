@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { navigate } from '@/app/router';
 import { BOX_HUES, boxHue } from '@/domain/boxes';
 import { textOf } from '@/domain/filters';
-import { arrange, colourOf, extent, inkOn, isLayout, lift, place, restore, sameLayout, sizeOf, snapshot, type BoxSize, type Held, type Placed, type Pose, type Room } from '@/domain/space';
+import { arrange, colourOf, extent, inkOn, isLayout, lift, pinch, place, restore, sameLayout, sizeOf, slide, snapshot, withinRoom, type BoxSize, type Held, type Look, type Placed, type Pose, type Room, type Spot } from '@/domain/space';
 import { useT } from '@/i18n';
 import { useEditing } from '@/store/useAccess';
 import { usePrefs } from '@/store/usePrefs';
@@ -310,19 +310,28 @@ function build(host: HTMLDivElement, label: HTMLDivElement, games: Game[], palet
   };
 
   // The camera stands in front and a little above, far enough for the whole of it to fit. It can go round the
-  // library, to the sides and up, always looking at the same point and from the same distance.
+  // library, to the sides and up, always looking at the same point. Two fingers bring it closer and slide it, as on
+  // a map: `look` says how many times closer than the whole library in sight, and how far from its middle.
   const camera = new THREE.PerspectiveCamera(26, 1, 10, 60000);
   const FRONT = { side: 0, up: 0.043 };
   const angle = { ...FRONT };
   /** Where the camera is being turned to. It glides there. */
   const wanted = { ...FRONT };
+  let view: Look = { zoom: 1, pan: { x: 0, y: 0 } };
+  /** How many mm of the library's front a pixel shows with all of it in sight. */
+  let units = 1;
+  /** Whether the camera is anywhere but in front with all of the library in sight: then the way back is offered. */
+  const away = () => Math.abs(wanted.side - FRONT.side) > 0.01 || Math.abs(wanted.up - FRONT.up) > 0.01 || view.zoom > 1.01;
   const place3d = () => {
     const { room } = world;
     const half = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
     // Seen at an angle the library takes more of the screen, so the camera steps back a little to keep all of it in.
     const back = 1 + 0.5 * Math.abs(angle.side) + 0.32 * Math.max(0, angle.up - FRONT.up);
-    const distance = (Math.max((room.height * 1.1) / 2 / half, (room.width * 1.06) / 2 / (half * camera.aspect)) + room.depth * 0.7) * back;
-    const centre = new THREE.Vector3(room.width / 2, room.height / 2 - room.height * 0.02, -room.depth / 2);
+    const whole = (Math.max((room.height * 1.1) / 2 / half, (room.width * 1.06) / 2 / (half * camera.aspect)) + room.depth * 0.7) * back;
+    units = (2 * whole * half) / Math.max(1, host.clientHeight);
+    view = withinRoom(view, room);
+    const distance = whole / view.zoom;
+    const centre = new THREE.Vector3(room.width / 2 + view.pan.x, room.height / 2 - room.height * 0.02 + view.pan.y, -room.depth / 2);
     camera.position.set(centre.x + distance * Math.sin(angle.side) * Math.cos(angle.up), centre.y + distance * Math.sin(angle.up), centre.z + distance * Math.cos(angle.side) * Math.cos(angle.up));
     camera.lookAt(centre);
     camera.updateProjectionMatrix();
@@ -376,6 +385,17 @@ function build(host: HTMLDivElement, label: HTMLDivElement, games: Game[], palet
   let pressed: { id: number | null; x: number; y: number; at: number; timer: number } | null = null;
   /** The right button is down: where it went down, the angle then, and whether it has been dragged since. */
   let swing: { id: number | null; x: number; y: number; side: number; up: number; dragged: boolean } | null = null;
+  /** The fingers on the screen, by pointer; two of them pinch, and one alone slides the library when the camera is close. */
+  const fingers = new Map<number, Spot>();
+  let pinching: (Look & { mid: Spot; spread: number }) | null = null;
+  let sliding: (Look & { x: number; y: number }) | null = null;
+  /** Where two fingers are: the point between them, from the middle of the picture, and how far apart. */
+  const grip = () => {
+    const [a, b] = [...fingers.values()];
+    const bounds = canvas.getBoundingClientRect();
+    return { mid: { x: (a.x + b.x) / 2 - bounds.left - bounds.width / 2, y: (a.y + b.y) / 2 - bounds.top - bounds.height / 2 }, spread: Math.hypot(a.x - b.x, a.y - b.y) };
+  };
+  const lookAt = (next: Look) => { view = next; host.dataset.zoom = next.zoom.toFixed(2); onAngle(away()); look(); };
   /** The box in the hand: what the world was before it was picked up, the world without it, and where it would land. */
   let hand: { id: number; before: Placed[]; rest: Placed[]; held: Held; grab: { x: number; y: number }; home: { x: number; y: number }; landing: ReturnType<typeof place> | null } | null = null;
 
@@ -482,6 +502,9 @@ function build(host: HTMLDivElement, label: HTMLDivElement, games: Game[], palet
   };
 
   const onMove = (event: PointerEvent) => {
+    if (fingers.has(event.pointerId)) fingers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    if (pinching) { if (fingers.size === 2) lookAt(pinch(pinching, grip(), units, world.room)); return; }
+    if (sliding) { lookAt(slide(sliding, { x: event.clientX - sliding.x, y: event.clientY - sliding.y }, units, world.room)); return; }
     if (swing) {
       const dx = event.clientX - swing.x;
       const dy = event.clientY - swing.y;
@@ -490,13 +513,17 @@ function build(host: HTMLDivElement, label: HTMLDivElement, games: Game[], palet
       // Dragging right brings the right side of the library closer, as if turning it by hand; dragging down looks from above.
       wanted.side = Math.min(SWING.side, Math.max(-SWING.side, swing.side - dx * TURN_PER_PIXEL));
       wanted.up = Math.min(SWING.high, Math.max(SWING.low, swing.up + dy * TURN_PER_PIXEL));
-      onAngle(Math.abs(wanted.side - FRONT.side) > 0.01 || Math.abs(wanted.up - FRONT.up) > 0.01);
+      onAngle(away());
       invalidate();
       return;
     }
     if (hand) { carry(event); return; }
-    // A press that moves away is not a hold: nothing is picked up.
-    if (pressed && Math.hypot(event.clientX - pressed.x, event.clientY - pressed.y) > 8) window.clearTimeout(pressed.timer);
+    // A press that moves away is not a hold: nothing is picked up. With the camera close, a finger that moves away
+    // slides the library, as on a map.
+    if (pressed && Math.hypot(event.clientX - pressed.x, event.clientY - pressed.y) > 8) {
+      window.clearTimeout(pressed.timer);
+      if (event.pointerType === 'touch' && view.zoom > 1.01) { sliding = { ...view, x: pressed.x, y: pressed.y }; pressed = null; hover(null); return; }
+    }
     hover(pick(event), event);
   };
   const onLeave = () => { if (!hand) hover(null); };
@@ -508,6 +535,19 @@ function build(host: HTMLDivElement, label: HTMLDivElement, games: Game[], palet
       swing = { id: pick(event), x: event.clientX, y: event.clientY, side: wanted.side, up: wanted.up, dragged: false };
       try { canvas.setPointerCapture(event.pointerId); } catch { /* the pointer is already gone */ }
       return;
+    }
+    if (event.pointerType === 'touch') {
+      fingers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+      // A second finger: the two of them pinch. What the first one was about to do (open a box, pick it up) is off.
+      if (fingers.size === 2 && !hand) {
+        if (pressed) window.clearTimeout(pressed.timer);
+        pressed = null;
+        sliding = null;
+        hover(null);
+        pinching = { ...view, ...grip() };
+        return;
+      }
+      if (fingers.size > 1) return;
     }
     if (event.button !== 0 || hand) return;
     const id = pick(event);
@@ -521,6 +561,9 @@ function build(host: HTMLDivElement, label: HTMLDivElement, games: Game[], palet
     hover(id, event);
   };
   const onUp = (event: PointerEvent) => {
+    fingers.delete(event.pointerId);
+    // A finger of a pinch, or the one that was sliding, is lifted: that is all it was doing.
+    if (pinching || sliding) { if (fingers.size < 2) pinching = null; sliding = null; return; }
     if (event.button === 2) {
       const done = swing;
       swing = null;
@@ -538,7 +581,7 @@ function build(host: HTMLDivElement, label: HTMLDivElement, games: Game[], palet
     const still = Math.hypot(event.clientX - start.x, event.clientY - start.y) < 8 && performance.now() - start.at < HOLD_MS;
     if (still && pick(event) === start.id) navigate(`/game/${start.id}`);
   };
-  const onCancel = () => { if (pressed) window.clearTimeout(pressed.timer); pressed = null; swing = null; if (hand) { hand.landing = null; letGo(); } };
+  const onCancel = (event: PointerEvent) => { fingers.delete(event.pointerId); pinching = null; sliding = null; if (pressed) window.clearTimeout(pressed.timer); pressed = null; swing = null; if (hand) { hand.landing = null; letGo(); } };
   const noMenu = (event: Event) => event.preventDefault();
   canvas.addEventListener('pointermove', onMove);
   canvas.addEventListener('pointerleave', onLeave);
@@ -568,7 +611,7 @@ function build(host: HTMLDivElement, label: HTMLDivElement, games: Game[], palet
       invalidate();
     },
     allowMoving: allowed => { canMove = allowed; },
-    faceIt: () => { wanted.side = FRONT.side; wanted.up = FRONT.up; onAngle(false); invalidate(); },
+    faceIt: () => { wanted.side = FRONT.side; wanted.up = FRONT.up; view = { zoom: 1, pan: { x: 0, y: 0 } }; host.dataset.zoom = '1.00'; onAngle(false); look(); },
     layout: () => snapshot(world.room, world.placed),
     carriedOver: old !== null,
     adopt: layout => {
@@ -617,8 +660,10 @@ export default function Library3D({ games, shown, layout, onArrange }: { games: 
   const [state, setState] = useState<'building' | 'ready' | 'failed'>('building');
   // Someone without the key held a box down, to move it.
   const [refused, setRefused] = useState(false);
-  // The camera is not in front any more.
+  // The camera is not in front, with all of the library in sight, any more.
   const [turned, setTurned] = useState(false);
+  // A phone or a tablet: what can be done there is done with fingers, and the hint says so.
+  const [byTouch] = useState(() => typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches);
   const shownIds = useRef(new Set<number>());
   const canMove = useRef(editing);
   // The newest of both, for the scene, which is built once and lives longer than a render.
@@ -672,7 +717,7 @@ export default function Library3D({ games, shown, layout, onArrange }: { games: 
       <div ref={label} className={styles.name} hidden />
       {state === 'ready' && (
         <div className={styles.tools} role={!editing && refused ? 'status' : undefined}>
-          <span className={styles.hint}>{editing ? t.space.howToMove : refused ? t.space.needKey : t.space.howToLook}</span>
+          <span className={styles.hint}>{editing ? (byTouch ? t.space.howToMoveTouch : t.space.howToMove) : refused ? t.space.needKey : byTouch ? t.space.howToLookTouch : t.space.howToLook}</span>
           {!editing && refused && <button type="button" className={styles.tidy} onClick={() => navigate('/', { panel: 'key' })}>{t.space.enterKey}</button>}
           {turned && <button type="button" className={styles.tidy} onClick={() => scene.current?.faceIt()}>{t.space.faceIt}</button>}
           {editing && <button type="button" className={styles.tidy} onClick={() => scene.current?.tidy()}>{t.space.tidy}</button>}

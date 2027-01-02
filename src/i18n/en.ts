@@ -90,6 +90,8 @@ export const en = {
     useShelf: 'Open the shelf',
     howToMove: 'Hold a box down to pick it up. Right click: upright or lying. Right drag: another angle.',
     howToLook: 'Drag with the right button to look from another angle.',
+    howToLookTouch: 'Pinch with two fingers to come closer.',
+    howToMoveTouch: 'Hold a box down to pick it up. Pinch to come closer.',
     faceIt: 'From the front',
     heldBy: (who: string) => `${who} has it`,
     tidy: 'Tidy everything',

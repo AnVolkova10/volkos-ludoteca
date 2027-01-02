@@ -330,3 +330,40 @@ export function isLayout(value: unknown): value is Layout {
   return Number.isInteger(inner) && Number.isInteger(shelves) && (inner as number) >= 300 && (shelves as number) >= 1 && (shelves as number) <= 40 && Boolean(spots) && typeof spots === 'object'
     && Object.values(spots as object).every(spot => Array.isArray(spot) && spot.length === 3 && Number.isFinite(spot[0]) && Number.isFinite(spot[1]) && (spot[2] === 0 || spot[2] === 1));
 }
+
+// ---- Two fingers on the library, as on a map -------------------------------------------------------------------
+
+/** How close the camera may come: this many times nearer than where the whole library fits. */
+export const ZOOM_MAX = 6;
+
+/** A point of the screen measured from the middle of the picture, in pixels, y down; or of the library's front, in mm, y up. */
+export interface Spot { x: number; y: number }
+
+/** What the camera looks at: how many times closer than the whole library in sight, and how far from its middle, in mm. */
+export interface Look { zoom: number; pan: Spot }
+
+const between = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value));
+
+/** The look kept inside the library: closer, it may slide as far as its edges; with all of it in sight, not at all. */
+export function withinRoom(look: Look, room: { width: number; height: number }): Look {
+  const zoom = between(look.zoom, 1, ZOOM_MAX);
+  const reach = (size: number) => (size / 2) * (1 - 1 / zoom);
+  // `|| 0`: the middle is 0, never -0.
+  return { zoom, pan: { x: between(look.pan.x, -reach(room.width), reach(room.width)) || 0, y: between(look.pan.y, -reach(room.height), reach(room.height)) || 0 } };
+}
+
+/**
+ * Two fingers moved: apart, the camera comes closer; together, it steps back; and what was under them stays under
+ * them, so moving both slides the library. `start` is the look and the fingers when the second one touched; `units`
+ * is how many mm of the library's front a pixel shows with all of it in sight.
+ */
+export function pinch(start: Look & { mid: Spot; spread: number }, now: { mid: Spot; spread: number }, units: number, room: { width: number; height: number }): Look {
+  const zoom = between(start.zoom * (now.spread / Math.max(1, start.spread)), 1, ZOOM_MAX);
+  const under = { x: start.pan.x + (start.mid.x * units) / start.zoom, y: start.pan.y - (start.mid.y * units) / start.zoom };
+  return withinRoom({ zoom, pan: { x: under.x - (now.mid.x * units) / zoom, y: under.y + (now.mid.y * units) / zoom } }, room);
+}
+
+/** One finger dragged with the camera close: the library slides with it. */
+export function slide(start: Look, moved: Spot, units: number, room: { width: number; height: number }): Look {
+  return withinRoom({ zoom: start.zoom, pan: { x: start.pan.x - (moved.x * units) / start.zoom, y: start.pan.y + (moved.y * units) / start.zoom } }, room);
+}

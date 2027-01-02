@@ -91,6 +91,8 @@ export const es: Dictionary = {
     useShelf: 'Abrir el estante',
     howToMove: 'Mantené apretada una caja para agarrarla. Clic derecho: parada o acostada. Arrastrando con el derecho: otro ángulo.',
     howToLook: 'Arrastrá con el botón derecho para mirar desde otro ángulo.',
+    howToLookTouch: 'Con dos dedos, acercala y alejala.',
+    howToMoveTouch: 'Mantené apretada una caja para agarrarla. Con dos dedos, acercá y alejá.',
     faceIt: 'De frente',
     heldBy: who => `lo tiene ${who}`,
     tidy: 'Ordenar todo',

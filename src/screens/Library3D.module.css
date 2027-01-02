@@ -37,7 +37,7 @@
 /* For whoever can move boxes: how, and a way back to tidy piles. */
 .tools { position: absolute; left: 8px; bottom: 6px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; max-width: calc(100% - 16px); }
 .hint { font-size: 13px; font-weight: 600; color: var(--ink); }
-@media not ((hover: hover) and (pointer: fine)) { .hint { display: none; } .tools[role='status'] .hint { display: inline; } }
+/* On a phone the hint is the one for fingers (Library3D.tsx): what the mouse does is not said there. */
 .tidy { min-height: 34px; padding: 0 12px; border-radius: 10px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); font-size: 13px; font-weight: 700; white-space: nowrap; }
 
 .note { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 12px; padding: 24px; text-align: center; color: var(--muted); font-weight: 600; }

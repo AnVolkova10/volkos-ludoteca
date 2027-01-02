@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { arrange, buildRoom, colourOf, extent, inkOn, overlaps, sizeOf, THINNEST } from '../src/domain/space.ts';
+import { arrange, buildRoom, colourOf, extent, inkOn, overlaps, pinch, sizeOf, slide, THINNEST, withinRoom, ZOOM_MAX } from '../src/domain/space.ts';
 
 // The 3D library as numbers: the size of each box and where everything stands, in whole millimetres.
 
@@ -227,4 +227,28 @@ test('the flat shelf: the same piles on shelves of the width given, as many as i
   // A shelf narrower than the longest box widens to hold it.
   assert.ok(shelve(all, 100, 250).width >= 420 + 24 + 36);
   assert.deepEqual(shelve([], 520, 250).placed, []);
+});
+
+test('two fingers on the library: apart it comes closer, what was under them stays under them, and it never leaves the library', () => {
+  const room = { width: 2000, height: 1000 };
+  const whole = { zoom: 1, pan: { x: 0, y: 0 } };
+  // 5 mm of the library in each pixel with all of it in sight.
+  const units = 5;
+  // Spread to double, around the middle of the picture: twice as close, and the middle stays in the middle.
+  assert.deepEqual(pinch({ ...whole, mid: { x: 0, y: 0 }, spread: 100 }, { mid: { x: 0, y: 0 }, spread: 200 }, units, room), { zoom: 2, pan: { x: 0, y: 0 } });
+  // Spread around a point to the right and above the middle: that point of the library stays under the fingers.
+  const close = pinch({ ...whole, mid: { x: 60, y: -40 }, spread: 100 }, { mid: { x: 60, y: -40 }, spread: 200 }, units, room);
+  assert.deepEqual(close, { zoom: 2, pan: { x: 150, y: 100 } });
+  assert.equal(close.pan.x + (60 * units) / close.zoom, 60 * units, 'the point under the fingers is the same one as before');
+  // Both fingers moved left without spreading, from closer: the library slides left with them.
+  assert.deepEqual(pinch({ zoom: 2, pan: { x: 0, y: 0 }, mid: { x: 0, y: 0 }, spread: 100 }, { mid: { x: -40, y: 0 }, spread: 100 }, units, room), { zoom: 2, pan: { x: 100, y: 0 } });
+  // Never closer than the most, nor farther than all of it in sight; and then it is back in the middle.
+  assert.equal(pinch({ ...whole, mid: { x: 0, y: 0 }, spread: 10 }, { mid: { x: 0, y: 0 }, spread: 5000 }, units, room).zoom, ZOOM_MAX);
+  assert.deepEqual(pinch({ zoom: 2, pan: { x: 300, y: 100 }, mid: { x: 0, y: 0 }, spread: 200 }, { mid: { x: 0, y: 0 }, spread: 20 }, units, room), whole);
+  // The look stays inside the library: at twice as close, half of its width to each side of the middle at most.
+  assert.deepEqual(withinRoom({ zoom: 2, pan: { x: 9000, y: -9000 } }, room), { zoom: 2, pan: { x: 500, y: -250 } });
+  assert.deepEqual(withinRoom({ zoom: 0.2, pan: { x: 40, y: 40 } }, room), whole);
+  // One finger dragged with the camera close: right and down by 20 pixels, the look goes left and up by 50 mm.
+  assert.deepEqual(slide({ zoom: 2, pan: { x: 0, y: 0 } }, { x: 20, y: 20 }, units, room), { zoom: 2, pan: { x: -50, y: 50 } });
+  assert.deepEqual(slide(whole, { x: 200, y: 0 }, units, room), whole, 'with all of it in sight there is nowhere to slide');
 });
