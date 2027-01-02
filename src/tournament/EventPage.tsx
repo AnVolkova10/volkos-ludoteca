@@ -4,6 +4,7 @@ import { useLang, useT } from '@/i18n';
 import shell from '@/screens/Bleff.module.css';
 import { useTournament } from '@/store/useTournament';
 import { useProblemText, type Lookup } from './lookup';
+import { EventStory } from './EventStory';
 import { EVENT_FORM, PLAY_FORM } from './paths';
 import { PlayCard } from './PlayCard';
 import { Standings } from './Standings';
@@ -28,12 +29,16 @@ export function EventPage({ event, lookup, editing }: { event: GameEvent; lookup
         <p>{event.name !== event.id && `${event.id} · `}{dayLong(event.date, lang)} · <span className={styles.status} data-closed={event.closed}>{event.closed ? t.isClosed : t.isOpen}</span></p>
       </header>
 
+      <div className={styles.columns} data-even="false">
+        <div>
       <section className={shell.card}>
         <h2 className={shell.label}>{t.table}</h2>
         <Standings event={event} lookup={lookup} />
         {plays.length === 0 && <p className={styles.empty}>{t.tableEmpty}</p>}
+        <EventStory event={event} lookup={lookup} />
       </section>
-
+        </div>
+        <div>
       <section className={shell.card}>
         <h2 className={shell.label}>{t.games}</h2>
         {games.length === 0 && <p className={styles.empty}>{t.noGames}</p>}
@@ -61,6 +66,8 @@ export function EventPage({ event, lookup, editing }: { event: GameEvent; lookup
         })}
         {editing && <button type="button" className={styles.quiet} onClick={() => load()}>{t.otherGame}</button>}
       </section>
+        </div>
+      </div>
 
       {editing && (
         <div className={styles.actions}>

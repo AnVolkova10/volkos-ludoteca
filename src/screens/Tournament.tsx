@@ -13,7 +13,8 @@ import { EventPage } from '@/tournament/EventPage';
 import { FromScorer } from '@/tournament/FromScorer';
 import { HomePage } from '@/tournament/HomePage';
 import { useLookup } from '@/tournament/lookup';
-import { EVENT_FORM, PEOPLE, PLAY_FORM, TOURNAMENT } from '@/tournament/paths';
+import { EVENT_FORM, PEOPLE, PLAY_FORM, STATS, TOURNAMENT } from '@/tournament/paths';
+import { StatsPage } from '@/tournament/StatsPage';
 import { PeoplePage } from '@/tournament/PeoplePage';
 import { PlayForm } from '@/tournament/PlayForm';
 import styles from '@/tournament/Tournament.module.css';
@@ -76,6 +77,9 @@ export default function Tournament() {
   } else if (route.path === PEOPLE) {
     title = t.people;
     view = <PeoplePage lookup={lookup} editing={canEdit} />;
+  } else if (route.path === STATS) {
+    title = t.stats.title;
+    view = <StatsPage lookup={lookup} editing={canEdit} />;
   } else if (route.path === EVENT_FORM) {
     const existing = route.params.id ? lookup.event(route.params.id) : undefined;
     title = existing ? t.editEditionTitle : t.newEditionTitle;
@@ -95,11 +99,12 @@ export default function Tournament() {
   useEffect(() => { document.title = pageTitle(title); }, [title]);
 
   return (
-    <div className={shell.page}>
+    // The pages that are read (the editions, one edition, the statistics) use the width a computer has; a form stays narrow.
+    <div className={`${shell.page} ${styles.frame}`} data-wide={Boolean(tournament) && (home || eventId !== undefined || route.path === STATS)}>
       <nav className={shell.nav}>
         {home
           ? <a className={shell.back} href="#/"><Icon name="back" size={18} />{t.home}</a>
-          : <button type="button" className={shell.back} onClick={() => goBack(eventId || route.path === PEOPLE || route.path === EVENT_FORM ? TOURNAMENT : route.params.event ? `${TOURNAMENT}/${route.params.event}` : TOURNAMENT)}><Icon name="back" size={18} />{t.back}</button>}
+          : <button type="button" className={shell.back} onClick={() => goBack(eventId || route.path === PEOPLE || route.path === STATS || route.path === EVENT_FORM ? TOURNAMENT : route.params.event ? `${TOURNAMENT}/${route.params.event}` : TOURNAMENT)}><Icon name="back" size={18} />{t.back}</button>}
         <div className={styles.tools}>
           <div className={shell.switch} role="group" aria-label={all.language}>
             <button type="button" aria-pressed={lang === 'en'} onClick={() => setLang('en')} lang="en">EN</button>

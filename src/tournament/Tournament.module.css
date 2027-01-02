@@ -4,18 +4,18 @@
 /* The colour someone wears: the ones the pieces of a game come in, apart enough to tell at a glance. Turquoise is
    not offered any more: it stays for whoever was given it before. */
 .dot, .swatch { --tone: #9aa3c0; flex: none; display: inline-block; border-radius: 50%; background: var(--tone); }
-.dot[data-color='red'], .swatch[data-color='red'] { --tone: #e5645a; }
-.dot[data-color='orange'], .swatch[data-color='orange'] { --tone: #e8964a; }
-.dot[data-color='yellow'], .swatch[data-color='yellow'] { --tone: #e3c44f; }
-.dot[data-color='green'], .swatch[data-color='green'] { --tone: #62b97a; }
-.dot[data-color='teal'], .swatch[data-color='teal'] { --tone: #46b5b0; }
-.dot[data-color='blue'], .swatch[data-color='blue'] { --tone: #5b8fe6; }
-.dot[data-color='purple'], .swatch[data-color='purple'] { --tone: #a17be0; }
-.dot[data-color='pink'], .swatch[data-color='pink'] { --tone: #e07fb0; }
-.dot[data-color='brown'], .swatch[data-color='brown'] { --tone: #a9805f; }
-.dot[data-color='gray'], .swatch[data-color='gray'] { --tone: #8f95a3; }
-.dot[data-color='black'], .swatch[data-color='black'] { --tone: #1b1d24; }
-.dot[data-color='white'], .swatch[data-color='white'] { --tone: #f6f4ee; }
+.dot[data-color='red'], .swatch[data-color='red'], .tone[data-color='red'] { --tone: #e5645a; }
+.dot[data-color='orange'], .swatch[data-color='orange'], .tone[data-color='orange'] { --tone: #e8964a; }
+.dot[data-color='yellow'], .swatch[data-color='yellow'], .tone[data-color='yellow'] { --tone: #e3c44f; }
+.dot[data-color='green'], .swatch[data-color='green'], .tone[data-color='green'] { --tone: #62b97a; }
+.dot[data-color='teal'], .swatch[data-color='teal'], .tone[data-color='teal'] { --tone: #46b5b0; }
+.dot[data-color='blue'], .swatch[data-color='blue'], .tone[data-color='blue'] { --tone: #5b8fe6; }
+.dot[data-color='purple'], .swatch[data-color='purple'], .tone[data-color='purple'] { --tone: #a17be0; }
+.dot[data-color='pink'], .swatch[data-color='pink'], .tone[data-color='pink'] { --tone: #e07fb0; }
+.dot[data-color='brown'], .swatch[data-color='brown'], .tone[data-color='brown'] { --tone: #a9805f; }
+.dot[data-color='gray'], .swatch[data-color='gray'], .tone[data-color='gray'] { --tone: #8f95a3; }
+.dot[data-color='black'], .swatch[data-color='black'], .tone[data-color='black'] { --tone: #1b1d24; }
+.dot[data-color='white'], .swatch[data-color='white'], .tone[data-color='white'] { --tone: #f6f4ee; }
 /* Black and white are lost on a page that is dark, or light: an edge the colour of the text tells them from it. */
 .dot[data-color='black'], .dot[data-color='white'] { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ink) 50%, transparent); }
 .dots { flex: none; display: flex; align-items: center; gap: 3px; }
@@ -217,3 +217,51 @@ li[data-retired='true'] .who { color: var(--muted); }
 
 /* The page's own tools, beside the way back: its language, and day or night. */
 .tools { display: flex; align-items: center; gap: 2px; }
+
+/* A wide screen: two columns side by side, so the page uses the width it has. On a phone, one under the other. */
+.frame[data-wide='true'] { --page-width: 1100px; }
+.columns { display: grid; gap: 14px; }
+.columns > div { display: grid; align-content: start; gap: 14px; min-width: 0; }
+@media (min-width: 900px) {
+  .columns { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px 56px; align-items: start; }
+  .columns[data-even='false'] { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); }
+}
+
+/* «Cómo se fue dando»: folded under the table, as the detail of a play is. */
+.story { border-top: 1px solid var(--line); }
+.story > summary { display: flex; align-items: center; gap: 8px; min-height: 46px; cursor: pointer; list-style: none; font-size: 15px; font-weight: 700; }
+.story > summary::-webkit-details-marker { display: none; }
+.story > summary::before { content: ''; width: 7px; height: 7px; margin: 0 3px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(-45deg); transition: transform 120ms; }
+.story[open] > summary::before { transform: rotate(45deg); }
+.chart { display: block; width: 100%; max-width: 520px; height: auto; margin: 2px 0 6px; }
+.chart text { fill: var(--ink); font-family: var(--font); }
+.chart .axis { stroke: var(--line); }
+.chart .dim { fill: var(--muted); }
+.chart .first { fill: var(--third, var(--accent)); font-weight: 700; }
+/* A person's colour for what is drawn with lines: the same tones as the dots, above. */
+.tone { --tone: #9aa3c0; }
+.chart .tone polyline { fill: none; stroke: var(--tone); stroke-width: 2.4; stroke-linejoin: round; }
+.chart .tone circle { fill: var(--bg); stroke: var(--tone); stroke-width: 2.4; }
+.facts { display: grid; margin: 0; }
+.facts > div { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; padding: 8px 0; border-top: 1px solid var(--line); font-size: 15px; }
+.facts dt { flex: none; color: var(--muted); }
+.facts dd { min-width: 0; margin: 0; font-weight: 600; text-align: right; overflow-wrap: anywhere; }
+.facts dd > span { display: block; }
+.facts dd small { font-size: 14px; font-weight: 400; color: var(--muted); }
+
+/* The statistics of all the tournaments: each person a line with their points, and under it what they are made of. */
+.totals { display: grid; margin: 0; padding: 0; list-style: none; }
+.totals > li { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; align-items: baseline; gap: 2px 8px; padding: 10px 0; border-top: 1px solid var(--line); }
+.totals > li:first-child { border-top: 0; }
+.totals .place { font-size: 16px; font-weight: 700; color: var(--muted); }
+.totals .who { display: flex; align-items: center; gap: 8px; font-size: 18px; font-weight: 700; }
+.totals .sum { font-size: 21px; font-weight: 700; }
+.totals li[data-first='true'] .sum, .totals li[data-first='true'] .place { color: var(--third, var(--accent)); }
+.totals .made { grid-column: 2 / -1; font-size: 14px; color: var(--muted); }
+.pairs { display: grid; margin: 0; padding: 0; list-style: none; }
+.pairs > li { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid var(--line); font-size: 16px; }
+.pairs > li:first-child { border-top: 0; }
+.pairs .side { display: flex; align-items: center; gap: 8px; min-width: 0; font-weight: 600; }
+.pairs .side:last-child { justify-content: flex-end; }
+.pairs .score { font-size: 17px; font-weight: 700; white-space: nowrap; }
+.pairs small { display: block; font-size: 12.500px; font-weight: 400; text-align: center; color: var(--muted); }

@@ -1,13 +1,13 @@
 /* BLEFF: a page of its own under the same sky. One column, made for a phone held in one hand at a table. */
 .page { min-height: 100dvh; padding-bottom: calc(28px + var(--safe-bottom)); color: var(--ink); }
 
-.nav { display: flex; align-items: center; justify-content: space-between; gap: 12px; max-width: 560px; margin: 0 auto; padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 4px; }
+.nav { display: flex; align-items: center; justify-content: space-between; gap: 12px; max-width: var(--page-width, 560px); margin: 0 auto; padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 4px; }
 .back { display: inline-flex; align-items: center; gap: 4px; min-height: 40px; padding-right: 8px; font-size: 14px; font-weight: 700; color: var(--muted); text-decoration: none; }
 .switch { display: inline-flex; padding: 3px; border-radius: 12px; background: var(--card-bg, color-mix(in srgb, var(--surface) 70%, transparent)); box-shadow: var(--card-edge, inset 0 0 0 1px var(--line)); backdrop-filter: var(--card-blur, blur(10px)); }
 .switch button { display: grid; place-items: center; min-width: 38px; min-height: 34px; padding: 0 8px; border-radius: 9px; font-size: 13px; font-weight: 800; color: var(--muted); }
 .switch button[aria-pressed='true'] { background: var(--chosen); color: var(--ink); }
 
-.main { display: grid; gap: 14px; max-width: 560px; margin: 0 auto; padding: 6px 16px 0; }
+.main { display: grid; gap: 14px; max-width: var(--page-width, 560px); margin: 0 auto; padding: 6px 16px 0; }
 
 /* The name of the game. */
 .hero { padding: 18px 4px 6px; text-align: center; }

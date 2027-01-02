@@ -28,6 +28,8 @@ Estado: el nombre, **Volkoteca**, lo decidió Ángela el 19/12/2026. El formato 
 | El anotador de MUNCHKIN (29/12), en inglés | `#/anotador/munchkin` | MUNCHKIN scorekeeper · Volkoteca | La de la colección |
 | El torneo (1/1/2027), en castellano | `#/torneo` | Torneo · Volkoteca | La de la colección |
 | El torneo, en inglés | `#/torneo` | Tournament · Volkoteca | La de la colección |
+| Las estadísticas de todos los torneos (2/1/2027), en castellano | `#/torneo/estadisticas` | Estadísticas · Volkoteca | La de la colección |
+| Las estadísticas, en inglés | `#/torneo/estadisticas` | Statistics · Volkoteca | La de la colección |
 | Una edición del torneo, en los dos idiomas | `#/torneo/T1` | `<nombre de la edición>` · Volkoteca, por ejemplo «Torneo I · Volkoteca» | La de la colección |
 | Las personas del torneo, en castellano | `#/torneo/personas` | Personas · Volkoteca | La de la colección |
 | Las personas del torneo, en inglés | `#/torneo/personas` | People · Volkoteca | La de la colección |

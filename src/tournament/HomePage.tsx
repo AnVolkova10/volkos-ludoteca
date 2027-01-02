@@ -5,7 +5,7 @@ import { dayLabel, eventsByMonth, leadersOf, newestFirst, monthLabel, standings,
 import { useLang, useT } from '@/i18n';
 import shell from '@/screens/Bleff.module.css';
 import type { Lookup } from './lookup';
-import { EVENT_FORM, PEOPLE, PLAY_FORM, eventPath } from './paths';
+import { EVENT_FORM, PEOPLE, PLAY_FORM, STATS, eventPath } from './paths';
 import { PlayCard, PlayWhen } from './PlayCard';
 import styles from './Tournament.module.css';
 
@@ -32,6 +32,8 @@ export function HomePage({ lookup, editing }: { lookup: Lookup; editing: boolean
     <>
       <header className={styles.hero}><h1>{t.title}</h1></header>
 
+      <div className={styles.columns} data-even={latest.length > 0}>
+        <div>
       <section className={shell.card}>
         <h2 className={shell.label}>{t.editions}</h2>
         {events.length === 0 && <p className={styles.empty}>{t.noEditions}{editing ? ` ${t.noEditionsHint}` : ''}</p>}
@@ -62,8 +64,16 @@ export function HomePage({ lookup, editing }: { lookup: Lookup; editing: boolean
           <span className={styles.rowText}><strong>{t.people}</strong><span>{people === 0 ? t.noPeople : t.playersCount(people)}</span></span>
           <Icon name="next" size={18} />
         </button>
+        {tournament.plays.some(play => play.active && play.eventId !== '') && (
+          <button type="button" className={styles.row} onClick={() => navigate(STATS)}>
+            <span className={styles.rowText}><strong>{t.stats.title}</strong><span>{t.stats.link}</span></span>
+            <Icon name="next" size={18} />
+          </button>
+        )}
       </section>
 
+        </div>
+        <div>
       {latest.length > 0 && (
         <section className={shell.card}>
           <h2 className={shell.label}>{t.latest}</h2>
@@ -72,6 +82,9 @@ export function HomePage({ lookup, editing }: { lookup: Lookup; editing: boolean
           ))}
         </section>
       )}
+
+        </div>
+      </div>
 
       {editing && <button type="button" className={shell.secondary} onClick={() => navigate(PLAY_FORM)}>{t.loosePlay}</button>}
     </>

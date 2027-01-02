@@ -317,6 +317,22 @@ Desde el 2/1 el Torneo I está cargado en la planilla (4 personas, 1 edición, 4
 
 Hecho y publicado ese día: girar la 3D con un dedo, la cajita parada para un juego sin caja, cada caja de un solo color y «Más filtros». Mostrado en capturas: cómo queda el diseño con lo que eligió y las doce constelaciones. Charlado, sin construir: qué más va en el detalle del torneo y cómo hacer más reales las cajas y el apilado. El detalle de cada cosa, en el [TODO](../TODO.md). Probado: `npm run lint`, `npm test` (262 de 262) y `npm run build`; la 3D con dedos 26 de 26 y con mouse 5 de 5, los filtros 15 de 15, los anotadores 36 de 36, en la copia local; en el sitio publicado, solo mirando: la 3D 21 de 21, los filtros 15 de 15, el torneo 10 de 10. **No probado en un teléfono de verdad.** Para volver atrás: `git revert 34cc49a` (los filtros) o `git revert b771b55` (los tres cambios de la 3D), y subir.
 
+Ángela, 2/1/2027, más tarde, al ver el diseño elegido, las ideas para el detalle y las propuestas de la 3D:
+
+> siiiiiiiiii me mecnantan todos esos detalles de ltorneo ponelo todo y tmb abramos una seccion de estadisticas totales de todos los torneos.
+> ok a las prpuestas de las cajas todas me nencantan hace todas si queres si empeza por alguans pero arma plan y hace todas.
+>
+> 1. hermoso el diseño si ya hacelo primero esto q todo.
+> 2. las dos
+> 3. este dejame aca una lsita de todo lo q podemos poner y una lista de todo lo q podemos poner en la nueva seccion de estadistica y tmb quiero un boton para borrar la p1 que soy yo, osea un boton de sacar de las estadisticas generales al p1 peude ser? solo para tener a mano si no quiero q aparezca q gano todo jeje
+> 4. exacto tu propuesta me va
+> 5. aaa si!!! jajaj que en desktop se veia todo en una columna y no aprovechaba el ancho!!! tiene que ser responsive!!!!
+
+Qué se hizo con eso, y en qué orden (el que ella pidió): primero el diseño nuevo de toda la app ([DESIGN_DIRECTION.md](DESIGN_DIRECTION.md)); después el torneo («Cómo se fue dando», las estadísticas de todos los torneos con el botón para sacarse, y las dos columnas en la compu); y por último las siete mejoras de la 3D, una por una. El detalle y las pruebas de cada cosa, en el [TODO](../TODO.md).
+
+- **Las cuentas del torneo** están en `src/domain/stats.ts`, sin pantalla y con sus pruebas: nada se guarda, todo sale de las partidas, así que corregir una partida corrige cada dato.
+- **Las pantallas:** `src/tournament/EventStory.tsx` (lo plegado bajo la tabla), `Chart.tsx` (el gráfico, que sirve para una edición y para todas) y `StatsPage.tsx`.
+
 ### Lo que sigue
 
 1. **«Búsqueda de patitos»** ya es el juego 115 (2/1): se puede cargar su partida en el torneo. Se dibuja como una cajita parada.
