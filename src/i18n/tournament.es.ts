@@ -244,7 +244,7 @@ export const tournamentEs: TournamentDictionary = {
     yearOf: (year: string, editions: number) => `${year} · ${editions === 1 ? '1 edición' : `${editions} ediciones`}`,
     champion: 'Campeona del año',
     mostWins: 'Más juegos ganados',
-    steadiest: 'La más regular',
+    steadiest: 'Mejor puesto promedio',
     mostPresent: 'La que más vino',
     editionsCount: (count: number) => (count === 1 ? '1 edición' : `${count} ediciones`),
     remembered: 'Para el recuerdo',

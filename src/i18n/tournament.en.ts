@@ -236,7 +236,7 @@ export const tournamentEn = {
     yearOf: (year: string, editions: number) => `${year} · ${editions === 1 ? '1 edition' : `${editions} editions`}`,
     champion: 'Champion of the year',
     mostWins: 'Most games won',
-    steadiest: 'The steadiest',
+    steadiest: 'Best average place',
     mostPresent: 'Came the most',
     editionsCount: (count: number) => (count === 1 ? '1 edition' : `${count} editions`),
     remembered: 'To remember',

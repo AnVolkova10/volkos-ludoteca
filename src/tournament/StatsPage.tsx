@@ -27,6 +27,7 @@ export function StatsPage({ lookup, editing }: { lookup: Lookup; editing: boolea
   const setHideKeeper = usePrefs(state => state.setHideKeeper);
   const keeper = lookup.person(KEEPER);
   const without = hideKeeper && keeper !== undefined;
+  const canHide = editing || hideKeeper;
   const [year, setYear] = useState('');
   const [discipline, setDiscipline] = useState('');
   const [pair, setPair] = useState<[string, string]>(['', '']);
@@ -44,8 +45,9 @@ export function StatsPage({ lookup, editing }: { lookup: Lookup; editing: boolea
   const disciplineName = (key: string) => t.disciplines[key as keyof typeof t.disciplines] ?? key;
   const most = sums.people[0]?.points ?? 0;
   const pairs = sums.rivalries.filter(one => one.met >= 2).slice(0, 8);
-  // Two people side by side: the first two of the table until others are chosen.
-  const [left, right] = [sums.people.find(row => row.person === pair[0]) ?? sums.people[0], sums.people.find(row => row.person === pair[1] && row.person !== pair[0]) ?? sums.people.find(row => row.person !== (pair[0] || sums.people[0]?.person))];
+  // Two people side by side: the first two of the table until others are chosen, or when a chosen one is not there.
+  const left = sums.people.find(row => row.person === pair[0]) ?? sums.people[0];
+  const right = sums.people.find(row => row.person === pair[1] && row.person !== left?.person) ?? sums.people.find(row => row.person !== left?.person);
   const meeting = left && right ? sums.rivalries.find(one => (one.a === left.person && one.b === right.person) || (one.a === right.person && one.b === left.person)) : undefined;
   const above = (who: string) => (meeting ? (meeting.a === who ? meeting.aAbove : meeting.bAbove) : 0);
   const filtered = year !== '' || discipline !== '';
@@ -56,7 +58,7 @@ export function StatsPage({ lookup, editing }: { lookup: Lookup; editing: boolea
         <h1>{t.stats.title}</h1>
         <p>{t.stats.intro(sums.editions.length)}</p>
       </header>
-      {(reach.years.length > 1 || reach.disciplines.length > 1 || (editing && keeper)) && (
+      {(reach.years.length > 1 || reach.disciplines.length > 1 || (canHide && keeper)) && (
         <div className={styles.scope}>
           {reach.years.length > 1 && (
             <label><span>{t.stats.year}</span>
@@ -69,7 +71,8 @@ export function StatsPage({ lookup, editing }: { lookup: Lookup; editing: boolea
             </label>
           )}
           {/* Quiet on purpose: an eye, for whoever holds the key. What it does is said only to who looks for it. */}
-          {editing && keeper && (
+          {/* Where she is already left out the eye stays without the key too, so it can always be undone. */}
+          {canHide && keeper && (
             <button type="button" className={styles.eye} aria-pressed={hideKeeper} aria-label={hideKeeper ? t.stats.show(keeper.name) : t.stats.hide(keeper.name)} title={hideKeeper ? t.stats.show(keeper.name) : t.stats.hide(keeper.name)} onClick={() => setHideKeeper(!hideKeeper)}>
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12Z" /><circle cx="12" cy="12" r="2.800" />{hideKeeper && <path d="M4 4l16 16" />}
@@ -150,7 +153,7 @@ export function StatsPage({ lookup, editing }: { lookup: Lookup; editing: boolea
                     <dl className={styles.facts}>
                       <div><dt>{t.stats.champion}</dt><dd>{names(award.champion.people)} <small>{t.points(number(award.champion.points))}</small></dd></div>
                       {award.mostWins && <div><dt>{t.stats.mostWins}</dt><dd>{names(award.mostWins.people)} <small>{award.mostWins.wins}</small></dd></div>}
-                      {award.steadiest && <div><dt>{t.stats.steadiest}</dt><dd>{names(award.steadiest.people)} <small>{t.stats.average(number(award.steadiest.place))}</small></dd></div>}
+                      {award.steadiest && <div><dt>{t.stats.steadiest}</dt><dd>{names(award.steadiest.people)} <small>{number(award.steadiest.place)}</small></dd></div>}
                       {award.mostPresent && <div><dt>{t.stats.mostPresent}</dt><dd>{names(award.mostPresent.people)} <small>{t.stats.editionsCount(award.mostPresent.editions)}</small></dd></div>}
                     </dl>
                   </div>
