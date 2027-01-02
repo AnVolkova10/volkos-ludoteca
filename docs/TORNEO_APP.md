@@ -333,7 +333,7 @@ Qué se hizo con eso, y en qué orden (el que ella pidió): primero el diseño n
 - **Las cuentas del torneo** están en `src/domain/stats.ts`, sin pantalla y con sus pruebas: nada se guarda, todo sale de las partidas, así que corregir una partida corrige cada dato.
 - **Las pantallas:** `src/tournament/EventStory.tsx` (lo plegado bajo la tabla), `Chart.tsx` (el gráfico, que sirve para una edición y para todas) y `StatsPage.tsx`.
 
-Ángela, la madrugada del 3/1/2027, desde el teléfono, armando el Torneo II:
+Ángela, más tarde esa madrugada del 2/1/2027, desde el teléfono, armando el Torneo II:
 
 > veo que falta creatividad (donde pongo el hues and clues sino) se te ocuren alguno mas?
 >
@@ -346,6 +346,20 @@ Qué se hizo con eso, y en qué orden (el que ella pidió): primero el diseño n
 > bueno cuando temrines todo lo que te pedi publica todo asi lo pruebo en el cel desde la cama me voy a dormir muak gracias
 
 Hecho: la décima disciplina, «Creatividad» (backend versión 16), y las seis líneas de Cartógrafos. Contestado: qué es redoblo y cómo se anotan LIDERA TU TRIBU y redoblo. El detalle, en el [TODO](../TODO.md).
+
+Ángela, 2/1/2027, al ver las estadísticas publicadas y la lista de lo que se podía sumar:
+
+> siii suma todo l oque se puede sumar a ambas estadisitcasss y agrega mas si podes
+>
+> el frafico tiene q empezar la lines en el 0,0 porfa me hace mal q mepeicen flotando
+>
+> por haora esta bien el boton me hubiera jugstado q lo hagas mas disfrita porfi, hacelo mas discreto
+>
+> por el momento solo creativdad fisico y deporte es destreza digamos hacelo q tedije
+
+Hecho: los gráficos salen del cero; siete datos más en «Cómo se fue dando»; en las estadísticas, los filtros de año y de disciplina, la ficha de cada persona, el comparador, los premios de cada año y «Para el recuerdo»; y el botón para sacarse pasó a ser un ojito gris al lado de los filtros, sin cartel. No se agregan más disciplinas: lo físico y lo deportivo es «Destreza y reflejos». No se pudo sumar lo que tarda cada juego, porque la hora no se anota. El detalle, en el [TODO](../TODO.md).
+
+- **Las cuentas nuevas** (`eventExtras`, `personCards`, `story`, `yearAwards`, y `totals` mirando un año o una disciplina) están en `src/domain/stats.ts`, con sus pruebas. Mirando una sola disciplina no se cuentan ediciones ganadas: una edición no se gana por disciplina.
 
 ### Lo que sigue
 

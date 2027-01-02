@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { eventFacts, inOrder, progress, totals } from '../src/domain/stats.ts';
+import { eventExtras, eventFacts, inOrder, personCards, progress, scopes, story, totals, yearAwards } from '../src/domain/stats.ts';
 
 // What is said of an edition and of all the tournaments together, worked out from the plays. Torneo I as it was
 // played on 20/12/2026, and a second edition made up to have something to compare with.
@@ -107,4 +107,62 @@ test('someone left out of the totals is not shown anywhere, and the others keep 
   assert.deepEqual(without.records.map(item => [item.gameId, item.people, item.score]), [[10, ['P2'], 75], [20, ['P3'], 300], [30, ['P3'], 40]], 'the best among the ones shown');
   assert.equal(Object.keys(without.lines).includes('P1'), false);
   assert.deepEqual(totals({ ready: true, people: PEOPLE, events: [T1], plays: [] }).people, [], 'no plays: nothing to add up');
+});
+
+test('more of Torneo I: each one\'s best and worst game, the most regular, the surprise, the margin and the points taken', () => {
+  const more = eventExtras(T1, one);
+  assert.deepEqual(more.bestWorst.map(item => [item.person, item.best.gameId, item.worst?.gameId ?? null]), [['P1', 10, 40], ['P2', 40, 20], ['P3', 30, 40], ['P4', 20, 40]]);
+  assert.deepEqual(more.disciplines, [], 'one game a discipline: who won the game already says it');
+  assert.deepEqual(more.steadiest, { people: ['P1'], spread: 1 });
+  assert.deepEqual([more.surprise.person, more.surprise.play.gameId, more.surprise.was], ['P2', 40, 3], 'Aylo won BLEFF coming third');
+  assert.deepEqual(more.margin, { people: ['P1'], by: 4.5 });
+  assert.deepEqual(more.alwaysPodium, ['P1', 'P3']);
+  assert.deepEqual(more.taken.map(item => [item.person, item.share]), [['P1', 0.91], ['P2', 0.63], ['P3', 0.59], ['P4', 0.38]]);
+  // The second edition: two share the first place, and with two games nobody is «the most regular».
+  const second = eventExtras(T2, both);
+  assert.deepEqual(second.margin, { people: ['P2', 'P3'], by: 0 });
+  assert.equal(second.steadiest, null);
+  assert.deepEqual(second.alwaysPodium, []);
+  // An edition nobody played, and one with a single play.
+  const none = eventExtras(T2, one);
+  assert.deepEqual([none.bestWorst, none.margin, none.surprise, none.taken], [[], null, null, []]);
+  assert.deepEqual(eventExtras(T1, { ...one, plays: [FIRST[3]] }).bestWorst, []);
+  // Two games of the same discipline in an edition: who took the most points in it.
+  const twice = { ...T1, games: [{ gameId: 10, discipline: 'strategy' }, { gameId: 20, discipline: 'strategy' }, GAMES[2], GAMES[3]] };
+  assert.deepEqual(eventExtras(twice, { ...one, events: [twice] }).disciplines, [{ key: 'strategy', people: ['P1'], points: 8 }]);
+});
+
+test('each person up close, the games to remember, and the awards of each year', () => {
+  const ant = personCards(both).find(item => item.person === 'P1');
+  assert.deepEqual([ant.plays, ant.winRate, ant.pointsPerEdition], [6, 0.5, 8.25]);
+  assert.deepEqual(ant.discipline, { key: 'tactics', average: 3.5, plays: 1 });
+  assert.deepEqual(ant.game, { gameId: 30, averagePlace: 1, plays: 1 });
+  assert.deepEqual(ant.beats, { person: 'P4', above: 4, below: 0 });
+  assert.equal(ant.nemesis, null);
+  assert.deepEqual([ant.podiumRun, ant.neverLast], [6, false], 'third of three is last');
+  const aldi = personCards(both).find(item => item.person === 'P4');
+  assert.deepEqual(aldi.nemesis, { person: 'P1', above: 0, below: 4 });
+  assert.equal(personCards(both, ['P1']).some(item => item.person === 'P1' || item.beats?.person === 'P1' || item.nemesis?.person === 'P1'), false, 'someone hidden is nobody\'s rival');
+
+  const told = story(both);
+  assert.deepEqual([told.closest.play.gameId, told.closest.tied, told.closest.first], [30, true, 40]);
+  assert.deepEqual([told.widest.play.eventId, told.widest.play.gameId, told.widest.first, told.widest.second], ['T2', 20, 300, 150]);
+  assert.deepEqual([told.bestEdition.person, told.bestEdition.event.id, told.bestEdition.points], ['P1', 'T1', 14.5]);
+  assert.deepEqual([told.tightestEdition.event.id, told.tightestEdition.by], ['T1', 4.5], 'an open edition is not won by anything yet');
+  assert.deepEqual(story({ ready: true, people: PEOPLE, events: [T1], plays: [] }), { closest: null, widest: null, bestEdition: null, tightestEdition: null });
+
+  assert.deepEqual(scopes(both), { years: ['2027', '2026'], disciplines: ['dexterity', 'strategy', 'tactics', 'wit'] });
+  const [now, then] = yearAwards(both);
+  assert.deepEqual([then.year, then.editions, then.champion, then.mostWins, then.steadiest, then.mostPresent], ['2026', 1, { people: ['P1'], points: 14.5 }, { people: ['P1'], wins: 3 }, { people: ['P1'], place: 1.25 }, null]);
+  assert.deepEqual([now.year, now.champion, now.mostWins, now.steadiest], ['2027', { people: ['P2', 'P3'], points: 5 }, { people: ['P2', 'P3'], wins: 1 }, null]);
+});
+
+test('the totals can look at one year, or at one discipline', () => {
+  assert.deepEqual(totals(both, [], { year: '2027' }).people.map(item => [item.person, item.points]), [['P2', 5], ['P3', 5], ['P1', 2]]);
+  assert.deepEqual(totals(both, [], { year: '2027' }).editions.map(event => event.id), ['T2']);
+  const dexterity = totals(both, [], { discipline: 'dexterity' });
+  assert.deepEqual(dexterity.people.map(item => [item.person, item.points]), [['P1', 5], ['P3', 5], ['P2', 3], ['P4', 3]]);
+  assert.equal(dexterity.people.every(item => item.editionsWon === 0), true, 'an edition is not won by one discipline');
+  assert.deepEqual(dexterity.mostPlayed, [{ gameId: 20, plays: 2 }]);
+  assert.deepEqual(totals(both, [], { year: '1999' }).people, []);
 });

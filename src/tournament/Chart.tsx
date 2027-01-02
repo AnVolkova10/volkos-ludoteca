@@ -3,12 +3,15 @@ import styles from './Tournament.module.css';
 export interface ChartLine { id: string; name: string; color: string; values: number[] }
 
 /**
- * How points grew: a line a person, a step for each game (or each edition), and at the end of each line the name
- * and the total. The names at the right are kept apart when two lines end close together.
+ * How points grew: a line a person, from zero, a step for each game (or each edition), and at the end of each line
+ * the name and the total. The names at the right are kept apart when two lines end close together.
  */
-export function Chart({ lines, ticks, label, format }: { lines: ChartLine[]; ticks: string[]; label: string; format: (value: number) => string }) {
+export function Chart({ lines: given, ticks: marks_, label, format }: { lines: ChartLine[]; ticks: string[]; label: string; format: (value: number) => string }) {
+  if (marks_.length === 0 || given.length === 0) return null;
+  // Every line starts from nothing, before the first game: nobody begins in the air.
+  const ticks = ['', ...marks_];
+  const lines = given.map(line => ({ ...line, values: [0, ...line.values] }));
   const steps = ticks.length;
-  if (steps === 0 || lines.length === 0) return null;
   const width = 340;
   const height = 210;
   const [left, right, top, foot] = [22, 96, 12, 34];

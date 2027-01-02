@@ -247,6 +247,9 @@ li[data-retired='true'] .who { color: var(--muted); }
 .facts dt { flex: none; color: var(--muted); }
 .facts dd { min-width: 0; margin: 0; font-weight: 600; text-align: right; overflow-wrap: anywhere; }
 .facts dd > span { display: block; }
+/* A row whose answer is long for each person: the question above, the answers under it. */
+.facts > div[data-wide='true'] { display: block; }
+.facts > div[data-wide='true'] dd { margin-top: 3px; }
 .facts dd small { font-size: 14px; font-weight: 400; color: var(--muted); }
 
 /* The statistics of all the tournaments: each person a line with their points, and under it what they are made of. */
@@ -265,3 +268,24 @@ li[data-retired='true'] .who { color: var(--muted); }
 .pairs .side:last-child { justify-content: flex-end; }
 .pairs .score { font-size: 17px; font-weight: 700; white-space: nowrap; }
 .pairs small { display: block; font-size: 12.500px; font-weight: 400; text-align: center; color: var(--muted); }
+
+/* What the statistics look at: a year, a discipline. And, for whoever holds the key, an eye that says little. */
+.scope { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; }
+.scope label { display: grid; gap: 4px; min-width: 0; font-size: 13px; color: var(--muted); }
+.scope .select select { min-height: 40px; font-size: 15px; }
+.eye { display: grid; place-items: center; width: 40px; height: 40px; margin-left: auto; border-radius: 50%; color: var(--muted); opacity: 0.45; }
+.eye[aria-pressed='true'] { opacity: 0.7; }
+@media (hover: hover) { .eye:hover { opacity: 1; } }
+/* Someone up close: their name opens what is known of them. */
+.story > summary .dot { margin-right: 2px; }
+/* Two people side by side. */
+.versus { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.versus .select select { min-height: 42px; font-size: 16px; }
+.duel { width: 100%; border-collapse: collapse; font-size: 16px; }
+.duel td { width: 26%; padding: 9px 0; border-top: 1px solid var(--line); font-size: 19px; font-weight: 700; }
+.duel td:last-child { text-align: right; }
+.duel th { padding: 9px 6px; border-top: 1px solid var(--line); font-size: 14px; font-weight: 400; text-align: center; color: var(--muted); }
+.duel th small { display: block; font-size: 12.500px; }
+/* The awards of a year. */
+.yearBlock + .yearBlock { margin-top: 10px; }
+.yearBlock h3 { font-size: 15px; font-weight: 700; }
