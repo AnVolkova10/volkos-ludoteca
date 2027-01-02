@@ -18,6 +18,7 @@
     "brand": "node scripts/brand.mjs"
   },
   "dependencies": {
+    "@fontsource/jost": "^6.0.2",
     "react": "^19.2.7",
     "react-dom": "^19.2.7",
     "three": "^0.187.0",

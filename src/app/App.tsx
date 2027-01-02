@@ -1,9 +1,11 @@
 import { Suspense, lazy, useEffect, useMemo } from 'react';
 import { Icon } from '@/components/Icon';
 import { SaveNotice } from '@/components/SaveNotice';
-import { Sky } from '@/components/Sky';
+import { Constellation } from '@/components/Constellation';
+import { LightSwitch } from '@/components/LightSwitch';
 import { activeFilters, pickRandom, type SortKey } from '@/domain/filters';
 import { pageTitle } from '@/domain/format';
+import { signOf } from '@/domain/zodiac';
 import { useT } from '@/i18n';
 import { ShelfView, TextView } from '@/screens/Collection';
 import { FilterPanel } from '@/screens/FilterPanel';
@@ -35,6 +37,8 @@ export function App() {
   const load = useCollection(state => state.load);
   const { lang, view, sort, filters, setLang, setView, setSort, setFilters, clearFilters, setArchived } = usePrefs();
   const editing = useEditing();
+  // The sign of today, when the app was opened.
+  const sign = useMemo(() => signOf(new Date()), []);
 
   // The 3D library is built once and kept: it is built again only when what it draws changed (a game added or
   // archived, a name, a box's size or colour), not on every read of the collection nor on every keystroke.
@@ -73,25 +77,28 @@ export function App() {
   };
 
   return (
-    <div className={styles.app}>
-      <Sky />
+    <div className={styles.app} data-fill={view === 'space'}>
       <header className={styles.top}>
         <div className={styles.brand}>
           <h1>Volkoteca</h1>
           <p aria-live="polite">{!collection ? ' ' : showingArchived ? t.edit.archivedCount(shown.length) : shown.length === total ? t.games(total) : t.ofGames(shown.length, total)}</p>
         </div>
-        <div className={styles.tools}>
-          <div className={styles.switch} role="group" aria-label={t.viewLabel}>
-            <button type="button" aria-pressed={view === 'space'} onClick={() => setView('space')} aria-label={t.spaceView} title={t.spaceView}><Icon name="cube" size={20} /></button>
-            <button type="button" aria-pressed={view === 'visual'} onClick={() => setView('visual')} aria-label={t.visualView} title={t.visualView}><Icon name="boxes" size={20} /></button>
-            <button type="button" aria-pressed={view === 'text'} onClick={() => setView('text')} aria-label={t.textView} title={t.textView}><Icon name="list" size={20} /></button>
-          </div>
-          <div className={styles.switch} role="group" aria-label={t.language}>
-            <button type="button" aria-pressed={lang === 'en'} onClick={() => setLang('en')} lang="en">EN</button>
-            <button type="button" aria-pressed={lang === 'es'} onClick={() => setLang('es')} lang="es">ES</button>
-          </div>
-        </div>
+        {/* The constellation of the day the app is opened on. */}
+        <Constellation sign={sign} />
       </header>
+      {/* Three ways to look at the same collection, and the page's own tools: its language, and day or night. */}
+      <div className={styles.tabs}>
+        <div className={styles.views} role="group" aria-label={t.viewLabel}>
+          <button type="button" aria-pressed={view === 'visual'} onClick={() => setView('visual')} title={t.visualView}>{t.visualTab}</button>
+          <button type="button" aria-pressed={view === 'text'} onClick={() => setView('text')} title={t.textView}>{t.textTab}</button>
+          <button type="button" aria-pressed={view === 'space'} onClick={() => setView('space')} aria-label={t.spaceView} title={t.spaceView}>{t.spaceTab}</button>
+        </div>
+        <div className={styles.langs} role="group" aria-label={t.language}>
+          <button type="button" aria-pressed={lang === 'en'} onClick={() => setLang('en')} lang="en">EN</button>
+          <button type="button" aria-pressed={lang === 'es'} onClick={() => setLang('es')} lang="es">ES</button>
+        </div>
+        <LightSwitch />
+      </div>
 
       <main className={styles.main} data-wide={view === 'space'}>
         {collection && view !== 'space' && (

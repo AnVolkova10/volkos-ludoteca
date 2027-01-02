@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <!-- interactive-widget: the page shrinks when the keyboard opens, so it never covers the search or a form. -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
-    <meta name="theme-color" content="#0a0f26" />
+    <meta name="theme-color" content="#0d1638" />
     <!-- Titles and descriptions are a proposal until Ángela approves them: docs/TITULOS.md -->
     <meta name="description" content="Volkoteca, la ludoteca de Volko: todos sus juegos de mesa, para elegir qué jugar." />
     <!-- A personal app: out of search engines. A link sent by WhatsApp still shows its preview. -->
@@ -32,6 +32,16 @@
     <link rel="apple-touch-icon" href="./icons/volkoteca-180.png" />
     <link rel="manifest" href="./manifest.webmanifest" />
     <title>Volkoteca</title>
+    <!-- Day or night before the first paint: what was chosen on this device, or what the device says (src/app/light.ts). -->
+    <script>
+      try {
+        var kept = JSON.parse(localStorage.getItem('volkoteca:prefs:v1') || 'null');
+        var light = kept && (kept.light === 'day' || kept.light === 'night') ? kept.light : (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'day' : 'night');
+        document.documentElement.dataset.light = light;
+        var bar = document.querySelector('meta[name="theme-color"]');
+        if (bar) bar.content = light === 'day' ? '#e3e9f4' : '#0d1638';
+      } catch (error) { document.documentElement.dataset.light = 'night'; }
+    </script>
   </head>
   <body>
     <div id="root"></div>

@@ -14,7 +14,7 @@
 .empty { margin: auto; max-width: 30ch; font-size: 17px; font-style: italic; line-height: 1.350; text-align: center; color: var(--muted); }
 
 /* What the pen writes. */
-.written, .scribble, .events, .note, .left, .best span, .totals { font-family: var(--font-hand); color: var(--accent); }
+.written, .scribble, .events, .note, .left, .best span, .totals { font-family: var(--font-hand); color: var(--third, var(--accent)); }
 
 .head { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 0 2px; }
 .head > div { flex: 1; min-width: 0; }
@@ -65,7 +65,7 @@
 
 /* The pen over the sheet, the pawn on it, and what is noted as it goes. None of them takes a touch. */
 .pen, .piece, .note { position: absolute; pointer-events: none; }
-.pen { inset: 0; width: 100%; height: 100%; fill: none; stroke: var(--accent); stroke-linecap: round; stroke-linejoin: round; }
+.pen { inset: 0; width: 100%; height: 100%; fill: none; stroke: var(--third, var(--accent)); stroke-linecap: round; stroke-linejoin: round; }
 .mark, .route { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 240ms ease-out forwards; }
 .mark { stroke-width: 0.055; }
 .mark + .mark { animation-delay: 120ms; }

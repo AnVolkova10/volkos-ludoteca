@@ -1,7 +1,7 @@
 import { useEffect, type ReactNode } from 'react';
 import { goBack, navigate, useRoute } from '@/app/router';
 import { Icon } from '@/components/Icon';
-import { Sky } from '@/components/Sky';
+import { LightSwitch } from '@/components/LightSwitch';
 import { pageTitle } from '@/domain/format';
 import { useT } from '@/i18n';
 import { useEditing } from '@/store/useAccess';
@@ -96,14 +96,16 @@ export default function Tournament() {
 
   return (
     <div className={shell.page}>
-      <Sky />
       <nav className={shell.nav}>
         {home
           ? <a className={shell.back} href="#/"><Icon name="back" size={18} />{t.home}</a>
           : <button type="button" className={shell.back} onClick={() => goBack(eventId || route.path === PEOPLE || route.path === EVENT_FORM ? TOURNAMENT : route.params.event ? `${TOURNAMENT}/${route.params.event}` : TOURNAMENT)}><Icon name="back" size={18} />{t.back}</button>}
-        <div className={shell.switch} role="group" aria-label={all.language}>
-          <button type="button" aria-pressed={lang === 'en'} onClick={() => setLang('en')} lang="en">EN</button>
-          <button type="button" aria-pressed={lang === 'es'} onClick={() => setLang('es')} lang="es">ES</button>
+        <div className={styles.tools}>
+          <div className={shell.switch} role="group" aria-label={all.language}>
+            <button type="button" aria-pressed={lang === 'en'} onClick={() => setLang('en')} lang="en">EN</button>
+            <button type="button" aria-pressed={lang === 'es'} onClick={() => setLang('es')} lang="es">ES</button>
+          </div>
+          <LightSwitch />
         </div>
       </nav>
       <main className={shell.main}>

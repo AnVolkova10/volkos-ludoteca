@@ -1,2 +1,0 @@
-/* Behind everything, fixed: the page scrolls over it. */
-.sky { position: fixed; top: 0; left: 0; z-index: -1; display: block; width: 100vw; pointer-events: none; }

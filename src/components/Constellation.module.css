@@ -1,0 +1,5 @@
+/* The constellation of the day, beside the app's name. */
+.sign { display: grid; justify-items: center; gap: 1px; margin: 0; font-size: 12px; font-style: italic; line-height: 1.2; color: var(--muted); }
+.line { stroke: var(--muted); stroke-width: 0.8; stroke-linejoin: round; }
+.star { fill: var(--ink); }
+.brightest { fill: var(--third, var(--accent)); }

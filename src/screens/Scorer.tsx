@@ -2,7 +2,6 @@ import { useEffect, useState, type CSSProperties, type FormEvent } from 'react';
 import { useTheme } from '@/app/theme';
 import { Confetti, useWinBurst } from '@/components/Confetti';
 import { Icon } from '@/components/Icon';
-import { Sky } from '@/components/Sky';
 import { Sure } from '@/components/Sure';
 import { pageTitle } from '@/domain/format';
 import { FLIP7_NUMBERS, FLIP7_PLUS, TORITO_ANIMALS, closersOf, closes, emptyHand, emptySheet, flip7Points, isOver, isSheet, leaders, scarecrowsOf, scares, toggleNumber, toritoAnimal, toritoHolder, toritoRound, totals, withRound, withoutLastRound, type Flip7Hand, type ScoredGame, type Sheet } from '@/domain/score';
@@ -138,7 +137,6 @@ export default function Scorer({ game }: { game: ScoredGame }) {
 
   return (
     <div className={shell.page}>
-      {!themed && <Sky />}
       <Confetti burst={burst} colours={CONFETTI[game.key] ?? APP_CONFETTI} />
       <nav className={shell.nav}>
         <a href="#/" className={shell.back}><Icon name="back" size={18} />{t.home}</a>
