@@ -86,7 +86,7 @@ test('the table stands beside the bookcase, on its two legs, with nothing above'
 
 // --- Moving boxes ---
 
-const { lift, place, restore, settle, snapshot, sound, isLayout, pileOf, pileBlock, placePile } = await import('../src/domain/space.ts');
+const { lift, place, restore, settle, snapshot, sound, isLayout, pileOf, pileBlock, placePile, depthOf, quirk } = await import('../src/domain/space.ts');
 const ROOM = buildRoom(1000, 2); // boards at y 0–18, 358–376, 716–734; inside x 18–1018; table from 1176
 const box = (id, x, y, w, h, pose = 'lying') => ({ id, pose, x, y, w, h, d: 100 });
 const held = (id, w, h, pose = 'lying') => ({ id, pose, w, h, d: 100 });
@@ -324,4 +324,30 @@ test('a box picked up from below brings the pile on it along, and the pile is le
   // Let go on top of the box at the right: the whole pile sits on it.
   const onTop = placePile(rest, room, pile, 600, 200);
   assert.deepEqual([onTop.ok, onTop.placed.find(box => box.id === 2).y, onTop.placed.find(box => box.id === 3).y], [true, floor + 50, floor + 90]);
+});
+
+test('how deep each box sits follows from where it is: near the front on a board, in the middle of the box under it', () => {
+  const room = { depth: 320 };
+  const world = [
+    { id: 1, pose: 'lying', x: 100, y: 18, w: 300, h: 70, d: 300 },
+    { id: 2, pose: 'lying', x: 120, y: 88, w: 200, h: 40, d: 140 },
+    { id: 3, pose: 'lying', x: 130, y: 128, w: 250, h: 30, d: 200 },
+    { id: 4, pose: 'lying', x: 600, y: 18, w: 420, h: 70, d: 420 },
+  ];
+  const depth = depthOf(world, room);
+  // On the board: its front at the shelf's edge, or up to 14 mm in (and never out of the back).
+  const front = id => depth.get(id) + world.find(box => box.id === id).d / 2;
+  assert.ok(front(1) <= 0 && front(1) >= -14, `box 1 stands near the front (${front(1)})`);
+  assert.ok(depth.get(1) - 150 >= -320, 'and inside the shelf');
+  // A smaller box sits in the middle of the one that holds it; a deeper one has its front level with it.
+  assert.equal(depth.get(2), depth.get(1));
+  assert.equal(front(3), front(2), 'deeper than what holds it: their fronts are level');
+  // Deeper than the shelf: against the back, sticking out at the front.
+  assert.equal(depth.get(4) - 210, -320);
+  assert.equal(front(4), 100);
+  // Always the same for the same box, and not the same for every box.
+  assert.deepEqual([...depthOf(world, room)], [...depth]);
+  assert.equal(quirk(7), quirk(7));
+  assert.ok(new Set([1, 2, 3, 4, 5, 6, 7, 8].map(id => quirk(id).toFixed(3))).size > 6);
+  assert.ok([1, 2, 3, 40, 115].every(id => quirk(id) >= 0 && quirk(id) < 1));
 });

@@ -315,6 +315,33 @@ export function place(placed: Placed[], room: Room, held: Held, wantX: number, w
   return { ok: true, placed: after, spot: after.find(box => box.id === held.id) ?? spot };
 }
 
+/** A number from 0 to 1 that is always the same for the same box: what makes each one a little its own, as when it is put down by hand. */
+export function quirk(id: number, salt = 0): number {
+  const wave = Math.sin(id * 127.1 + salt * 311.7) * 43758.5453;
+  return wave - Math.floor(wave);
+}
+
+/**
+ * How far into the shelf the middle of each box is: 0 is the shelf's front edge, and into the shelf is negative.
+ * Nothing of this is kept: it follows from where the boxes are. On a board, a box stands near the front edge, a
+ * little in, each one its own little; one deeper than the shelf goes against the back and sticks out at the front.
+ * On another box, it sits in the middle of that one; deeper than it, their fronts are level.
+ */
+export function depthOf(placed: Placed[], room: Pick<Room, 'depth'>): Map<number, number> {
+  const middles = new Map<number, number>();
+  const shared = (a: Block, b: Block) => Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x);
+  for (const box of [...placed].sort((a, b) => a.y - b.y || a.x - b.x || a.id - b.id)) {
+    // What holds it: the box right under it that it shares the most width with.
+    const holder = placed.filter(other => other.id !== box.id && middles.has(other.id) && top(other) === box.y && sameColumn(other, box)).sort((a, b) => shared(b, box) - shared(a, box))[0];
+    if (holder) {
+      const middle = middles.get(holder.id) as number;
+      middles.set(box.id, box.d <= holder.d ? middle : middle + holder.d / 2 - box.d / 2);
+    } else if (box.d >= room.depth) middles.set(box.id, -room.depth + box.d / 2);
+    else middles.set(box.id, -box.d / 2 - Math.round(quirk(box.id) * Math.min(14, room.depth - box.d)));
+  }
+  return middles;
+}
+
 /** A box and everything that rests on it, and on those: the pile that comes along when it is picked up from below. */
 export function pileOf(placed: Placed[], id: number): Placed[] {
   const base = placed.find(box => box.id === id);

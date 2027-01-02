@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { useLight, type Light } from '@/app/light';
 import { navigate } from '@/app/router';
 import { BOX_HUES, boxHue } from '@/domain/boxes';
 import { textOf } from '@/domain/filters';
-import { arrange, colourOf, extent, inkOn, isLayout, lift, pileBlock, pileOf, pinch, place, placePile, restore, sameLayout, settle, sizeOf, slide, snapshot, standsAlone, withinRoom, type BoxSize, type Held, type Look, type Placed, type Pose, type Room, type Spot } from '@/domain/space';
+import { arrange, colourOf, depthOf, extent, inkOn, isLayout, lift, pileBlock, pileOf, pinch, place, placePile, quirk, restore, sameLayout, settle, sizeOf, slide, snapshot, standsAlone, withinRoom, type BoxSize, type Held, type Look, type Placed, type Pose, type Room, type Spot } from '@/domain/space';
 import { useT } from '@/i18n';
 import { useEditing } from '@/store/useAccess';
 import { usePrefs } from '@/store/usePrefs';
@@ -39,6 +40,9 @@ const FOLLOW = 0.42;
 /** How much of the way to where it was turned the camera covers in each frame, and how far a pixel of drag turns it. */
 const GLIDE = 0.1;
 const TURN_PER_PIXEL = 0.0034;
+/** How a box let go falls: how much faster each frame, in mm, and how much of its speed it keeps when it lands. */
+const GRAVITY = 2.6;
+const BOUNCE = 0.3;
 /** How see-through a box is when someone else has the game. */
 const AWAY = 0.62;
 /** How long a box has to be held down before it is picked up. */
@@ -88,6 +92,57 @@ function faceTexture(game: Game, long: number, thick: number, main: string, acce
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.anisotropy = 4;
   return texture;
+}
+
+/** The top of a box that lies: its colour, a shade lighter, and its name across it, to be read from the front. */
+function lidTexture(game: Game, long: number, deep: number, colour: string): THREE.CanvasTexture {
+  const scale = Math.min(2, 420 / long);
+  const w = Math.max(8, Math.round(long * scale));
+  const h = Math.max(8, Math.round(deep * scale));
+  const canvas = document.createElement('canvas');
+  canvas.width = w;
+  canvas.height = h;
+  const context = canvas.getContext('2d');
+  if (context) {
+    context.fillStyle = colour;
+    context.fillRect(0, 0, w, h);
+    // A lid too small for letters keeps its colour alone.
+    if (deep >= 60 && long >= 90) {
+      const size = Math.min(h * 0.26, w * 0.16, 56);
+      context.textAlign = 'center';
+      context.textBaseline = 'middle';
+      context.font = `${size * 1.5}px ${FONT}`;
+      context.fillText(game.emoji, w / 2, h * 0.36);
+      context.fillStyle = inkOn(colour) === 'light' ? '#fffaf0' : '#25211b';
+      context.font = `800 ${size}px ${FONT}`;
+      const room = w * 0.86;
+      const wide = context.measureText(game.name).width;
+      if (wide > room) context.font = `800 ${Math.max(size * 0.45, size * (room / wide))}px ${FONT}`;
+      context.fillText(game.name, w / 2, h * 0.68, room);
+    }
+  }
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.anisotropy = 4;
+  return texture;
+}
+
+/** The shadow a box leaves on what it stands on: dark under it, fading out just past its edges. */
+function shadowTexture(): THREE.CanvasTexture {
+  const size = 128;
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const context = canvas.getContext('2d');
+  if (context) {
+    const edge = size * 0.14;
+    for (let ring = 0; ring < edge; ring += 1) {
+      context.fillStyle = `rgba(0, 0, 0, ${(0.5 * ((ring + 1) / edge) ** 2).toFixed(3)})`;
+      context.fillRect(ring, ring, size - ring * 2, size - ring * 2);
+      if (ring < edge - 1) context.clearRect(ring + 1, ring + 1, size - (ring + 1) * 2, size - (ring + 1) * 2);
+    }
+  }
+  return new THREE.CanvasTexture(canvas);
 }
 
 /** Wood: a blue board with its grain, long streaks that waver a little, and a knot or two. */
@@ -210,9 +265,16 @@ interface Box {
   want: THREE.Vector3;
   /** How much of the way it covers in each frame. */
   ease: number;
+  /** What goes with the box: the shadow under it, and the line where its lid ends. Built with its shape. */
+  shade: THREE.Mesh | null;
+  seam: THREE.Mesh | null;
+  /** Let go by a hand above where it lands: it falls, and how fast it is falling now. null: it slides as always. */
+  fall: { speed: number } | null;
 }
 
 function build(host: HTMLDivElement, label: HTMLDivElement, games: Game[], palette: Record<string, string>, timber: Wood, given: Layout | null, onArranged: (layout: Layout) => void, onRefused: () => void, onAngle: (turned: boolean) => void, heldBy: (who: string) => string): Scene {
+  // Whoever asked their device for less movement gets boxes that slide into place and do not bounce.
+  const calm = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.setClearAlpha(0);
@@ -273,16 +335,47 @@ function build(host: HTMLDivElement, label: HTMLDivElement, games: Game[], palet
 
   // The boxes.
   const boxes = new Map<number, Box>();
+  const shadow = keep(shadowTexture());
+  const shadowMaterial = keep(new THREE.MeshBasicMaterial({ map: shadow, transparent: true, opacity: 0.5, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
+  const seamMaterial = keep(new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.22, depthWrite: false }));
+  const undress = (box: Box) => {
+    for (const extra of [box.shade, box.seam]) { if (extra) { box.mesh.remove(extra); extra.geometry.dispose(); } }
+    box.shade = null;
+    box.seam = null;
+  };
   const dress = (box: Box, pose: Pose) => {
     const { w, h, d } = extent(box.size, pose);
     box.mesh.geometry.dispose();
-    box.mesh.geometry = new THREE.BoxGeometry(w, h, d);
+    // A box of cardboard: its edges are a little round.
+    box.mesh.geometry = new RoundedBoxGeometry(w, h, d, 2, Math.min(3, Math.min(w, h, d) / 5));
     box.face.map?.dispose();
     box.face.map = faceTexture(box.game, box.size.long, box.size.thick, box.main, box.accent, pose === 'upright');
     box.face.needsUpdate = true;
+    // Lying, the name is on the lid too, for whoever looks from above.
+    box.lid.map?.dispose();
+    box.lid.map = pose === 'lying' ? lidTexture(box.game, w, d, shade(box.main, 0.05)) : null;
+    box.lid.color.set(box.lid.map ? '#ffffff' : shade(box.main, 0.05));
+    box.lid.needsUpdate = true;
+    undress(box);
+    // The shadow it leaves on what it stands on: a little past its edges.
+    box.shade = new THREE.Mesh(new THREE.PlaneGeometry(w + 18, d + 18), shadowMaterial);
+    box.shade.rotation.x = -Math.PI / 2;
+    box.shade.position.y = -h / 2 + 0.6;
+    box.shade.renderOrder = 1;
+    box.mesh.add(box.shade);
+    // Where the lid ends: a fine dark line all round, near the foot of a box tall enough to have one.
+    if (h >= 30 && pose === 'lying') {
+      box.seam = new THREE.Mesh(new THREE.BoxGeometry(w + 0.6, 0.9, d + 0.6), seamMaterial);
+      box.seam.position.y = -h / 2 + Math.min(12, h * 0.22);
+      box.mesh.add(box.seam);
+    }
+    // Put down by hand: turned a hair, each one its own way.
+    box.mesh.rotation.y = (quirk(box.game.id, 1) - 0.5) * 0.05;
     box.pose = pose;
   };
-  const centreOf = (spot: { x: number; y: number; w: number; h: number; d: number }, out = 0) => new THREE.Vector3(spot.x + spot.w / 2, spot.y + spot.h / 2, -spot.d / 2 + out);
+  /** How deep each box sits, from where the boxes are now. */
+  let depths = new Map<number, number>();
+  const centreOf = (spot: { id?: number; x: number; y: number; w: number; h: number; d: number }, out = 0) => new THREE.Vector3(spot.x + spot.w / 2, spot.y + spot.h / 2, (spot.id === undefined ? -spot.d / 2 : depths.get(spot.id) ?? -spot.d / 2) + out);
   for (const game of games) {
     const away = textOf(game, 'heldBy').trim();
     const own = colourOf(game, 'boxColor') || palette[boxHue(game)] || '#d8392b';
@@ -296,12 +389,13 @@ function build(host: HTMLDivElement, label: HTMLDivElement, games: Game[], palet
     const mesh = new THREE.Mesh(new THREE.BufferGeometry(), [side, side, lid, side, face, side]);
     mesh.userData.id = game.id;
     scene.add(mesh);
-    const box: Box = { game, size: sizeOf(game), main, accent, mesh, side, lid, face, away, pose: 'lying', want: new THREE.Vector3(), ease: SLIDE };
+    const box: Box = { game, size: sizeOf(game), main, accent, mesh, side, lid, face, away, pose: 'lying', want: new THREE.Vector3(), ease: SLIDE, shade: null, seam: null, fall: null };
     for (const material of [side, lid, face]) { material.transparent = away !== ''; material.opacity = away ? AWAY : 1; }
     boxes.set(game.id, box);
   }
   /** Every box goes to where the world says it is. `jump`: at once, without sliding there. */
   const follow = (placed: Placed[], jump = false, except: Set<number> | null = null) => {
+    depths = depthOf(placed, world.room);
     for (const spot of placed) {
       const box = boxes.get(spot.id);
       if (!box || except?.has(spot.id)) continue;
@@ -354,8 +448,23 @@ function build(host: HTMLDivElement, label: HTMLDivElement, games: Game[], palet
     raf = 0;
     let moving = false;
     for (const box of boxes.values()) {
-      const gap = box.mesh.position.distanceTo(box.want);
-      if (gap > 0.4) { box.mesh.position.lerp(box.want, box.ease); moving = true; } else box.mesh.position.copy(box.want);
+      const at = box.mesh.position;
+      if (box.fall) {
+        // Let go above where it lands: it slides into place sideways and falls with its weight, with a short bounce.
+        at.x += (box.want.x - at.x) * 0.3;
+        at.z += (box.want.z - at.z) * 0.3;
+        box.fall.speed -= GRAVITY;
+        at.y += box.fall.speed;
+        if (at.y <= box.want.y) {
+          at.y = box.want.y;
+          box.fall.speed = -box.fall.speed * BOUNCE;
+          if (box.fall.speed < GRAVITY * 1.5) { box.fall = null; at.copy(box.want); }
+        }
+        moving = true;
+        continue;
+      }
+      const gap = at.distanceTo(box.want);
+      if (gap > 0.4) { at.lerp(box.want, box.ease); moving = true; } else at.copy(box.want);
     }
     if (Math.abs(wanted.side - angle.side) > 0.0004 || Math.abs(wanted.up - angle.up) > 0.0004) {
       angle.side += (wanted.side - angle.side) * GLIDE;
@@ -464,6 +573,9 @@ function build(host: HTMLDivElement, label: HTMLDivElement, games: Game[], palet
       if (!box) continue;
       box.want.set(x + (member.x - block.x) + member.w / 2, y + (member.y - block.y) + member.h / 2, -member.d / 2 + IN_HAND);
       box.ease = FOLLOW;
+      box.fall = null;
+      // In the hand it leaves no shadow on a shelf.
+      if (box.shade) box.shade.visible = false;
       tint(box, hand.landing.ok || atHome ? 0x000000 : 0x7a1410);
     }
     follow(hand.landing.ok ? hand.landing.placed.filter(spot => !inHand.has(spot.id)) : atHome ? hand.before : hand.rest, false, inHand);
@@ -499,11 +611,14 @@ function build(host: HTMLDivElement, label: HTMLDivElement, games: Game[], palet
     if (!hand) return;
     // Where it fits, it stays. Where it does not, everything goes back to how it was.
     world = { room: world.room, placed: hand.landing?.ok ? hand.landing.placed : hand.before };
-    for (const member of hand.pile) { const carried = boxes.get(member.id); if (carried) { tint(carried, 0x000000); carried.ease = SLIDE; } }
+    const carried = hand.pile.flatMap(member => boxes.get(member.id) ?? []);
+    for (const box of carried) { tint(box, 0x000000); box.ease = SLIDE; if (box.shade) box.shade.visible = true; }
     hand = null;
     ghost.visible = false;
     canvas.style.cursor = '';
     follow(world.placed);
+    // What was in the hand falls onto its place, unless movement is to be kept calm.
+    if (!calm) for (const box of carried) if (box.mesh.position.y > box.want.y + 2) box.fall = { speed: 0 };
     remember();
   };
   /** Upright or lying. In the hand, the box turns there; on the shelf, it turns where it stands, if it fits. */
@@ -679,7 +794,7 @@ function build(host: HTMLDivElement, label: HTMLDivElement, games: Game[], palet
       canvas.removeEventListener('pointerup', onUp);
       canvas.removeEventListener('pointercancel', onCancel);
       canvas.removeEventListener('contextmenu', noMenu);
-      for (const box of boxes.values()) { box.mesh.geometry.dispose(); box.face.map?.dispose(); }
+      for (const box of boxes.values()) { undress(box); box.mesh.geometry.dispose(); box.face.map?.dispose(); box.lid.map?.dispose(); }
       for (const child of furniture.children) ((child as THREE.Mesh).geometry as THREE.BufferGeometry).dispose();
       for (const thing of disposables) thing.dispose();
       renderer.dispose();
