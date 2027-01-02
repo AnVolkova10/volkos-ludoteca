@@ -93,6 +93,8 @@ export const tournamentEs: TournamentDictionary = {
   roundLabel: (round: number) => `Ronda ${round}`,
   scorePads: {
     wingspan: ['Aves', 'Cartas de bonificación', 'Objetivos de final de ronda', 'Huevos', 'Comida en cartas', 'Cartas solapadas'],
+    // 5 TORRES, from its rule sheet (Deep Print Games, v1.0): the three ways its towers score, and what the teardown pile takes away.
+    towers: ['Torres sin remate (1 por carta)', 'Torres con remate (2 por carta)', 'Torre principal (1 más por carta)', 'Pila de derribo (resta 1, 2, 3…)'],
   },
 
   newEditionTitle: 'Nueva edición',

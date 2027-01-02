@@ -89,6 +89,7 @@ export const tournamentEn = {
   roundLabel: (round: number) => `Round ${round}`,
   scorePads: {
     wingspan: ['Birds', 'Bonus cards', 'End-of-round goals', 'Eggs', 'Food on cards', 'Tucked cards'],
+    towers: ['Towers without a top (1 per card)', 'Towers with a top (2 per card)', 'Main tower (1 more per card)', 'Teardown pile (takes 1, 2, 3…)'],
   },
   badPoints: 'Tournament points are numbers, 0 or more.',
 

@@ -22,7 +22,7 @@ const same = (a: number[], b: number[]) => a.length === b.length && a.every((val
 const emptyRow = (person: string): Row => ({ person, score: '', place: '', points: '' });
 
 /** The games whose score pad is known: the plain name of the game, and where the dictionary keeps its lines. */
-const SCORE_PADS: Record<string, 'wingspan'> = { wingspan: 'wingspan' };
+const SCORE_PADS: Record<string, 'wingspan' | 'towers'> = { wingspan: 'wingspan', '5 torres': 'towers', '5 towers': 'towers' };
 
 /**
  * A play that comes from a scorekeeper: who played and what each one scored, how it went round by round, and the
