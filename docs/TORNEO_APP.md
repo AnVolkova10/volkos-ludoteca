@@ -254,8 +254,45 @@ Probado: `npm run lint`, `npm test` (257 de 257) y `npm run build`; en un navega
 - **Lo visual:** le gustan Día y noche, y de Carta estelar la simpleza, la letra y el gráfico. Se le entregaron cinco mezclas de las dos, con las tres vistas, la ficha y el torneo, de día y de noche. Ver el [TODO](../TODO.md), «Tercera tanda».
 - **Cargar mientras tanto:** sí; las maquetas están fuera de la app y no tocan los datos ni el sitio.
 
+Ángela, 2/1/2027, después de ver las cinco mezclas:
+
+> cosas:
+>
+> el grafico me gusta un agregado mas como como se fue dando en el tiempo pero me gusta q la tabla aparezca amo q usemos los iconos para decir el juego la tabla es secundaria/terciaria viene depsues
+>
+> ahora como esta me gusta mucho incluso podria abrir se onda el detatalle el grafico
+>
+> quiero que la contelacion sea el dia en el que estamos (osea tenemos que hacer las 12 constelaciones y tomar q dia estamos te va?) y ahi mostrar por ejemplo ahora mismo mostrariamos capri
+>
+> del 1 me gusta la constalacion, pero no me gustan las pills me gustan las tabs del 2 y en consecuente el 3
+> me gusta ria q desde el cel se pueda acercar y alejar con el efecto de dos dedos como en cualquier mapa
+>
+> el 3 me gusta mas esa fuente y el uso de los pesos yu los colores mucho mas lindo
+>
+> la bblioteca en claro deberia ser clara. pienso q tal vez podriamos probar otro color claro dame 5 ejemplos el azul esta bien
+>
+> probaria el fondo cuadriculado pero con mucha mas transparencia tambien probaria 7 fondos distintcos simil esos pero que no molesten mucho
+>
+> solo eso rescato del 4 probar algun fondo mas piolita modernos loco nuevo pero q no moelste a la vision
+>
+> ese fondo me gusta del 5!!!!! pero no me gusta el color tercieario ese dorado q le pusiste a vver con estas cosas q te dije dae 5 opciones mas sabiendo tod olo q me gusta
+>
+> PERO ANTES necesito que agregues y me avises asi ya lo puedo cartar modfica el 5 torres asi como hiciste con el wingspan que sea usando el reglamento, fijate q el link esta leelo de ahiy de ahi salen las 4 formas dep untuar/restar puntos al final del a partida asi como hiciste en el wingspan
+
+| Qué dijo | Qué se hizo |
+|---|---|
+| 5 TORRES como Wingspan, con su reglamento | **Hecho y publicado primero.** Del reglamento oficial del link de la colección (Deep Print Games, v1.0), las cuatro cuentas del final: 1 punto por carta de una torre sin remate; 2 por carta de una torre con remate (la carta 0); 1 más por cada carta de la torre principal; y la pila de derribo, que resta 1 por la primera carta, 2 por la segunda, 3 por la tercera. En cada línea se escriben los puntos |
+| (no lo pidió; hacía falta para lo anterior) | **Una línea puede restar:** marcada «Resta», descuenta lo que se escribe, sin signo menos. La de derribo ya viene marcada. Se guarda como valor negativo, así que la planilla y el backend no cambiaron |
+| Acercar y alejar con dos dedos, como en un mapa | **Hecho en la biblioteca 3D.** **Cómo lo entendió Claude:** lo dijo hablando de las vistas, y la 3D es la que en un teléfono se ve chica. El estante y la lista ya se agrandan con el gesto del navegador |
+| El gráfico, la tabla y los íconos | **Cómo lo entendió Claude:** el torneo queda como está hoy, con la tabla primero y los íconos de los juegos; el gráfico de cómo se fue dando es un agregado que va después, plegado como el detalle. Está así en las capturas; en la app todavía no está |
+| La constelación del día, las pestañas, la letra de la 3, el celeste de la 5, sin dorado, la biblioteca clara, los fondos | Es la base de la tercera ronda de capturas: siete fondos y cinco opciones. Ver el [TODO](../TODO.md), «Tercera tanda» |
+
+Probado: `npm run lint`, `npm test` (259 de 259) y `npm run build`; en un navegador sobre una copia local, el torneo 100 de 100 (5 TORRES abre con sus cuatro líneas y solo la de derribo resta; 4, 24, 15 y 3 dan 40; con «Resta» apagado suma; la partida siguiente recuerda la línea que resta), «Sumar al torneo» 35 de 35, los anotadores 36 de 36, la biblioteca 3D con dos dedos 16 de 16 y con el mouse 5 de 5. En el sitio publicado, solo mirando: el torneo 10 de 10, los anotadores 36 de 36 y la biblioteca 3D con dos dedos 16 de 16. **No probado en un teléfono de verdad.** Para volver atrás: `git revert 94f5666` (los dos dedos), `git revert 3dd0698` (la línea que resta) o `git revert ba37dab` (las líneas de 5 TORRES), y subir; el backend no cambió.
+
+Desde el 2/1 el Torneo I está cargado en la planilla (4 personas, 1 edición, 4 partidas): la vuelta atrás de los ajustes del 1/1 a la noche ya no corre, como dice más arriba.
+
 ### Lo que sigue
 
 1. **«Búsqueda de patitos»:** espera el sí de Ángela y qué quiso decir con «que aparezca onda objeto».
-2. **Tercera tanda:** lo visual de toda la app. Las cinco mezclas están entregadas; falta que elija. No se toca ningún estilo antes.
+2. **Tercera tanda:** lo visual de toda la app. La tercera ronda de capturas está entregada; falta que elija. No se toca ningún estilo antes.
 3. Lo que quedó afuera de esta versión, más arriba.
