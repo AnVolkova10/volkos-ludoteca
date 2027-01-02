@@ -295,6 +295,6 @@ Desde el 2/1 el Torneo I está cargado en la planilla (4 personas, 1 edición, 4
 
 ### Lo que sigue
 
-1. **«Búsqueda de patitos»:** espera el sí de Ángela y qué quiso decir con «que aparezca onda objeto».
+1. **«Búsqueda de patitos»** ya es el juego 115 (2/1): se puede cargar su partida en el torneo. «Que aparezca onda objeto» era una figura en la biblioteca 3D en vez de una caja: se charla antes de hacerla.
 2. **Tercera tanda:** lo visual de toda la app. La tercera ronda de capturas está entregada; falta que elija. No se toca ningún estilo antes.
 3. Lo que quedó afuera de esta versión, más arriba.

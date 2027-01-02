@@ -205,6 +205,7 @@ No duplicar en este manual todas las opciones del schema. <b>Consultar siempre s
 - Antes de crear una opción publisher, mirar primero <b>Edition Publisher legacy</b>, consultar <b>logo y sitio oficial</b>, verificar el branding exacto (mayúsculas/minúsculas, espacios, signos), elegir el color del logo y respetar el casing manual ya validado. Crear <b>sólo opciones verificadas</b>; un publisher nuevo verificado sí se crea.
 - Insertar publishers nuevos en <b>orden alfabético</b>, con <code>-</code> primero en Edition Publisher. No copiar casing/color antiguo si contradice el branding oficial verificable; ante contradicción sustantiva con decisión manual reciente, explicar y consultar.
 - Las excepciones de marcas y editoriales específicas ya resueltas permanecen en Legacy, y las opciones actuales viven en el schema.
+- <b>Un juego que inventó Ángela</b> (regla suya del 2/1/2027, con el alta de «Búsqueda de patitos»): <code>Original Publisher</code> y <code>Local Publisher</code> = <b>Volkoteca Originals</b> (opción roja), <code>Edition Publisher = -</code>; <code>Designer</code>, su nombre como figura en ese juego. No está en BGG: se dice «BGG no verificado: juego inventado» y no se inventa ningún dato. <code>Companion App</code> y <code>Spiel des Jahres</code> van en <code>-</code>.
 
 # 10. Fechas, diseñadores y premios
 
