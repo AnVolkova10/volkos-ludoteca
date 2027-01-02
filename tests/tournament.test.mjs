@@ -193,8 +193,9 @@ test('the next play of a game starts from the lines its last play was noted with
     play(10, [result('P1', 1, null)], { date: '2027-01-17' }),
     play(10, [result('P1', 1, null)], { date: '2027-02-01', sheet: noted(['Otra']), active: false }),
     play(20, [result('P1', 1, null)], { sheet: noted(['Ronda 1']) }),
+    play(10, [result('P1', 1, null)], { date: '2027-01-20', sheet: noted(['Ronda 1 · Toro']), source: 'torito' }),
   ];
-  assert.deepEqual(detailLabels(plays, 10), ['Aves', 'Huevos', 'Néctar'], 'the newest that has one, and not a voided play');
+  assert.deepEqual(detailLabels(plays, 10), ['Aves', 'Huevos', 'Néctar'], 'the newest noted by hand that has one: not a voided play, nor the rounds a scorekeeper sent');
   assert.deepEqual(detailLabels(plays, 30), []);
 });
 

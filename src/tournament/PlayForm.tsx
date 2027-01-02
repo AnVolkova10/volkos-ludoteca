@@ -109,8 +109,10 @@ export function PlayForm({ lookup, existing, presetEvent, presetGame, scorer }: 
   const openDetail = () => {
     const game = gameId === null ? undefined : lookup.game(gameId);
     const pad = game ? SCORE_PADS[plainName(game.name)] : undefined;
-    const labels = pad ? t.scorePads[pad] : gameId === null ? [] : detailLabels(lookup.tournament.plays, gameId);
-    setLines((labels.length > 0 ? labels : [t.roundLabel(1)]).map(label => ({ label, cells: {} })));
+    // The lines its last play was noted with, which may have one more than the pad (an expansion's); else the pad.
+    const before = gameId === null ? [] : detailLabels(lookup.tournament.plays, gameId);
+    const labels = before.length > 0 ? before : pad ? t.scorePads[pad] : [t.roundLabel(1)];
+    setLines(labels.map(label => ({ label, cells: {} })));
   };
   const typeCell = (at: number, person: string, value: string) => {
     const next = lines.map((line, index) => (index === at ? { ...line, cells: { ...line.cells, [person]: value } } : line));

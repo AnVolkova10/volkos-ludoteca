@@ -170,11 +170,12 @@ export function detailTotal(lines: DetailLine[], person: string): number | null 
 }
 
 /**
- * The lines the last play of a game was noted with, for the next one to start from: a game counts the same things
- * every time. None when no play of it has a detail.
+ * The lines the last play of a game was noted with by hand, for the next one to start from: a game counts the same
+ * things every time. The rounds a scorekeeper sent are not that: they are how one game went. None when no play of
+ * it was noted by hand with a detail.
  */
 export function detailLabels(plays: Play[], gameId: number): string[] {
-  for (const play of playsOfGame(plays, gameId)) {
+  for (const play of playsOfGame(plays, gameId).filter(one => one.source === 'manual')) {
     const labels = detailOf(play.sheet).map(line => line.label);
     if (labels.length > 0) return labels;
   }
