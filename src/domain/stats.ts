@@ -176,7 +176,7 @@ export interface Totals {
   /** Each discipline that was played: who has the most points in it. */
   disciplines: { key: string; people: string[]; points: number; plays: number }[];
   /** The best score noted in each game, by whom and in which play. Games told apart by which way their scores go. */
-  records: { gameId: number; person: string; score: number; play: Play }[];
+  records: { gameId: number; people: string[]; score: number; play: Play }[];
   /** The games played the most in tournaments. */
   mostPlayed: { gameId: number; plays: number }[];
   /** Every two people who met: how many games each ended above the other in. */
@@ -205,7 +205,7 @@ export function totals(tournament: Tournament, hidden: string[] = []): Totals {
   const byDiscipline = new Map<string, { plays: number; points: Map<string, number> }>();
   const played = new Map<number, number>();
   const pairs = new Map<string, { a: string; b: string; aAbove: number; bAbove: number; met: number }>();
-  const best = new Map<string, { gameId: number; person: string; score: number; play: Play; way: 'high' | 'low' }>();
+  const best = new Map<string, { gameId: number; people: string[]; score: number; play: Play; way: 'high' | 'low' }>();
 
   for (const play of plays) {
     const event = eventOf.get(play.eventId);
@@ -242,11 +242,16 @@ export function totals(tournament: Tournament, hidden: string[] = []): Totals {
     }
     const way = direction(play);
     if (way) {
-      // The best score among the people shown, whoever won the play.
-      const scored = results.filter(result => result.score !== null).sort((a, b) => (way === 'high' ? (b.score as number) - (a.score as number) : (a.score as number) - (b.score as number)))[0];
+      // The best score among the people shown, whoever won the play; and everyone who made it, that time or another.
+      const scores = results.filter(result => result.score !== null);
+      const top = scores.length === 0 ? null : (way === 'high' ? Math.max : Math.min)(...scores.map(result => result.score as number));
       const key = `${play.gameId} ${way}`;
       const held = best.get(key);
-      if (scored && (!held || (way === 'high' ? (scored.score as number) > held.score : (scored.score as number) < held.score))) best.set(key, { gameId: play.gameId, person: scored.person, score: scored.score as number, play, way });
+      if (top !== null) {
+        const makers = scores.filter(result => result.score === top).map(result => result.person);
+        if (!held || (way === 'high' ? top > held.score : top < held.score)) best.set(key, { gameId: play.gameId, people: makers, score: top, play, way });
+        else if (top === held.score) held.people = [...new Set([...held.people, ...makers])];
+      }
     }
   }
 
@@ -287,7 +292,7 @@ export function totals(tournament: Tournament, hidden: string[] = []): Totals {
     people,
     disciplines,
     // One record a game: when a game was scored both ways, the way it was played the most last.
-    records: [...best.values()].sort((a, b) => a.gameId - b.gameId).filter((record, index, all) => all.findIndex(other => other.gameId === record.gameId) === index).map(record => ({ gameId: record.gameId, person: record.person, score: record.score, play: record.play })),
+    records: [...best.values()].sort((a, b) => a.gameId - b.gameId).filter((record, index, all) => all.findIndex(other => other.gameId === record.gameId) === index).map(record => ({ gameId: record.gameId, people: record.people, score: record.score, play: record.play })),
     mostPlayed: [...played.entries()].map(([gameId, count]) => ({ gameId, plays: count })).sort((a, b) => b.plays - a.plays || a.gameId - b.gameId),
     rivalries: [...pairs.values()].sort((a, b) => b.met - a.met || Math.abs(b.aAbove - b.bAbove) - Math.abs(a.aAbove - a.bAbove)),
     lines,

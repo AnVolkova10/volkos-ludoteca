@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { NO_FILTERS, type Filters, type SortKey } from '@/domain/filters';
+import type { LightChoice } from '@/domain/light';
 import { browserLang } from '@/domain/lang';
 import type { Lang } from '@/types';
 
@@ -14,8 +15,6 @@ const VIEWS: View[] = ['space', 'visual', 'text'];
  * `viewChosen`: someone picked the view on this device. Until then each device opens the one that suits it.
  * `langChosen`: someone touched EN or ES on this device. Until then the app speaks the browser's language.
  */
-/** Day or night as chosen on this device; `auto` follows what the device says. */
-export type LightChoice = 'auto' | 'day' | 'night';
 
 type Saved = { lang: Lang; langChosen: boolean; view: View; viewChosen: boolean; sort: SortKey; light: LightChoice; hideKeeper: boolean };
 

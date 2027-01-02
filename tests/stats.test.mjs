@@ -91,7 +91,7 @@ test('all the tournaments together: points, games won, podiums, runs, discipline
   assert.deepEqual(all.people.map(item => [item.person, item.points]), [['P1', 16.5], ['P2', 15], ['P3', 14.5], ['P4', 6]]);
   assert.deepEqual(all.lines.P3, [9.5, 14.5]);
   // The loose play is not of a tournament: Aldi's 999 is no record, and it adds nothing to anybody.
-  assert.deepEqual(all.records.map(item => [item.gameId, item.person, item.score]), [[10, 'P1', 80], [20, 'P3', 300], [30, 'P1', 40]]);
+  assert.deepEqual(all.records.map(item => [item.gameId, item.people, item.score]), [[10, ['P1'], 80], [20, ['P3'], 300], [30, ['P1', 'P3'], 40]], 'a score two people made is of both');
   assert.deepEqual(all.mostPlayed.slice(0, 2), [{ gameId: 10, plays: 2 }, { gameId: 20, plays: 2 }]);
   assert.deepEqual(all.disciplines.map(item => [item.key, item.people, item.points]), [['strategy', ['P2'], 6], ['tactics', ['P1', 'P3'], 3.5], ['dexterity', ['P1', 'P3'], 5], ['wit', ['P2'], 4]].sort((a, b) => all.disciplines.findIndex(item => item.key === a[0]) - all.disciplines.findIndex(item => item.key === b[0])));
   const pair = all.rivalries.find(item => item.a === 'P1' && item.b === 'P3');
@@ -104,7 +104,7 @@ test('someone left out of the totals is not shown anywhere, and the others keep 
   assert.equal(without.people.find(item => item.person === 'P2').averagePlace, totals(both).people.find(item => item.person === 'P2').averagePlace);
   assert.equal(without.people.every(item => item.editionsWon === 0), true, 'the edition Ant won has no other winner');
   assert.equal(without.rivalries.some(item => item.a === 'P1' || item.b === 'P1'), false);
-  assert.deepEqual(without.records.map(item => [item.gameId, item.person, item.score]), [[10, 'P2', 75], [20, 'P3', 300], [30, 'P3', 40]], 'the best among the ones shown');
+  assert.deepEqual(without.records.map(item => [item.gameId, item.people, item.score]), [[10, ['P2'], 75], [20, ['P3'], 300], [30, ['P3'], 40]], 'the best among the ones shown');
   assert.equal(Object.keys(without.lines).includes('P1'), false);
   assert.deepEqual(totals({ ready: true, people: PEOPLE, events: [T1], plays: [] }).people, [], 'no plays: nothing to add up');
 });

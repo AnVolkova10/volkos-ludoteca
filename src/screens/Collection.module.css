@@ -29,6 +29,8 @@
   transition: transform 120ms ease-out, filter 120ms ease-out;
 }
 .spine span { padding: 7px 0; writing-mode: vertical-rl; transform: rotate(180deg); max-height: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+/* A very long name: in two lines, side by side, so it is read whole. */
+.spine[data-two='true'] span { white-space: normal; line-height: 1.08; text-align: center; overflow-wrap: break-word; }
 .spine:active { filter: brightness(1.12); }
 @media (hover: hover) { .spine:hover { transform: translateY(-3px); filter: brightness(1.08); } }
 /* Someone else has it: the spine is in its place, faint. */

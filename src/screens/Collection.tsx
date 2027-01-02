@@ -25,6 +25,10 @@ const SCALE = 0.45;
 const TALLEST = 134;
 /** A spine is never narrower than a finger can find and a name can be read on, in px. */
 const NARROWEST = 21;
+/** How long a name is, in ems of the app's letters at their firm weight: capitals are wider than small letters. */
+const emsOf = (name: string): number => [...name].reduce((sum, letter) => sum + (letter === ' ' ? 0.28 : /[A-ZÁÉÍÓÚÑÜ0-9&¿?]/.test(letter) ? 0.72 : /[iljtfr.,:;!¡'’]/.test(letter) ? 0.36 : 0.58), 0);
+/** The smallest letters a name is written in, in px. Only a name too long for the tallest spine at this size is cut. */
+const SMALLEST = 6;
 
 /**
  * The shelf: every box standing on its spine, side by side, as books in a library. Each one has the colour of its
@@ -41,13 +45,17 @@ export function ShelfView({ games }: { games: Game[] }) {
         const own = colourOf(game, 'boxColor');
         const main = own || `var(--c-${BOX_HUES.includes(boxHue(game)) ? boxHue(game) : 'gray'})`;
         const ink = own ? (inkOn(own) === 'light' ? '#fffaf0' : '#1b1d24') : 'var(--ink)';
-        const tall = Math.min(TALLEST, Math.max(46, Math.round(size.long * SCALE)));
-        const wide = Math.max(NARROWEST, Math.round(size.thick * SCALE));
-        // A long name is made smaller before it is cut: it has the spine's height to be read in.
-        const fontSize = Math.max(7.5, Math.min(12, (tall - 14) / (game.name.length * 0.6)));
+        // As tall as the box is long; and never so short that its name does not fit: a name is made smaller before
+        // it is cut, and a short spine grows for a long name.
+        const ems = emsOf(game.name);
+        const tall = Math.min(TALLEST, Math.max(46, Math.round(size.long * SCALE), Math.ceil(ems * 8.5) + 16));
+        // A name too long for one line at the smallest size goes in two, on a spine wide enough for both.
+        const inTwo = ems * SMALLEST + 16 > tall;
+        const wide = Math.max(inTwo ? 26 : NARROWEST, Math.round(size.thick * SCALE));
+        const fontSize = Math.max(SMALLEST, Math.min(inTwo ? 10 : 12, (tall - 16) / (inTwo ? ems * 0.58 : ems)));
         const style = { width: wide, height: tall, '--h': `${tall}px`, '--box': main, '--box-ink': ink, fontSize } as CSSProperties;
         return (
-          <a key={game.id} className={styles.spine} href={`#/game/${game.id}`} onClick={open(game)} style={style} data-away={away !== ''} data-loose={standsAlone(game)}
+          <a key={game.id} className={styles.spine} href={`#/game/${game.id}`} onClick={open(game)} style={style} data-away={away !== ''} data-loose={standsAlone(game)} data-two={inTwo}
             aria-label={away ? `${game.name} · ${t.space.heldBy(away)}` : game.name} title={away ? `${game.name} · ${t.space.heldBy(away)}` : game.name}>
             <span>{game.name}</span>
           </a>

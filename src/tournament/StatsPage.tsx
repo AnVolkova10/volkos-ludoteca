@@ -91,7 +91,7 @@ export function StatsPage({ lookup, editing }: { lookup: Lookup; editing: boolea
                 <h2 className={shell.label}>{t.stats.records}</h2>
                 <dl className={styles.facts}>
                   {all.records.map(record => (
-                    <div key={record.gameId}><dt><span aria-hidden="true">{sign(record.gameId)} </span>{lookup.gameName(record.gameId)}</dt><dd>{number(record.score)} <small>{lookup.nameOf(record.person)}, {record.play.eventId}</small></dd></div>
+                    <div key={record.gameId}><dt><span aria-hidden="true">{sign(record.gameId)} </span>{lookup.gameName(record.gameId)}</dt><dd>{number(record.score)} <small>{record.people.map(lookup.nameOf).join(t.and)}, {record.play.eventId}</small></dd></div>
                   ))}
                 </dl>
               </section>

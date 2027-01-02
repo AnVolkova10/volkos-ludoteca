@@ -338,6 +338,12 @@ function build(host: HTMLDivElement, label: HTMLDivElement, games: Game[], palet
   const shadow = keep(shadowTexture());
   const shadowMaterial = keep(new THREE.MeshBasicMaterial({ map: shadow, transparent: true, opacity: 0.5, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
   const seamMaterial = keep(new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.22, depthWrite: false }));
+  /** What goes with a box is shown with it: a box the filters left out has no shadow nor seam, and one lent out or in the hand no shadow. */
+  const trim = (box: Box, inHand: boolean) => {
+    const faded = hidden.has(box.game.id);
+    if (box.shade) box.shade.visible = !faded && !inHand && box.away === '';
+    if (box.seam) box.seam.visible = !faded && box.away === '';
+  };
   const undress = (box: Box) => {
     for (const extra of [box.shade, box.seam]) { if (extra) { box.mesh.remove(extra); extra.geometry.dispose(); } }
     box.shade = null;
@@ -372,6 +378,7 @@ function build(host: HTMLDivElement, label: HTMLDivElement, games: Game[], palet
     // Put down by hand: turned a hair, each one its own way.
     box.mesh.rotation.y = (quirk(box.game.id, 1) - 0.5) * 0.05;
     box.pose = pose;
+    trim(box, false);
   };
   /** How deep each box sits, from where the boxes are now. */
   let depths = new Map<number, number>();
@@ -515,7 +522,7 @@ function build(host: HTMLDivElement, label: HTMLDivElement, games: Game[], palet
   const lookAt = (next: Look) => { view = next; host.dataset.zoom = next.zoom.toFixed(2); onAngle(away()); look(); };
   /** The box in the hand: what the world was before it was picked up, the world without it, and where it would land. */
   /** `pile`: the box and what was resting on it, as they were: picked up from below, a pile comes along as one piece. `held` is the room the whole of it takes. */
-  let hand: { id: number; before: Placed[]; rest: Placed[]; pile: Placed[]; held: Held; grab: { x: number; y: number }; home: { x: number; y: number }; landing: ReturnType<typeof place> | null } | null = null;
+  let hand: { id: number; before: Placed[]; rest: Placed[]; pile: Placed[]; held: Held; grab: { x: number; y: number }; home: { x: number; y: number }; landing: ReturnType<typeof place> | null; moved: boolean } | null = null;
 
   const pick = (event: PointerEvent | MouseEvent): number | null => {
     aim(event);
@@ -560,6 +567,8 @@ function build(host: HTMLDivElement, label: HTMLDivElement, games: Game[], palet
     if (!point) return;
     const x = point.x - hand.grab.x;
     const y = point.y - hand.grab.y;
+    // Taken away from where it was: from then on, letting go is putting it somewhere.
+    if (Math.hypot(x - hand.home.x, y - hand.home.y) > 10) hand.moved = true;
     hand.landing = placePile(hand.rest, world.room, hand.pile, x, y);
     // Just picked up, still over where it was: letting go there puts everything back, so nothing is shown as wrong
     // and what was piled on it does not drop yet.
@@ -575,7 +584,7 @@ function build(host: HTMLDivElement, label: HTMLDivElement, games: Game[], palet
       box.ease = FOLLOW;
       box.fall = null;
       // In the hand it leaves no shadow on a shelf.
-      if (box.shade) box.shade.visible = false;
+      trim(box, true);
       tint(box, hand.landing.ok || atHome ? 0x000000 : 0x7a1410);
     }
     follow(hand.landing.ok ? hand.landing.placed.filter(spot => !inHand.has(spot.id)) : atHome ? hand.before : hand.rest, false, inHand);
@@ -602,6 +611,7 @@ function build(host: HTMLDivElement, label: HTMLDivElement, games: Game[], palet
       grab: { x: Math.min(Math.max(point.x - block.x, 0), block.w), y: Math.min(Math.max(point.y - block.y, 0), block.h) },
       home: { x: block.x, y: block.y },
       landing: null,
+      moved: false,
     };
     label.hidden = true;
     try { canvas.setPointerCapture(event.pointerId); } catch { /* the pointer is already gone */ }
@@ -609,17 +619,19 @@ function build(host: HTMLDivElement, label: HTMLDivElement, games: Game[], palet
   };
   const letGo = () => {
     if (!hand) return;
-    // Where it fits, it stays. Where it does not, everything goes back to how it was.
-    world = { room: world.room, placed: hand.landing?.ok ? hand.landing.placed : hand.before };
+    // Where it fits, it stays. Where it does not, everything goes back to how it was. Picked up and let go without
+    // taking it anywhere, nothing changed: every box is exactly where it was, and nothing is kept again.
+    const stayed = !hand.moved;
+    world = { room: world.room, placed: hand.landing?.ok && !stayed ? hand.landing.placed : hand.before };
     const carried = hand.pile.flatMap(member => boxes.get(member.id) ?? []);
-    for (const box of carried) { tint(box, 0x000000); box.ease = SLIDE; if (box.shade) box.shade.visible = true; }
+    for (const box of carried) { tint(box, 0x000000); box.ease = SLIDE; trim(box, false); }
     hand = null;
     ghost.visible = false;
     canvas.style.cursor = '';
     follow(world.placed);
     // What was in the hand falls onto its place, unless movement is to be kept calm.
     if (!calm) for (const box of carried) if (box.mesh.position.y > box.want.y + 2) box.fall = { speed: 0 };
-    remember();
+    if (!stayed) remember();
   };
   /** Upright or lying. In the hand, the box turns there; on the shelf, it turns where it stands, if it fits. */
   const turn = (id: number) => {
@@ -761,6 +773,7 @@ function build(host: HTMLDivElement, label: HTMLDivElement, games: Game[], palet
           material.opacity = faded ? 0.14 : box.away ? AWAY : 1;
           material.depthWrite = !faded;
         }
+        trim(box, hand?.pile.some(member => member.id === id) ?? false);
       }
       invalidate();
     },

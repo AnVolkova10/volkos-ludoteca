@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { choiceFor, lightOf } from '../src/domain/light.ts';
 import { ZODIAC, drawn, signOf } from '../src/domain/zodiac.ts';
 
 // The constellation of the day, beside the app's name, and day or night.
@@ -52,13 +53,13 @@ test('a constellation is drawn inside its picture, in one piece, with one star m
   }
 });
 
-test('day or night follows the device until it is chosen, and choosing what the device says gives it back', async () => {
-  const { lightOf, choiceFor } = await import('../src/app/light.ts').catch(() => ({}));
-  // light.ts needs the prefs store, which needs a browser: its two rules are plain, and are checked when they load.
-  if (!lightOf) return;
+test('day or night follows the device until it is chosen, and choosing what the device says gives it back', () => {
   assert.equal(lightOf('auto', 'day'), 'day');
   assert.equal(lightOf('auto', 'night'), 'night');
-  assert.equal(lightOf('night', 'day'), 'night');
+  assert.equal(lightOf('night', 'day'), 'night', 'chosen, it is what was chosen');
+  assert.equal(lightOf('day', 'night'), 'day');
   assert.equal(choiceFor('night', 'day'), 'night');
-  assert.equal(choiceFor('day', 'day'), 'auto');
+  assert.equal(choiceFor('day', 'night'), 'day');
+  assert.equal(choiceFor('day', 'day'), 'auto', 'asking for what the device says already is following the device again');
+  assert.equal(choiceFor('night', 'night'), 'auto');
 });
