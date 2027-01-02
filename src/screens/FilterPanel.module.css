@@ -86,3 +86,22 @@
 .dice { display: grid; place-items: center; flex: none; width: 52px; height: 52px; border-radius: 14px; background: var(--surface-2); box-shadow: inset 0 0 0 1.500px var(--line); }
 .dice:disabled { opacity: 0.4; cursor: default; }
 .show { flex: 1; min-height: 52px; border-radius: 14px; background: var(--accent); color: var(--on-accent); font-size: 17px; font-weight: 800; }
+
+/* «Más filtros»: every other field of the collection, each one folded until it is wanted. */
+.more > h3 { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; font-size: 12.500px; font-weight: 650; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.fold { border-top: 1px solid color-mix(in srgb, var(--line) 60%, transparent); }
+.fold summary { display: flex; align-items: center; gap: 12px; min-height: 48px; cursor: pointer; list-style: none; font-size: 16px; font-weight: 700; }
+.fold summary::-webkit-details-marker { display: none; }
+.fold summary::after { content: '+'; flex: none; width: 20px; margin-left: auto; font-size: 20px; font-weight: 600; line-height: 1; text-align: center; color: var(--muted); }
+.fold[open] summary::after { content: '−'; }
+/* What was asked of the field, when it is closed. */
+.said { min-width: 0; margin-left: auto; overflow: hidden; font-size: 14px; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; color: var(--accent); }
+.fold summary:has(.said)::after { margin-left: 0; }
+.foldBody { display: grid; justify-items: start; gap: 10px; padding: 2px 0 14px; }
+.narrow, .range input { min-height: 42px; padding: 6px 12px; border: 0; border-radius: 12px; background: var(--surface-2); box-shadow: inset 0 0 0 1.500px var(--line); font-size: 16px; }
+.narrow { width: 100%; }
+.range { display: flex; gap: 12px; }
+.range label { display: grid; gap: 4px; font-size: 13px; font-weight: 650; color: var(--muted); }
+.range input { width: 104px; color: var(--ink); }
+/* How many games have the choice. */
+.tally { font-size: 12px; font-weight: 700; opacity: 0.7; }

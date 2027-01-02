@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { NO_FILTERS, activeFilters, filterGames, fold, pickRandom, sortGames, weightOf } from '../src/domain/filters.ts';
+import { NOT_LOADED, NO_FILTERS, activeFilters, askable, asks, choicesOf, filterGames, fits, fold, pickRandom, sortGames, weightOf } from '../src/domain/filters.ts';
 import { complexitySteps, minutesLabel, nameFit, pageTitle, playersRange, safeLink } from '../src/domain/format.ts';
 
 // «¿Qué jugamos?»: we are 5, we have 30 minutes, something light.
@@ -103,4 +103,49 @@ test('what was archived is a list of its own: the search narrows it, the other f
   assert.deepEqual(archivedGames(ALL, '').map(item => item.name), ['Gone']);
   assert.deepEqual(archivedGames(ALL, 'go').map(item => item.name), ['Gone']);
   assert.deepEqual(archivedGames(ALL, 'cat'), []);
+});
+
+// ---- «Más filtros»: any other field of the collection ----------------------------------------------------------
+
+const shelf = [
+  { id: 1, name: 'Uno', emoji: '🎲', addedAt: '', updatedAt: '', active: true, relatedChecked: true, values: { heldBy: 'Aldi', theme: ['Animals', 'Nature'], age: '10+', score: 9, year: 2019, eGame: true, manual: 'https://example.test/rules', designer: 'Ana', spielDesJahres: '-' } },
+  { id: 2, name: 'Dos', emoji: '🎲', addedAt: '', updatedAt: '', active: true, relatedChecked: true, values: { heldBy: 'Aldi', theme: ['Space'], age: '8+', score: 6, year: 2023, eGame: false, manual: '-', designer: 'Ana' } },
+  { id: 3, name: 'Tres', emoji: '🎲', addedAt: '', updatedAt: '', active: true, relatedChecked: true, values: { heldBy: '', theme: [], score: null, designer: 'Beto', spielDesJahres: '🏆 Spiel des Jahres' } },
+  { id: 4, name: 'Archivado', emoji: '🎲', addedAt: '', updatedAt: '', active: false, relatedChecked: true, values: { heldBy: 'Aldi', theme: ['Space'] } },
+];
+const asked = more => filterGames(shelf, { ...NO_FILTERS, more }).map(item => item.name);
+const field = (id, type, optionSet = '') => ({ id, label: id, labelEs: '', type, group: '', order: 0, optionSet, min: null, max: null, step: null, help: '', active: true });
+
+test('any field of the collection can be asked about: who has the game, its options, a yes or no, a number, a link', () => {
+  assert.deepEqual(asked({ heldBy: { type: 'text', any: ['Aldi'] } }), ['Uno', 'Dos'], 'what Aldi has');
+  assert.deepEqual(asked({ heldBy: { type: 'text', any: [NOT_LOADED] } }), ['Tres'], 'what is at home');
+  assert.deepEqual(asked({ theme: { type: 'multi', any: ['Space', 'Nature'] } }), ['Uno', 'Dos'], 'any of the themes chosen');
+  assert.deepEqual(asked({ theme: { type: 'multi', any: [NOT_LOADED] } }), ['Tres'], 'no theme loaded');
+  assert.deepEqual(asked({ age: { type: 'select', any: ['10+'] } }), ['Uno']);
+  assert.deepEqual(asked({ spielDesJahres: { type: 'select', any: ['-'] } }), ['Uno'], '«looked for, none» is not «not loaded»');
+  assert.deepEqual(asked({ spielDesJahres: { type: 'select', any: [NOT_LOADED] } }), ['Dos']);
+  assert.deepEqual(asked({ eGame: { type: 'check', flag: false } }), ['Dos', 'Tres']);
+  assert.deepEqual(asked({ manual: { type: 'link', flag: true } }), ['Uno'], 'a dash is not a link');
+  assert.deepEqual(asked({ manual: { type: 'link', flag: false } }), ['Dos', 'Tres']);
+  assert.deepEqual(asked({ score: { type: 'number', min: 7 } }), ['Uno'], 'a game without the number is left out');
+  assert.deepEqual(asked({ year: { type: 'number', min: 2020, max: 2023 } }), ['Dos']);
+  // Fields combine with each other and with the filters above.
+  assert.deepEqual(asked({ heldBy: { type: 'text', any: ['Aldi'] }, designer: { type: 'text', any: ['Ana'] }, score: { type: 'number', max: 6 } }), ['Dos']);
+  assert.deepEqual(filterGames(shelf, { ...NO_FILTERS, query: 'uno', more: { heldBy: { type: 'text', any: ['Aldi'] } } }).map(item => item.name), ['Uno']);
+  // A pick that asks for nothing filters nothing, and is not counted as a filter.
+  assert.deepEqual(asked({ heldBy: { type: 'text', any: [] }, score: { type: 'number', min: null, max: null } }), ['Uno', 'Dos', 'Tres']);
+  assert.equal(asks({ type: 'text', any: [] }), false);
+  assert.equal(fits(shelf[0], 'heldBy', { type: 'text' }), true);
+  assert.equal(activeFilters({ ...NO_FILTERS, light: true, more: { heldBy: { type: 'text', any: ['Aldi'] }, score: { type: 'number' } } }), 2);
+});
+
+test('what a field offers comes from the collection, with how many games have each choice', () => {
+  // A text: what is written in the games that are on the shelf, the most frequent first; then «not loaded».
+  assert.deepEqual(choicesOf(shelf, field('heldBy', 'text'), []).map(choice => [choice.value, choice.count]), [['Aldi', 2], [NOT_LOADED, 1]]);
+  assert.deepEqual(choicesOf(shelf, field('designer', 'text'), []).map(choice => [choice.value, choice.count]), [['Ana', 2], ['Beto', 1]]);
+  // Options: in their own order, also the ones no game has (the panel leaves those out), and «not loaded» last.
+  const themes = ['Nature', 'Animals', 'Space', 'War'].map((label, order) => ({ set: 'theme', label, labelEs: '', color: 'green', order, none: false, active: true }));
+  assert.deepEqual(choicesOf(shelf, field('theme', 'multi', 'theme'), themes).map(choice => [choice.value, choice.count]), [['Nature', 1], ['Animals', 1], ['Space', 1], ['War', 0], [NOT_LOADED, 1]]);
+  // What the panel already asks above, and the measures of the box, are not offered again.
+  assert.deepEqual(askable([field('minutes', 'number'), field('heldBy', 'text'), field('boxLong', 'number'), field('theme', 'multi'), { ...field('win', 'multi'), active: false }]).map(one => one.id), ['heldBy', 'theme']);
 });

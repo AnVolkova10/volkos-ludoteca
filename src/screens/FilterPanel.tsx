@@ -6,6 +6,7 @@ import { Icon } from '@/components/Icon';
 import { DURATION_STEPS, MAX_PLAYERS_ASKED, activeFilters, pickRandom, type Duration, type Weight } from '@/domain/filters';
 import { optionLabel, useLang, useT } from '@/i18n';
 import { usePrefs } from '@/store/usePrefs';
+import { MoreFilters } from './MoreFilters';
 import styles from './FilterPanel.module.css';
 
 const toggle = (list: string[], value: string) => (list.includes(value) ? list.filter(item => item !== value) : [...list, value]);
@@ -115,6 +116,8 @@ export function FilterPanel() {
               ))}
             </div>
           </div>
+
+          <MoreFilters />
         </div>
 
         <footer className={styles.foot}>
