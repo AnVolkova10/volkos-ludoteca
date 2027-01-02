@@ -333,6 +333,20 @@ Qué se hizo con eso, y en qué orden (el que ella pidió): primero el diseño n
 - **Las cuentas del torneo** están en `src/domain/stats.ts`, sin pantalla y con sus pruebas: nada se guarda, todo sale de las partidas, así que corregir una partida corrige cada dato.
 - **Las pantallas:** `src/tournament/EventStory.tsx` (lo plegado bajo la tabla), `Chart.tsx` (el gráfico, que sirve para una edición y para todas) y `StatsPage.tsx`.
 
+Ángela, la madrugada del 3/1/2027, desde el teléfono, armando el Torneo II:
+
+> veo que falta creatividad (donde pongo el hues and clues sino) se te ocuren alguno mas?
+>
+> y el redoble o que es un juego medio light? que es el redoblo?
+>
+> necesito anotador para el cartofgrafos al final de la partida (asi como hicimso con el wingspan y el 5 torres) ya que tienen disititnas formas de puntos, el lidera tu tribu podria ser por rondas como el torito y el redoblo no me acuerdo si hay q hacer algo personalizado lo hacemos el munchkin con la app ya estamos busqueda de patiiso no necesita es rapida
+>
+> anotador pero solo para el otrneo no app especial como los demas
+>
+> bueno cuando temrines todo lo que te pedi publica todo asi lo pruebo en el cel desde la cama me voy a dormir muak gracias
+
+Hecho: la décima disciplina, «Creatividad» (backend versión 16), y las seis líneas de Cartógrafos. Contestado: qué es redoblo y cómo se anotan LIDERA TU TRIBU y redoblo. El detalle, en el [TODO](../TODO.md).
+
 ### Lo que sigue
 
 1. **«Búsqueda de patitos»** ya es el juego 115 (2/1): se puede cargar su partida en el torneo. Se dibuja como una cajita parada.

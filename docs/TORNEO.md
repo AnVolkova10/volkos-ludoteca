@@ -20,6 +20,9 @@ Un torneo que premia a la persona más completa jugando: cinco juegos por edici�
 
 ## Las nueve disciplinas
 
+> **Desde el 3/1/2027 son diez:** Ángela sumó **🎨 Creatividad** al armar el Torneo II («veo que falta creatividad, ¿dónde pongo el Hues and Cues si no?»). La tabla de abajo es la de las nueve originales, como se definieron.
+
+
 | # | Disciplina | Qué premia | Juegos de la colección que se nombraron |
 |---|---|---|---|
 | 1 | ⚡ Destreza y reflejos | Coordinación, percepción, rapidez física y mental | Torito, SET, Ghost Blitz, Gonggi, Jenga, Recórcholis, Atrapamoscas |

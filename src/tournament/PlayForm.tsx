@@ -25,9 +25,9 @@ const same = (a: number[], b: number[]) => a.length === b.length && a.every((val
 const emptyRow = (person: string): Row => ({ person, score: '', place: '', points: '' });
 
 /** The games whose score pad is known: the plain name of the game, and where the dictionary keeps its lines. */
-const SCORE_PADS: Record<string, 'wingspan' | 'towers'> = { wingspan: 'wingspan', '5 torres': 'towers', '5 towers': 'towers' };
-/** Which lines of a pad take points away: the teardown pile of 5 TORRES. */
-const PAD_MINUS: Record<'wingspan' | 'towers', number[]> = { wingspan: [], towers: [3] };
+const SCORE_PADS: Record<string, 'wingspan' | 'towers' | 'cartographers'> = { wingspan: 'wingspan', '5 torres': 'towers', '5 towers': 'towers', cartografos: 'cartographers', cartographers: 'cartographers' };
+/** Which lines of a pad take points away: the teardown pile of 5 TORRES, the monsters of Cartógrafos. */
+const PAD_MINUS: Record<'wingspan' | 'towers' | 'cartographers', number[]> = { wingspan: [], towers: [3], cartographers: [5] };
 /**
  * Whether a line of a game's detail takes points away: it says so itself, or it is called as the line of that
  * game's pad that does, in either language. A teardown pile nobody lost points with is still one that subtracts.

@@ -92,6 +92,7 @@ export const tournamentEn = {
   scorePads: {
     wingspan: ['Birds', 'Bonus cards', 'End-of-round goals', 'Eggs', 'Food on cards', 'Tucked cards'],
     towers: ['No top (×1)', 'With top (×2)', 'Main tower (+1)', 'Teardown (1+2+3…)'],
+    cartographers: ['Edict A', 'Edict B', 'Edict C', 'Edict D', 'Coins', 'Monsters'],
   },
   badPoints: 'Tournament points are numbers, 0 or more.',
 

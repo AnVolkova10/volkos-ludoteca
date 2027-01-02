@@ -99,6 +99,10 @@ export const tournamentEs: TournamentDictionary = {
     // Short, to be read whole in a phone's field: cards in towers without a top (1 each), with a top (2 each), one more
     // for each card of the main tower, and the teardown pile (1 for the first card, 2 for the second, 3 for the third…).
     towers: ['Sin remate (×1)', 'Con remate (×2)', 'Principal (+1)', 'Derribo (1+2+3…)'],
+    // Cartógrafos: what its four seasons add up, by what gives the points. Each edict is scored in two seasons (A in
+    // spring and winter, B in spring and summer, C in summer and autumn, D in autumn and winter); a coin is a point in
+    // every season; and each empty space beside a monster takes one away, in every season.
+    cartographers: ['Edicto A', 'Edicto B', 'Edicto C', 'Edicto D', 'Monedas', 'Monstruos'],
   },
 
   newEditionTitle: 'Nueva edición',
