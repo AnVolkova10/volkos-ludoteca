@@ -220,6 +220,12 @@ test('a line of a detail that only takes points away is one that subtracts, and 
   const towers = [{ ...play(30, [result('P1', 1, 2), result('P2', 2, 1)]), id: 'M9', sheet, source: 'manual' }];
   assert.deepEqual(detailShape(towers, 30), [{ label: 'Torres', minus: false }, { label: 'Derribo', minus: true }]);
   assert.deepEqual(detailShape(towers, 10), []);
+  // Written down with the line, it is known also when the pile took nothing from anybody; and it is kept as written.
+  const clean = detailText([{ label: 'Torres', values: { P1: 43 } }, { label: 'Derribo', values: { P1: 0 }, minus: true }], ['P1']);
+  assert.deepEqual(detailOf(clean), [{ label: 'Torres', values: { P1: 43 } }, { label: 'Derribo', values: { P1: 0 }, minus: true }]);
+  assert.equal(subtracts(detailOf(clean)[1]), true);
+  assert.deepEqual(detailShape([{ ...play(30, [result('P1', 1, 2)]), id: 'M10', sheet: clean, source: 'manual' }], 30), [{ label: 'Torres', minus: false }, { label: 'Derribo', minus: true }]);
+  assert.deepEqual(detailOf('{"lines":[{"label":"A","values":{"P1":1},"minus":"yes"}]}'), [{ label: 'A', values: { P1: 1 } }], 'only a true is a line that subtracts');
 });
 
 test('a saved row takes the place of the one with its id, or goes at the end', () => {

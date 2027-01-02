@@ -134,8 +134,9 @@ export function pointsFromPlaces(places: number[]): number[] {
 /**
  * What happened inside a play, line by line: a round, or one of the things the game counts (the eggs, the bonus
  * cards). `values` is what the line gave each player, by their id; someone it says nothing about is not in it.
+ * `minus`: the line takes points away (the teardown pile of 5 TORRES), also when it took none from anybody.
  */
-export interface DetailLine { label: string; values: Record<string, number> }
+export interface DetailLine { label: string; values: Record<string, number>; minus?: boolean }
 export const LABEL_LENGTH = 60;
 export const DETAIL_LINES = 60;
 
@@ -147,9 +148,9 @@ export function detailOf(sheet: string): DetailLine[] {
     if (typeof kept !== 'object' || kept === null || !Array.isArray(kept.lines)) return [];
     return kept.lines.flatMap(line => {
       if (typeof line !== 'object' || line === null) return [];
-      const { label, values } = line as Record<string, unknown>;
+      const { label, values, minus } = line as Record<string, unknown>;
       if (typeof label !== 'string' || typeof values !== 'object' || values === null) return [];
-      return [{ label, values: Object.fromEntries(Object.entries(values).filter(([, value]) => typeof value === 'number' && Number.isFinite(value))) as Record<string, number> }];
+      return [{ label, values: Object.fromEntries(Object.entries(values).filter(([, value]) => typeof value === 'number' && Number.isFinite(value))) as Record<string, number>, ...(minus === true ? { minus: true } : {}) }];
     }).slice(0, DETAIL_LINES);
   } catch { return []; }
 }
@@ -157,7 +158,7 @@ export function detailOf(sheet: string): DetailLine[] {
 /** The lines as they are kept: the ones that say something, and only about who played. '' when none is left. */
 export function detailText(lines: DetailLine[], players: string[]): string {
   const kept = lines
-    .map(line => ({ label: cleanName(line.label, LABEL_LENGTH), values: Object.fromEntries(players.flatMap(person => (line.values[person] === undefined ? [] : [[person, line.values[person]]]))) }))
+    .map(line => ({ label: cleanName(line.label, LABEL_LENGTH), values: Object.fromEntries(players.flatMap(person => (line.values[person] === undefined ? [] : [[person, line.values[person]]]))), ...(line.minus ? { minus: true } : {}) }))
     .filter(line => Object.keys(line.values).length > 0)
     .slice(0, DETAIL_LINES);
   return kept.length > 0 ? JSON.stringify({ lines: kept }) : '';
@@ -178,8 +179,12 @@ export function detailLabels(plays: Play[], gameId: number): string[] {
   return detailShape(plays, gameId).map(line => line.label);
 }
 
-/** Whether a line of a detail takes points away: nothing in it adds, and something in it subtracts. */
+/**
+ * Whether a line of a detail takes points away: it was kept as one that does; or, in a play kept before that was
+ * written down, nothing in it adds and something in it subtracts.
+ */
 export function subtracts(line: DetailLine): boolean {
+  if (line.minus) return true;
   const values = Object.values(line.values);
   return values.some(value => value < 0) && values.every(value => value <= 0);
 }

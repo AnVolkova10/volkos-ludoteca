@@ -4,6 +4,8 @@ import { Icon } from '@/components/Icon';
 import { Sure } from '@/components/Sure';
 import { DETAIL_LINES, LABEL_LENGTH, NOTE_LENGTH, detailOf, detailShape, detailText, eventsNewestFirst, isDay, openEvent, placesFromScores, plainName, pointsFromPlaces, subtracts, today, typedNumber, validPlaces, type DetailLine, type Play } from '@/domain/tournament';
 import { useLang, useT } from '@/i18n';
+import { tournamentEn } from '@/i18n/tournament.en';
+import { tournamentEs } from '@/i18n/tournament.es';
 import { nonce } from '@/live/kept';
 import shell from '@/screens/Bleff.module.css';
 import { useTournament } from '@/store/useTournament';
@@ -26,6 +28,14 @@ const emptyRow = (person: string): Row => ({ person, score: '', place: '', point
 const SCORE_PADS: Record<string, 'wingspan' | 'towers'> = { wingspan: 'wingspan', '5 torres': 'towers', '5 towers': 'towers' };
 /** Which lines of a pad take points away: the teardown pile of 5 TORRES. */
 const PAD_MINUS: Record<'wingspan' | 'towers', number[]> = { wingspan: [], towers: [3] };
+/**
+ * Whether a line of a game's detail takes points away: it says so itself, or it is called as the line of that
+ * game's pad that does, in either language. A teardown pile nobody lost points with is still one that subtracts.
+ */
+function takesAway(line: DetailLine, gameName: string | undefined): boolean {
+  const pad = gameName === undefined ? undefined : SCORE_PADS[plainName(gameName)];
+  return subtracts(line) || (pad !== undefined && PAD_MINUS[pad].some(at => [tournamentEs, tournamentEn].some(words => words.scorePads[pad][at] === line.label)));
+}
 
 /**
  * A play that comes from a scorekeeper: who played and what each one scored, how it went round by round, and the
@@ -78,7 +88,7 @@ export function PlayForm({ lookup, existing, presetEvent, presetGame, scorer }: 
   const [placesByHand, setPlacesByHand] = useState(start.placesByHand);
   const [pointsByHand, setPointsByHand] = useState(start.pointsByHand);
   // The detail: from the scorekeeper, round by round; or what the play was noted with before.
-  const [lines, setLines] = useState<Line[]>(() => (scorer ? scorer.lines : detailOf(existing?.sheet ?? '')).map(line => { const minus = subtracts(line); return { label: line.label, minus, cells: Object.fromEntries(Object.entries(line.values).map(([person, value]) => [person, shown(minus ? Math.abs(value) : value)])) }; }));
+  const [lines, setLines] = useState<Line[]>(() => (scorer ? scorer.lines : detailOf(existing?.sheet ?? '')).map(line => { const minus = takesAway(line, lookup.game(existing?.gameId ?? presetGame ?? -1)?.name); return { label: line.label, minus, cells: Object.fromEntries(Object.entries(line.values).map(([person, value]) => [person, shown(minus ? Math.abs(value) : value)])) }; }));
   const [note, setNote] = useState(existing?.note ?? '');
   const [tried, setTried] = useState(false);
   const [token] = useState(() => scorer?.token ?? nonce());
@@ -115,7 +125,7 @@ export function PlayForm({ lookup, existing, presetEvent, presetGame, scorer }: 
     const game = gameId === null ? undefined : lookup.game(gameId);
     const pad = game ? SCORE_PADS[plainName(game.name)] : undefined;
     // The lines its last play was noted with, which may have one more than the pad (an expansion's); else the pad.
-    const before = gameId === null ? [] : detailShape(lookup.tournament.plays, gameId);
+    const before = gameId === null ? [] : detailShape(lookup.tournament.plays, gameId).map(line => ({ label: line.label, minus: line.minus || takesAway({ label: line.label, values: {} }, game?.name) }));
     const shape = before.length > 0 ? before : pad ? t.scorePads[pad].map((label, at) => ({ label, minus: PAD_MINUS[pad].includes(at) })) : [{ label: t.roundLabel(1), minus: false }];
     setLines(shape.map(line => ({ ...line, cells: {} })));
   };
@@ -160,7 +170,7 @@ export function PlayForm({ lookup, existing, presetEvent, presetGame, scorer }: 
     setTried(true);
     if (missing || gameId === null) return;
     const results = rows.map((row, index) => ({ person: row.person, score: scores[index] as number | null, place: placeNumbers[index], points: inEvent ? pointNumbers[index] as number : null }));
-    const detail = lines.map(line => ({ label: line.label, values: Object.fromEntries(rows.flatMap(row => { const value = worth(line, row.person); return typeof value === 'number' ? [[row.person, value]] : []; })) }));
+    const detail = lines.map(line => ({ label: line.label, values: Object.fromEntries(rows.flatMap(row => { const value = worth(line, row.person); return typeof value === 'number' ? [[row.person, value]] : []; })), ...(line.minus ? { minus: true } : {}) }));
     const sheet = detailText(detail, rows.map(row => row.person));
     const saved = await savePlay({ id: existing?.id, gameId, date, eventId, results, note: note.trim(), sheet, ...(scorer ? { source: scorer.source } : {}), ...(existing ? {} : { token }) });
     if (!saved) return;

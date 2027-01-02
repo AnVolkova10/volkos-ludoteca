@@ -538,8 +538,10 @@ function build(host: HTMLDivElement, label: HTMLDivElement, games: Game[], palet
     }
     if (event.pointerType === 'touch') {
       fingers.set(event.pointerId, { x: event.clientX, y: event.clientY });
-      // A second finger: the two of them pinch. What the first one was about to do (open a box, pick it up) is off.
-      if (fingers.size === 2 && !hand) {
+      // A second finger: the two of them pinch. What the first one was about to do (open a box, pick it up) is off,
+      // and a box it had already picked up goes back where it was: two fingers never move a box.
+      if (fingers.size === 2) {
+        if (hand) { hand.landing = null; letGo(); }
         if (pressed) window.clearTimeout(pressed.timer);
         pressed = null;
         sliding = null;
