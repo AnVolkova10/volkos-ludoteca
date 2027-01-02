@@ -237,7 +237,7 @@ MUNCHKIN no tiene el botón: su anotador dice quién ganó pero no ordena al res
 | «Búsqueda de patitos» | El nombre, así; hasta 6 personas. Sigue en vista previa: faltan el nombre de la etiqueta propia, qué quiso decir con «que aparezca onda objeto» y su sí |
 | Una etiqueta para sus propios juegos | Diez nombres propuestos, como una editorial de la lista `publisher`. Falta que elija |
 
-Probado: `npm run lint`, `npm test` (257 de 257) y `npm run build`; en un navegador sobre una copia local con el torneo vacío, 93 de 93 (los meses en el inicio; una partida de BLEFF cargada solo con puestos que recibe su detalle después, con la edición cerrada, y la tabla sigue igual) y «Sumar al torneo» 35 de 35. Para volver atrás solo esto: `git revert af67097` y subir; el backend no cambió.
+Probado: `npm run lint`, `npm test` (257 de 257) y `npm run build`; en un navegador sobre una copia local con el torneo vacío, 96 de 96 (los meses en el inicio; una partida de BLEFF cargada solo con puestos que recibe su detalle después, con la edición cerrada, y la tabla sigue igual; una partida que cambia de edición toma su día, y un día cambiado a mano se queda) y «Sumar al torneo» 35 de 35. Para volver atrás solo esto: `git revert af67097` y subir; el backend no cambió.
 
 ### Lo que sigue
 
