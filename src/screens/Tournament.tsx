@@ -66,7 +66,7 @@ export default function Tournament() {
   let title = t.title;
   let view: ReactNode;
   const needsKey = <p className={styles.empty}>{t.enterKey}</p>;
-  const eventId = /^\/torneo\/(E[1-9]\d*)$/.exec(route.path)?.[1];
+  const eventId = /^\/torneo\/(T[1-9]\d*)$/.exec(route.path)?.[1];
   if (!tournament) {
     view = error
       ? <div className={styles.state}><p>{error.code === 'unsupported_action' ? t.notReady : t.loadFailed}</p><button type="button" className={shell.secondary} onClick={() => void load()} disabled={loading}>{t.retry}</button></div>

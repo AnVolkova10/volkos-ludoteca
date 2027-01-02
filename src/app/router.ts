@@ -7,7 +7,7 @@ import { useSyncExternalStore } from 'react';
 //   #/bleff       the BLEFF mini app; #/bleff/ABCD, with a room's code already typed
 //   #/anotador/flip7   the scorekeeper of a game; #/anotador/munchkin, the counter of one player's level and gear
 //   #/peon        a solo game played on the phone
-//   #/torneo      the tournament: its editions (#/torneo/E1), its people (#/torneo/personas) and the forms to
+//   #/torneo      the tournament: its editions (#/torneo/T1), its people (#/torneo/personas) and the forms to
 //                 load an edition (#/torneo/edicion) or a play (#/torneo/partida)
 export type Route = { path: string; params: Record<string, string> };
 

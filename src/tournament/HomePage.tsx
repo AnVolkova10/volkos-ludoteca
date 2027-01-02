@@ -40,7 +40,7 @@ export function HomePage({ lookup, editing }: { lookup: Lookup; editing: boolean
                 <button type="button" className={styles.row} onClick={() => navigate(eventPath(event.id))}>
                   <span className={styles.rowText}>
                     <strong>{event.name}</strong>
-                    <span>{dayLabel(event.date, lang)} · {t.playersCount(event.seats.length)} · <span data-closed={event.closed} className={styles.status}>{event.closed ? t.isClosed : t.isOpen}</span></span>
+                    <span>{event.name !== event.id && `${event.id} · `}{dayLabel(event.date, lang)} · {t.playersCount(event.seats.length)} · <span data-closed={event.closed} className={styles.status}>{event.closed ? t.isClosed : t.isOpen}</span></span>
                     {leading(event) && <span className={styles.leading}>{leading(event)}</span>}
                   </span>
                   <Icon name="next" size={18} />

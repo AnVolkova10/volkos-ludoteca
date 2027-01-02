@@ -114,6 +114,12 @@ export default function Scorer({ game }: { game: ScoredGame }) {
   // Who holds the scarecrow going into the round being scored: if they take the bull, they score nothing.
   const holder = toritoHolder(sheet);
   const last = sheet.rounds.at(-1);
+  // A round's name for the tournament: its number and, in TORITO, the animal the bull was taken with.
+  const roundName = (index: number, round: number[]) => {
+    const winner = game.entry === 'torito' ? whoClosed[index] : null;
+    const animal = winner === null ? null : toritoAnimal(round[winner]);
+    return winner === null ? t.round(index + 1) : `${t.round(index + 1)} · ${animal ? t.animals[animal.key] : t.hadScarecrow}`;
+  };
 
   const addPlayer = (event: FormEvent) => {
     event.preventDefault();
@@ -299,7 +305,7 @@ export default function Scorer({ game }: { game: ScoredGame }) {
 
         {/* With the key on this phone and an edition open: this game goes to the tournament without typing it again. */}
         {started && !scoring && (
-          <SendToTournament className={over ? shell.primary : shell.secondary} game={() => ({ identity: `${game.key}:${gameNumber(game)}`, source: game.key, gameName: game.title, players: sheet.players, scores: points, sheet: JSON.stringify(sheet) })} />
+          <SendToTournament className={over ? shell.primary : shell.secondary} game={() => ({ identity: `${game.key}:${gameNumber(game)}`, source: game.key, gameName: game.title, players: sheet.players, scores: points, rounds: sheet.rounds.map((round, index) => ({ label: roundName(index, round), points: round })) })} />
         )}
 
         {started && !scoring && (

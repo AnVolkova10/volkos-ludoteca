@@ -42,6 +42,8 @@ export function FromScorer({ lookup }: { lookup: Lookup }) {
   if (allKnown && (!needsAsking || settled)) {
     const game = lookup.shelf.find(one => one.name.trim().toUpperCase() === handoff.gameName.trim().toUpperCase());
     const rows = names.flatMap((_, index) => (who[index] === SKIP ? [] : [{ person: who[index], score: handoff.scores[index] }]));
+    // Round by round, as the scorekeeper kept it, for the people it became.
+    const lines = handoff.rounds.map(round => ({ label: round.label, values: Object.fromEntries(names.flatMap((_, index) => (who[index] === SKIP ? [] : [[who[index], round.points[index]]]))) }));
     return (
       <PlayForm
         // The collection may still be on its way: once the game is known, the form starts with it.
@@ -49,7 +51,7 @@ export function FromScorer({ lookup }: { lookup: Lookup }) {
         lookup={lookup}
         existing={existing}
         presetGame={game?.id}
-        scorer={{ eventId, rows, source: handoff.source, sheet: handoff.sheet, token: tokenOf(handoff.identity), onSaved: play => rememberPlay(handoff.identity, play.id) }}
+        scorer={{ eventId, rows, lines, source: handoff.source, token: tokenOf(handoff.identity), onSaved: play => rememberPlay(handoff.identity, play.id) }}
       />
     );
   }

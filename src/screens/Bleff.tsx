@@ -480,7 +480,7 @@ function Room({ view }: { view: RoomView }) {
       {readmitted && <p className={styles.notice} role="status">{t.readmitOpen(nameOf(readmitted))}</p>}
       {/* Whoever made the room, with the key on this phone and an edition open: the points go to the tournament as they are now. */}
       {isHost && view.round > 0 && (
-        <SendToTournament className={styles.secondary} game={() => ({ identity: `bleff:${today()}:${view.code}:${stored<{ game: number }>(gameKey)?.game ?? 1}`, source: 'bleff', gameName: 'BLEFF', players: view.players.map(player => player.name), scores: view.players.map(player => player.score), sheet: JSON.stringify({ code: view.code, round: view.round, players: view.players.map(player => ({ name: player.name, score: player.score })) }) })} />
+        <SendToTournament className={styles.secondary} game={() => ({ identity: `bleff:${today()}:${view.code}:${stored<{ game: number }>(gameKey)?.game ?? 1}`, source: 'bleff', gameName: 'BLEFF', players: view.players.map(player => player.name), scores: view.players.map(player => player.score), rounds: [] })} />
       )}
       <div className={styles.exits}>
         {isHost && view.phase !== 'lobby' && <Sure className={styles.quiet} disabled={busy} onSure={() => void act('finish')}>{t.finish}</Sure>}

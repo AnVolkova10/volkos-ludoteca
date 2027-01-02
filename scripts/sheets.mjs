@@ -9,7 +9,8 @@
 //   npm run sheets -- add-game <file> --yes   backs the sheet up and adds it: one row in Games, its related products
 //                                        and the options it brings. See AGENTS.md for the file and the rules
 //   npm run sheets -- add-layout-tab [--yes]  adds the empty tab where the 3D library's layout is kept
-//   npm run sheets -- add-tournament-tabs [--yes]  adds the three empty tabs of the tournament: People, Events, Plays
+//   npm run sheets -- add-tournament-tabs [--yes]  adds the three empty tabs of the tournament: People, Events, Plays;
+//                                                  and, once they are there, a column they gained since
 //   npm run sheets -- add-fields <file>  shows the fields a JSON file describes as they would be added
 //   npm run sheets -- add-fields <file> --yes   backs the sheet up and adds them: a row in Fields and a column at the
 //                                        end of Games for each, with the values the file gives
@@ -148,6 +149,30 @@ export async function openSheet({ write = false } = {}) {
   return { api, ...(await readSheet(api)) };
 }
 
+/**
+ * What it takes to add, to the tournament's tabs that are already there, the columns they gained since: each one at
+ * the end of its header, as plain text when it holds text. `sheets` says how wide each tab's grid is.
+ */
+export function planTournamentColumns(tabs, sheets) {
+  const missing = Object.keys(TOURNAMENT_TABS).filter(title => tabs[title]).flatMap(title => {
+    const header = (tabs[title][0] ?? []).map(String);
+    return TOURNAMENT_TABS[title].filter(column => !header.includes(column)).map((column, index) => ({ title, column, at: header.length + index + 1 }));
+  });
+  const sheetOf = title => sheets.find(sheet => sheet.title === title);
+  return {
+    missing,
+    grow: [...new Set(missing.map(one => one.title))].flatMap(title => {
+      const sheet = sheetOf(title);
+      const needs = Math.max(...missing.filter(one => one.title === title).map(one => one.at));
+      return sheet && sheet.gridProperties.columnCount < needs ? [{ appendDimension: { sheetId: sheet.sheetId, dimension: 'COLUMNS', length: needs - sheet.gridProperties.columnCount } }] : [];
+    }),
+    asText: missing.filter(one => !TOURNAMENT_NOT_TEXT.includes(one.column)).map(one => ({
+      repeatCell: { range: { sheetId: sheetOf(one.title)?.sheetId, startColumnIndex: one.at - 1, endColumnIndex: one.at }, cell: { userEnteredFormat: { numberFormat: { type: 'TEXT' } } }, fields: 'userEnteredFormat.numberFormat' },
+    })),
+    headers: missing.map(one => ({ title: one.title, row: 1, column: one.at, values: [[one.column]] })),
+  };
+}
+
 /** Only the tabs the backend knows, for its code: the collection's, the layout and the tournament's. The sheet may hold others of Ángela's. */
 export const collectionTabs = tabs => Object.fromEntries([...TAB_NAMES, LAYOUT_TAB, ...Object.keys(TOURNAMENT_TABS)].filter(title => tabs[title]).map(title => [title, tabs[title]]));
 
@@ -276,7 +301,27 @@ async function main() {
 
   if (command === 'add-tournament-tabs') {
     const plan = planTournamentTabs(sheets.map(sheet => sheet.title));
-    if (plan.missing.length === 0) { console.log(`The tabs ${Object.keys(TOURNAMENT_TABS).join(', ')} are already there: nothing to do.`); return; }
+    if (plan.missing.length === 0) {
+      // The tabs are there. A column the tournament gained since is added at the end of its header: nothing else moves.
+      const columns = planTournamentColumns(tabs, sheets);
+      if (columns.missing.length === 0) { console.log(`The tabs ${Object.keys(TOURNAMENT_TABS).join(', ')} are already there, with every column: nothing to do.`); return; }
+      for (const { title, column, at } of columns.missing) console.log(`It would add the column ${column} to the tab ${title}, as its column ${columnLetters(at)}, empty.`);
+      if (!writing) { console.log('Nothing was written. Add --yes to add them.'); return; }
+      console.log(`Backup first: ${backupFile(tabs)}`);
+      const before = { collection: readWithBackend(collectionTabs(tabs)).data, tournament: readTournamentWithBackend(collectionTabs(tabs)).data };
+      if (columns.grow.length > 0) await api.batchUpdate(columns.grow);
+      if (columns.asText.length > 0) await api.batchUpdate(columns.asText);
+      await api.writeAt(columns.headers);
+      const after = collectionTabs((await readSheet(api)).tabs);
+      const same = isDeepStrictEqual(readWithBackend(after).data, before.collection);
+      // Every row that was there reads as it did, with the new column empty; a row someone added meanwhile is theirs.
+      const now = readTournamentWithBackend(after);
+      const kept = ['people', 'events', 'plays'].every(list => before.tournament[list].every(row => now.data[list].some(other => isDeepStrictEqual(other, row))));
+      const there = planTournamentColumns(after, sheets).missing.length === 0;
+      console.log(same && kept && there && now.errors.length === 0 ? 'Added. The collection and the tournament read the same as before.' : `Added, but ${!there ? 'A COLUMN IS STILL MISSING' : !same ? 'THE COLLECTION READS DIFFERENTLY' : 'THE TOURNAMENT READS DIFFERENTLY'}.`);
+      process.exitCode = same && kept && there && now.errors.length === 0 ? 0 : 1;
+      return;
+    }
     for (const title of plan.missing) console.log(`It would add the tab ${title}, empty, with the header: ${TOURNAMENT_TABS[title].join(', ')}.`);
     if (!writing) { console.log('Nothing was written. Add --yes to add them.'); return; }
     console.log(`Backup first: ${backupFile(tabs)}`);

@@ -8,12 +8,15 @@
 //   npm run dev:local         this and the app together
 //
 // The key to edit here is «local».
+//
+// LOCAL_EMPTY_TOURNAMENT=1 starts it with nobody, no edition and no play, whatever the copy holds: to try the
+// tournament from nothing.
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadBackend } from '../tests/backend/harness.mjs';
-import { seedToTabs } from './lib/tabs.mjs';
+import { TOURNAMENT_TABS, seedToTabs } from './lib/tabs.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const PORT = Number(process.env.PORT ?? 8787);
@@ -29,6 +32,19 @@ export function createBackend(seed) {
 /** The backend over the sheet's own tabs ({ TabName: rows }). */
 export function backendOver(tabs) {
   return loadBackend({ tabs, properties: { SPREADSHEET_ID: 'local', WRITE_KEY: LOCAL_KEY } });
+}
+
+/**
+ * The tournament's tabs as this code expects them: a copy made before a column was added gets that column, empty, at
+ * the end of its header; and `empty` leaves only the headers.
+ */
+export function withTournament(tabs, empty = false) {
+  const own = Object.fromEntries(Object.entries(TOURNAMENT_TABS).filter(([title]) => empty || tabs[title]).map(([title, columns]) => {
+    if (empty) return [title, [[...columns]]];
+    const header = tabs[title][0] ?? [];
+    return [title, [[...header, ...columns.filter(column => !header.includes(column))], ...tabs[title].slice(1)]];
+  }));
+  return { ...tabs, ...own };
 }
 
 /** The newest copy of the spreadsheet in .sheets-backups/, or null. Their names start with the date, so they sort. */
@@ -52,7 +68,7 @@ function main() {
     console.error('There is no collection yet: run `npm run sheets -- backup`, or `npm run import`.');
     process.exit(1);
   }
-  const backend = backup ? backendOver(backup.tabs) : createBackend(JSON.parse(readFileSync(SEED, 'utf8')));
+  const backend = backup ? backendOver(withTournament(backup.tabs, process.env.LOCAL_EMPTY_TOURNAMENT === '1')) : createBackend(JSON.parse(readFileSync(SEED, 'utf8')));
   const source = backup ? `the sheet's copy ${backup.name}` : '.data/seed.json';
   createServer(async (request, response) => {
     const url = new URL(request.url, `http://localhost:${PORT}`);

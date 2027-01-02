@@ -2,22 +2,21 @@ import { useState, type FormEvent } from 'react';
 import { goBack, navigate } from '@/app/router';
 import { Icon } from '@/components/Icon';
 import { Sure } from '@/components/Sure';
-import { DISCIPLINES, EVENT_NAME_LENGTH, NAME_LENGTH, PERSON_COLORS, cleanName, freeColor, isDay, playsOfEvent, today, type GameEvent, type Seat, type Slot } from '@/domain/tournament';
+import { DISCIPLINES, EVENT_NAME_LENGTH, NAME_LENGTH, PERSON_COLORS, cleanName, freeColor, isDay, nextEventNumber, playsOfEvent, seatColor, today, type GameEvent, type Person, type Seat, type Slot } from '@/domain/tournament';
 import { useT } from '@/i18n';
 import { nonce } from '@/live/kept';
 import shell from '@/screens/Bleff.module.css';
 import { useTournament } from '@/store/useTournament';
+import { ColorPicker } from './ColorPicker';
 import { Dot } from './Dot';
 import { useProblemText, type Lookup } from './lookup';
 import { TOURNAMENT, eventPath } from './paths';
 import styles from './Tournament.module.css';
 
-/** The next colour nobody else in the edition wears, after the one this seat has. */
-function nextColor(seats: Seat[], seat: Seat): string {
+/** The colours the others of the edition wear, which this seat cannot take; none once there are no colours left. */
+function wornByOthers(seats: Seat[], seat: Seat): string[] {
   const taken = seats.filter(other => other.person !== seat.person).map(other => other.color);
-  const free = PERSON_COLORS.filter(color => !taken.includes(color));
-  const from = free.length > 0 ? free : [...PERSON_COLORS];
-  return from[(from.indexOf(seat.color as typeof PERSON_COLORS[number]) + 1) % from.length];
+  return PERSON_COLORS.every(color => taken.includes(color)) ? [] : taken;
 }
 
 /** An edition being made or changed: its name and day, who plays with which colour, and its games in order. */
@@ -31,6 +30,10 @@ export function EventForm({ lookup, existing }: { lookup: Lookup; existing?: Gam
   const [date, setDate] = useState(existing?.date ?? today());
   const [seats, setSeats] = useState<Seat[]>(existing?.seats ?? []);
   const [games, setGames] = useState<Slot[]>(existing?.games ?? []);
+  // A new edition is offered the next number; it can be another one nobody has, and it stays for good.
+  const [number, setNumber] = useState(() => String(nextEventNumber(lookup.tournament.events)));
+  /** The seat whose colours are open to choose from. */
+  const [choosing, setChoosing] = useState<string | null>(null);
   const [newName, setNewName] = useState('');
   const [tried, setTried] = useState(false);
   // The numbers of what this form adds: the same ones until the backend keeps each, so sent twice it is added once.
@@ -40,10 +43,10 @@ export function EventForm({ lookup, existing }: { lookup: Lookup; existing?: Gam
   const seated = (person: string) => seats.some(seat => seat.person === person);
   // Whoever still plays, and whoever is already in the edition even if they left since.
   const people = lookup.tournament.people.filter(person => person.active || seated(person.id));
-  const toggle = (person: string, own: string) => {
-    if (seated(person)) { setSeats(seats.filter(seat => seat.person !== person)); return; }
-    const taken = seats.map(seat => seat.color);
-    setSeats([...seats, { person, color: taken.includes(own) ? freeColor(taken) : own }]);
+  // Someone sits down with their own colour; when it is taken, with their second one, and else with a free one.
+  const toggle = (person: Person) => {
+    if (seated(person.id)) { setSeats(seats.filter(seat => seat.person !== person.id)); return; }
+    setSeats([...seats, { person: person.id, color: seatColor(person, seats.map(seat => seat.color)) }]);
   };
   const addPerson = async (event: FormEvent) => {
     event.preventDefault();
@@ -64,12 +67,15 @@ export function EventForm({ lookup, existing }: { lookup: Lookup; existing?: Gam
     setGames(next);
   };
 
-  const missing = cleanName(name, EVENT_NAME_LENGTH) === '' ? t.needName : !isDay(date) ? t.needDay : seats.length === 0 ? t.needSeats : '';
+  const asked = /^[1-9]\d{0,3}$/.test(number.trim()) ? Number(number) : null;
+  const askedId = asked === null ? '' : `T${asked}`;
+  const numberProblem = existing ? '' : asked === null ? t.needNumber : lookup.tournament.events.some(event => event.id === askedId) ? t.numberTaken(askedId) : '';
+  const missing = numberProblem || (cleanName(name, EVENT_NAME_LENGTH) === '' ? t.needName : !isDay(date) ? t.needDay : seats.length === 0 ? t.needSeats : '');
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     setTried(true);
     if (missing) return;
-    const saved = await saveEvent({ id: existing?.id, name: cleanName(name, EVENT_NAME_LENGTH), date, seats, games, closed: existing?.closed ?? false, active: true, ...(existing ? {} : { token }) });
+    const saved = await saveEvent({ id: existing?.id, name: cleanName(name, EVENT_NAME_LENGTH), date, seats, games, closed: existing?.closed ?? false, active: true, ...(existing ? {} : { token, number: asked ?? undefined }) });
     if (!saved) return;
     if (existing) goBack(eventPath(saved.id));
     else navigate(eventPath(saved.id), {}, { replace: true });
@@ -80,9 +86,16 @@ export function EventForm({ lookup, existing }: { lookup: Lookup; existing?: Gam
 
   return (
     <>
-      <header className={styles.head}><h1>{existing ? t.editEditionTitle : t.newEditionTitle}</h1></header>
+      <header className={styles.head}><h1>{existing ? t.editEditionTitle : t.newEditionTitle}</h1>{existing && <p>{existing.id}</p>}</header>
 
       <form id="edition" className={shell.card} onSubmit={event => void submit(event)}>
+        {!existing && (
+          <div className={shell.field}>
+            <label htmlFor="edition-number">{t.number}</label>
+            <span className={styles.numbered}><span aria-hidden="true">T</span><input id="edition-number" type="text" inputMode="numeric" autoComplete="off" maxLength={4} value={number} aria-invalid={tried && numberProblem !== ''} aria-describedby="edition-number-hint" onChange={event => setNumber(event.target.value)} /></span>
+            <p id="edition-number-hint" className={styles.hint}>{numberProblem || t.numberHint(askedId)}</p>
+          </div>
+        )}
         <label className={shell.field}><span>{t.name}</span><input type="text" value={name} maxLength={EVENT_NAME_LENGTH} placeholder={t.editionPlaceholder} autoComplete="off" onChange={event => setName(event.target.value)} /></label>
         <label className={shell.field}><span>{t.day}</span><input type="date" value={date} onChange={event => setDate(event.target.value)} /></label>
       </form>
@@ -91,18 +104,25 @@ export function EventForm({ lookup, existing }: { lookup: Lookup; existing?: Gam
         <h2 className={shell.label}>{t.whoPlays}</h2>
         {people.length > 0 && (
           <div className={styles.chips}>
-            {people.map(person => <button key={person.id} type="button" className={styles.chip} aria-pressed={seated(person.id)} onClick={() => toggle(person.id, person.color)}>{person.name}</button>)}
+            {people.map(person => <button key={person.id} type="button" className={styles.chip} aria-pressed={seated(person.id)} onClick={() => toggle(person)}>{person.name}</button>)}
           </div>
         )}
         {seats.length > 0 && (
           <>
             <ul className={styles.list}>
               {seats.map(seat => (
-                <li key={seat.person} className={styles.personRow}>
-                  <button type="button" className={styles.colorButton} aria-label={t.colorOf(lookup.nameOf(seat.person), t.colors[seat.color] ?? seat.color)} onClick={() => setSeats(seats.map(other => (other.person === seat.person ? { ...other, color: nextColor(seats, seat) } : other)))}><Dot color={seat.color} size={20} /></button>
-                  <span className={styles.who}>{lookup.nameOf(seat.person)}</span>
-                  <span className={styles.id}>{t.colors[seat.color] ?? seat.color}</span>
-                  <button type="button" className={styles.icon} aria-label={t.remove(lookup.nameOf(seat.person))} onClick={() => setSeats(seats.filter(other => other.person !== seat.person))}><Icon name="close" size={18} /></button>
+                <li key={seat.person}>
+                  <div className={styles.personRow}>
+                    <button type="button" className={styles.colorButton} aria-expanded={choosing === seat.person} aria-label={t.colorOf(lookup.nameOf(seat.person), t.colors[seat.color] ?? seat.color)} onClick={() => setChoosing(choosing === seat.person ? null : seat.person)}><Dot color={seat.color} size={20} /></button>
+                    <span className={styles.who}>{lookup.nameOf(seat.person)}</span>
+                    <button type="button" className={styles.colorName} aria-hidden="true" tabIndex={-1} onClick={() => setChoosing(choosing === seat.person ? null : seat.person)}>{t.colors[seat.color] ?? seat.color}</button>
+                    <button type="button" className={styles.icon} aria-label={t.remove(lookup.nameOf(seat.person))} onClick={() => setSeats(seats.filter(other => other.person !== seat.person))}><Icon name="close" size={18} /></button>
+                  </div>
+                  {choosing === seat.person && (
+                    <div className={styles.editor}>
+                      <ColorPicker value={seat.color} label={t.colorIn(lookup.nameOf(seat.person))} taken={wornByOthers(seats, seat)} onChange={color => { setSeats(seats.map(other => (other.person === seat.person ? { ...other, color } : other))); setChoosing(null); }} />
+                    </div>
+                  )}
                 </li>
               ))}
             </ul>
