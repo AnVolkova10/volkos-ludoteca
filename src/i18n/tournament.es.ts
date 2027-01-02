@@ -156,7 +156,7 @@ export const tournamentEs: TournamentDictionary = {
   seeTournament: 'Ver el torneo',
 
   colors: { red: 'Rojo', orange: 'Naranja', yellow: 'Amarillo', green: 'Verde', blue: 'Azul', purple: 'Violeta', pink: 'Rosa', brown: 'Marrón', black: 'Negro', white: 'Blanco', gray: 'Gris', teal: 'Turquesa' },
-  disciplines: { dexterity: 'Destreza y reflejos', strategy: 'Estrategia', tactics: 'Táctica', risk: 'Riesgo', wit: 'Ingenio y comunicación', knowledge: 'Conocimiento', logic: 'Lógica y razonamiento espacial', social: 'Inteligencia social', memory: 'Memoria' },
+  disciplines: { dexterity: 'Destreza y reflejos', strategy: 'Estrategia', tactics: 'Táctica', risk: 'Riesgo', wit: 'Ingenio y comunicación', creativity: 'Creatividad', knowledge: 'Conocimiento', logic: 'Lógica y razonamiento espacial', social: 'Inteligencia social', memory: 'Memoria' },
   and: ' y ',
   story: {
     title: 'Cómo se fue dando',

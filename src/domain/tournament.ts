@@ -31,13 +31,15 @@ export const NO_TOURNAMENT: Tournament = { ready: false, people: [], events: [],
  * blue). The backend takes these and no other: a test holds the two lists together.
  */
 export const PERSON_COLORS = ['red', 'orange', 'yellow', 'green', 'blue', 'purple', 'pink', 'brown', 'black', 'white', 'gray'] as const;
-/** The nine disciplines (docs/TORNEO.md), in their order. Their names are in the dictionaries. */
+/** The disciplines (docs/TORNEO.md; ten since 2/1/2027), in their order. Their names are in the dictionaries. */
 export const DISCIPLINES = [
   { key: 'dexterity', sign: '⚡' },
   { key: 'strategy', sign: '♟️' },
   { key: 'tactics', sign: '🧩' },
   { key: 'risk', sign: '🎲' },
   { key: 'wit', sign: '💬' },
+  // Added on 2/1/2027, when Ángela looked for where HUES AND CUES goes: «veo que falta creatividad».
+  { key: 'creativity', sign: '🎨' },
   { key: 'knowledge', sign: '📚' },
   { key: 'logic', sign: '📐' },
   { key: 'social', sign: '🎭' },

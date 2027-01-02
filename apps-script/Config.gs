@@ -32,10 +32,10 @@ const TAB_PLAYS = 'Plays';
 const PEOPLE_COLUMNS = ['id', 'name', 'color', 'active', 'token', 'color2'];
 const EVENT_COLUMNS = ['id', 'name', 'date', 'participants', 'games', 'closed', 'active', 'token'];
 const PLAY_COLUMNS = ['id', 'gameId', 'date', 'eventId', 'results', 'note', 'source', 'sheet', 'active', 'addedAt', 'updatedAt', 'token'];
-// The colours a person can wear and the nine disciplines: the app's own lists (src/domain/tournament.ts). The
+// The colours a person can wear and the disciplines (ten since 2/1/2027, with creativity): the app's own lists (src/domain/tournament.ts). The
 // colours are the ones the pieces of a game come in, and no shade of them: a light blue piece is blue.
 const PERSON_COLORS = ['red', 'orange', 'yellow', 'green', 'blue', 'purple', 'pink', 'brown', 'black', 'white', 'gray'];
-const DISCIPLINES = ['dexterity', 'strategy', 'tactics', 'risk', 'wit', 'knowledge', 'logic', 'social', 'memory'];
+const DISCIPLINES = ['dexterity', 'strategy', 'tactics', 'risk', 'wit', 'creativity', 'knowledge', 'logic', 'social', 'memory'];
 // Where a play came from: loaded by hand, or sent by the scorekeeper of a game.
 const PLAY_SOURCES = ['manual', 'flip7', 'torito', 'bleff'];
 // The most a row may say, so a broken request cannot fill a tab with nonsense.

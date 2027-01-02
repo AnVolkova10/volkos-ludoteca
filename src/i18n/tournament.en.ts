@@ -150,7 +150,7 @@ export const tournamentEn = {
   seeTournament: 'See the tournament',
 
   colors: { red: 'Red', orange: 'Orange', yellow: 'Yellow', green: 'Green', blue: 'Blue', purple: 'Purple', pink: 'Pink', brown: 'Brown', black: 'Black', white: 'White', gray: 'Grey', teal: 'Teal' } as Record<string, string>,
-  disciplines: { dexterity: 'Dexterity and reflexes', strategy: 'Strategy', tactics: 'Tactics', risk: 'Risk', wit: 'Wit and communication', knowledge: 'Knowledge', logic: 'Logic and spatial reasoning', social: 'Social intelligence', memory: 'Memory' } as Record<string, string>,
+  disciplines: { dexterity: 'Dexterity and reflexes', strategy: 'Strategy', tactics: 'Tactics', risk: 'Risk', wit: 'Wit and communication', creativity: 'Creativity', knowledge: 'Knowledge', logic: 'Logic and spatial reasoning', social: 'Social intelligence', memory: 'Memory' } as Record<string, string>,
   /** Why a save was not kept, by the backend's code. */
   and: ' and ',
   story: {
