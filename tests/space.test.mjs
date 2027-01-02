@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { arrange, buildRoom, colourOf, extent, inkOn, overlaps, pinch, sizeOf, slide, THINNEST, withinRoom, ZOOM_MAX } from '../src/domain/space.ts';
+import { arrange, buildRoom, colourOf, extent, inkOn, overlaps, pinch, sizeOf, slide, standsAlone, THINNEST, withinRoom, ZOOM_MAX } from '../src/domain/space.ts';
 
 // The 3D library as numbers: the size of each box and where everything stands, in whole millimetres.
 
@@ -251,4 +251,26 @@ test('two fingers on the library: apart it comes closer, what was under them sta
   // One finger dragged with the camera close: right and down by 20 pixels, the look goes left and up by 50 mm.
   assert.deepEqual(slide({ zoom: 2, pan: { x: 0, y: 0 } }, { x: 20, y: 20 }, units, room), { zoom: 2, pan: { x: -50, y: 50 } });
   assert.deepEqual(slide(whole, { x: 200, y: 0 }, units, room), whole, 'with all of it in sight there is nowhere to slide');
+});
+
+test('a game that is only loose objects, with no box measured, is a little box that stands upright', () => {
+  const ducks = game(115, { format: ['Objects'] });
+  assert.equal(standsAlone(ducks), true);
+  assert.deepEqual(sizeOf(ducks), { long: 110, deep: 70, thick: 70 });
+  // With a box measured it is a box as any other; and so is a game of cards, or of objects and something else.
+  assert.equal(standsAlone(game(16, { format: ['Objects'], boxLong: 200, boxDeep: 140, boxThick: 45 })), false);
+  assert.equal(standsAlone(game(1)), false);
+  assert.equal(standsAlone(game(2, { format: ['Cards', 'Objects'] })), false);
+  // With no place of its own yet it is put down standing: taller than wide. Another new game lies, as always.
+  const sized = [ducks, game(116)].map(one => ({ id: one.id, size: sizeOf(one), stands: standsAlone(one) }));
+  const start = arrange([{ id: 1, size: { long: 295, deep: 295, thick: 75 } }], 1.4);
+  const { placed } = restore(snapshot(start.room, start.placed), [{ id: 1, size: { long: 295, deep: 295, thick: 75 } }, ...sized]);
+  const spot = id => placed.find(item => item.id === id);
+  assert.equal(spot(115).pose, 'upright');
+  assert.deepEqual([spot(115).w, spot(115).h], [70, 110]);
+  assert.equal(spot(116).pose, 'lying');
+  // Left lying by a layout kept before it was known to stand: it stands all the same.
+  const kept = snapshot(start.room, start.placed);
+  const lying = restore({ ...kept, spots: { ...kept.spots, 115: [kept.inner + 200, 400, 0] } }, [{ id: 1, size: { long: 295, deep: 295, thick: 75 } }, ...sized]);
+  assert.equal(lying.placed.find(item => item.id === 115).pose, 'upright');
 });

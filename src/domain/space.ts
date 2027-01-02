@@ -37,12 +37,24 @@ const FALLBACK: Record<ReturnType<typeof boxKind>, BoxSize> = {
   big: { long: 295, deep: 295, thick: 75 },
 };
 
+/** A game that has no box: a few loose objects (five ducks). It is drawn as a little box that stands upright. */
+const LOOSE: BoxSize = { long: 110, deep: 70, thick: 70 };
+
+/**
+ * Whether a game is only objects and has no box measured: then it is not one more box lying on a pile, but a little
+ * one standing on its own.
+ */
+export function standsAlone(game: Game): boolean {
+  const format = game.values.format;
+  return Array.isArray(format) && format.length === 1 && format[0] === 'Objects' && ['boxLong', 'boxDeep', 'boxThick'].every(field => numberOf(game, field) === null);
+}
+
 /** The size of a game's box. A game without one (just added) gets the usual box of its kind. */
 export function sizeOf(game: Game): BoxSize {
   const long = numberOf(game, 'boxLong');
   const deep = numberOf(game, 'boxDeep');
   const thick = numberOf(game, 'boxThick');
-  const usual = FALLBACK[boxKind(game)];
+  const usual = standsAlone(game) ? LOOSE : FALLBACK[boxKind(game)];
   return { long: Math.max(THINNEST, Math.round(long ?? usual.long)), deep: Math.max(THINNEST, Math.round(deep ?? usual.deep)), thick: Math.max(THINNEST, Math.round(thick ?? usual.thick)) };
 }
 
@@ -82,7 +94,8 @@ export function buildRoom(inner: number, shelves: number): Room {
   return { width: caseWidth + TABLE_GAP + tableWidth, height, depth: SHELF_DEPTH, fixed, shelves, inner, inside: { x0: BOARD, x1: BOARD + inner }, table: { x0: caseWidth + TABLE_GAP, x1: caseWidth + TABLE_GAP + tableWidth, y: TABLE_HEIGHT } };
 }
 
-interface Sized { id: number; size: BoxSize }
+/** `stands`: with no place of its own yet, it is put down upright (see `standsAlone`). */
+interface Sized { id: number; size: BoxSize; stands?: boolean }
 
 /** Piles of lying boxes, the longest at the bottom, none taller than a shelf allows. */
 function pile(boxes: Sized[], bay = BAY): Sized[][] {
@@ -302,13 +315,15 @@ export function restore(layout: Layout, boxes: Sized[]): { room: Room; placed: P
   let placed: Placed[] = [];
   const homeless: Sized[] = [];
   for (const { box, spot } of spots.filter(item => item.spot).sort((a, b) => a.spot[1] - b.spot[1] || a.spot[0] - b.spot[0])) {
-    const pose: Pose = spot[2] === 1 ? 'upright' : 'lying';
+    // What stands on its own always stands: that is what tells it from a box, and a phone has no way to turn one.
+    const pose: Pose = box.stands || spot[2] === 1 ? 'upright' : 'lying';
     const result = place(placed, room, { id: box.id, pose, ...extent(box.size, pose) }, spot[0], spot[1]);
     if (result.ok) placed = result.placed; else homeless.push(box);
   }
   for (const box of [...homeless, ...spots.filter(item => !item.spot).map(item => item.box)]) {
-    // On the table, from above: on top of whatever is already there.
-    const held: Held = { id: box.id, pose: 'lying', ...extent(box.size, 'lying') };
+    // On the table, from above: on top of whatever is already there. Lying, but for what stands on its own.
+    const pose: Pose = box.stands ? 'upright' : 'lying';
+    const held: Held = { id: box.id, pose, ...extent(box.size, pose) };
     const result = place(placed, room, held, room.table.x0 + 30, room.height * 4);
     placed = result.ok ? result.placed : [...placed, { ...held, x: room.table.x0, y: room.height * 2 }];
   }

@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { navigate } from '@/app/router';
 import { BOX_HUES, boxHue } from '@/domain/boxes';
 import { textOf } from '@/domain/filters';
-import { arrange, colourOf, extent, inkOn, isLayout, lift, pinch, place, restore, sameLayout, sizeOf, slide, snapshot, withinRoom, type BoxSize, type Held, type Look, type Placed, type Pose, type Room, type Spot } from '@/domain/space';
+import { arrange, colourOf, extent, inkOn, isLayout, lift, pinch, place, restore, sameLayout, sizeOf, slide, snapshot, standsAlone, withinRoom, type BoxSize, type Held, type Look, type Placed, type Pose, type Room, type Spot } from '@/domain/space';
 import { useT } from '@/i18n';
 import { useEditing } from '@/store/useAccess';
 import { usePrefs } from '@/store/usePrefs';
@@ -49,7 +49,7 @@ const LAYOUT_KEY = 'volkos-ludoteca:space:v1';
 
 const shade = (colour: string, by: number) => `#${new THREE.Color(colour).offsetHSL(0, 0, by).getHexString()}`;
 
-/** The side of a box that faces out: its colour, a stripe of its second colour, its emoji and its name. */
+/** The side of a box that faces out: its colour, a stripe of a darker shade of it, its emoji and its name. */
 function faceTexture(game: Game, long: number, thick: number, main: string, accent: string, upright: boolean): THREE.CanvasTexture {
   const scale = Math.min(3, 640 / long);
   const w = Math.max(8, Math.round(long * scale));
@@ -227,7 +227,7 @@ function build(host: HTMLDivElement, label: HTMLDivElement, games: Game[], palet
   const keep = <T extends { dispose: () => void }>(thing: T): T => { disposables.push(thing); return thing; };
 
   // Where everything is: as the collection says it was left, or tidy when nobody arranged it yet.
-  const sized = games.map(game => ({ id: game.id, size: sizeOf(game) }));
+  const sized = games.map(game => ({ id: game.id, size: sizeOf(game), stands: standsAlone(game) }));
   const aspect = Math.max(0.3, host.clientWidth / Math.max(1, host.clientHeight));
   const old = given ? null : readOldLayout();
   let world: { room: Room; placed: Placed[] } = given ? restore(given, sized) : old ? restore(old, sized) : arrange(sized, aspect);
@@ -286,7 +286,8 @@ function build(host: HTMLDivElement, label: HTMLDivElement, games: Game[], palet
     const own = colourOf(game, 'boxColor') || palette[boxHue(game)] || '#d8392b';
     // Lent out, the box loses most of its colour.
     const main = away ? `#${new THREE.Color(own).lerp(new THREE.Color('#8e94b3'), 0.7).getHexString()}` : own;
-    const accent = away ? shade(main, -0.12) : colourOf(game, 'boxAccent') || shade(main, -0.18);
+    // One colour a box: the stripe is a shade of it. The second colour a game may have kept is not drawn for now.
+    const accent = shade(main, away ? -0.12 : -0.18);
     const side = keep(new THREE.MeshLambertMaterial({ color: shade(main, -0.07) }));
     const lid = keep(new THREE.MeshLambertMaterial({ color: shade(main, 0.05) }));
     const face = keep(new THREE.MeshLambertMaterial());
@@ -359,6 +360,11 @@ function build(host: HTMLDivElement, label: HTMLDivElement, games: Game[], palet
       angle.up += (wanted.up - angle.up) * GLIDE;
       place3d();
       moving = true;
+    } else if (angle.side !== wanted.side || angle.up !== wanted.up) {
+      // Close enough: it stops exactly where it was turned to, so «De frente» is the very same picture as before.
+      angle.side = wanted.side;
+      angle.up = wanted.up;
+      place3d();
     }
     renderer.render(scene, camera);
     if (moving) invalidate();
@@ -483,7 +489,8 @@ function build(host: HTMLDivElement, label: HTMLDivElement, games: Game[], palet
   /** Upright or lying. In the hand, the box turns there; on the shelf, it turns where it stands, if it fits. */
   const turn = (id: number) => {
     const box = boxes.get(id);
-    if (!box) return;
+    // What stands on its own (a game with no box) is not laid down.
+    if (!box || standsAlone(box.game)) return;
     if (hand && hand.id === id) {
       const pose: Pose = hand.held.pose === 'lying' ? 'upright' : 'lying';
       hand.held = { id, pose, ...extent(box.size, pose) };
@@ -513,6 +520,7 @@ function build(host: HTMLDivElement, label: HTMLDivElement, games: Game[], palet
       // Dragging right brings the right side of the library closer, as if turning it by hand; dragging down looks from above.
       wanted.side = Math.min(SWING.side, Math.max(-SWING.side, swing.side - dx * TURN_PER_PIXEL));
       wanted.up = Math.min(SWING.high, Math.max(SWING.low, swing.up + dy * TURN_PER_PIXEL));
+      host.dataset.side = wanted.side.toFixed(2);
       onAngle(away());
       invalidate();
       return;
@@ -545,11 +553,15 @@ function build(host: HTMLDivElement, label: HTMLDivElement, games: Game[], palet
         if (pressed) window.clearTimeout(pressed.timer);
         pressed = null;
         sliding = null;
+        swing = null;
         hover(null);
         pinching = { ...view, ...grip() };
         return;
       }
       if (fingers.size > 1) return;
+      // One finger that goes down off every box (the sky, the wood) turns the camera when it is dragged, as the right
+      // button of a mouse does. On a box it is what it always was: a tap opens it, a hold picks it up.
+      if (!hand && pick(event) === null) { swing = { id: null, x: event.clientX, y: event.clientY, side: wanted.side, up: wanted.up, dragged: false }; return; }
     }
     if (event.button !== 0 || hand) return;
     const id = pick(event);
@@ -566,6 +578,8 @@ function build(host: HTMLDivElement, label: HTMLDivElement, games: Game[], palet
     fingers.delete(event.pointerId);
     // A finger of a pinch, or the one that was sliding, is lifted: that is all it was doing.
     if (pinching || sliding) { if (fingers.size < 2) pinching = null; sliding = null; return; }
+    // The finger that was turning the camera is lifted.
+    if (swing && event.pointerType === 'touch') { swing = null; canvas.style.cursor = ''; return; }
     if (event.button === 2) {
       const done = swing;
       swing = null;
@@ -613,7 +627,7 @@ function build(host: HTMLDivElement, label: HTMLDivElement, games: Game[], palet
       invalidate();
     },
     allowMoving: allowed => { canMove = allowed; },
-    faceIt: () => { wanted.side = FRONT.side; wanted.up = FRONT.up; view = { zoom: 1, pan: { x: 0, y: 0 } }; host.dataset.zoom = '1.00'; onAngle(false); look(); },
+    faceIt: () => { wanted.side = FRONT.side; wanted.up = FRONT.up; view = { zoom: 1, pan: { x: 0, y: 0 } }; host.dataset.zoom = '1.00'; host.dataset.side = '0.00'; onAngle(false); look(); },
     layout: () => snapshot(world.room, world.placed),
     carriedOver: old !== null,
     adopt: layout => {

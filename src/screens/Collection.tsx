@@ -5,7 +5,7 @@ import { Steps } from '@/components/Steps';
 import { BOX_HUES, boxHue } from '@/domain/boxes';
 import { numberOf, textOf } from '@/domain/filters';
 import { minutesLabel, playersRange } from '@/domain/format';
-import { colourOf, inkOn, shelve, sizeOf } from '@/domain/space';
+import { colourOf, inkOn, shelve, sizeOf, standsAlone } from '@/domain/space';
 import { useLang, useT } from '@/i18n';
 import type { Game } from '@/types';
 import styles from './Collection.module.css';
@@ -48,7 +48,8 @@ export function ShelfView({ games }: { games: Game[] }) {
   const scale = width < 560 ? 0.64 : 0.6;
   const inner = Math.max(300, Math.round(width / scale) - 36);
   const shelf = useMemo(
-    () => shelve(games.map(game => { const size = sizeOf(game); return { id: game.id, size: { ...size, thick: Math.max(size.thick, THIN) } }; }), inner, BAY),
+    // What stands on its own (a game with no box) is drawn standing here too: taller than it is wide.
+    () => shelve(games.map(game => { const size = sizeOf(game); return { id: game.id, size: standsAlone(game) ? { ...size, long: size.thick, thick: size.long } : { ...size, thick: Math.max(size.thick, THIN) } }; }), inner, BAY),
     [games, inner],
   );
   const byId = useMemo(() => new Map(games.map(game => [game.id, game])), [games]);
@@ -66,7 +67,8 @@ export function ShelfView({ games }: { games: Game[] }) {
             if (!game) return null;
             const away = textOf(game, 'heldBy').trim();
             const main = colourOf(game, 'boxColor') || `var(--c-${BOX_HUES.includes(boxHue(game)) ? boxHue(game) : 'gray'})`;
-            const accent = colourOf(game, 'boxAccent') || 'rgb(0 0 0 / 0.3)';
+            // One colour a box: the stripe is a darker shade of it.
+            const accent = `color-mix(in srgb, ${main} 72%, #000)`;
             const ink = colourOf(game, 'boxColor') ? (inkOn(colourOf(game, 'boxColor')) === 'light' ? '#fffaf0' : '#25211b') : '#fffaf0';
             const height = px(spot.h);
             const wide = px(spot.w);
