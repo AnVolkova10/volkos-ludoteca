@@ -42,6 +42,84 @@
   color-scheme: dark;
 }
 
+/* ---- The app itself: ink on a sky, by day and by night (docs/DESIGN_DIRECTION.md, 2/1/2027) ------------------------
+   Everything above is what the mini apps start from, as it always was: each of them wears the colours of its game.
+   The app, its tournament and its panels have no theme: they are these. Night is the one written first; day is the
+   same page in the other light (`data-light`, set before the first paint: src/app/light.ts and index.html). */
+:root:not([data-theme]) {
+  --font: 'Volkoteca Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --radius: 10px;
+  --bg: #0d1638;
+  --bg-deep: #080f2a;
+  --surface: #17214d;
+  --surface-2: #1d2959;
+  --line: #2c3766;
+  --ink: #f1ead7;
+  --muted: #a5afd8;
+  /* What is done on a screen is filled with ink. */
+  --accent: #f1ead7;
+  --on-accent: #0d1638;
+  /* The third colour, a vivid blue: it only marks (what is chosen, who won, the brightest star, the keyboard's ring). */
+  --third: #7fb0ff;
+  --chosen: rgb(241 234 215 / 0.14);
+  --wood: #f1ead7;
+  --wood-dark: #f1ead7;
+  --dots: rgb(241 234 215 / 0.13);
+  --shadow: 0 8px 22px rgb(0 0 0 / 0.45);
+  /* No cards: a part of a page is told from the next by a fine line. Corners are barely round. */
+  --card-radius: 0px;
+  --card-bg: transparent;
+  --card-edge: none;
+  --card-blur: none;
+  --card-pad: 18px 0 8px;
+  --card-rule: 1px solid var(--line);
+  --button-radius: 10px;
+  --field-radius: 10px;
+  --chip-radius: 8px;
+  /* A heading is written as it is said: no capitals, no spacing. */
+  --label-case: none;
+  --label-track: 0;
+  --label-size: 15px;
+  --label-weight: 600;
+  --label-ink: var(--ink);
+  color-scheme: dark;
+}
+:root[data-light='day']:not([data-theme]) {
+  --bg: #e3e9f4;
+  --bg-deep: #d5deee;
+  --surface: #eef2f9;
+  --surface-2: #f4f6fb;
+  --line: #bcc6de;
+  --ink: #15275f;
+  --muted: #55628d;
+  --accent: #15275f;
+  --on-accent: #eef2f9;
+  --third: #2a68e0;
+  --chosen: rgb(21 39 95 / 0.1);
+  --wood: #15275f;
+  --wood-dark: #15275f;
+  --dots: rgb(21 39 95 / 0.13);
+  --shadow: 0 8px 22px rgb(21 39 95 / 0.16);
+  /* The colours of the options on a light page: pale, with dark letters. */
+  --c-red: #f5d3cd;      --k-red: #7a1f14;
+  --c-orange: #f7dcbd;   --k-orange: #74400f;
+  --c-yellow: #f3e4b0;   --k-yellow: #65500a;
+  --c-green: #cde6d5;    --k-green: #1c5735;
+  --c-blue: #cbdcf6;     --k-blue: #1a437c;
+  --c-purple: #dfd4f2;   --k-purple: #492c77;
+  --c-pink: #f4d1e1;     --k-pink: #77224e;
+  --c-brown: #e9d8ca;    --k-brown: #583422;
+  --c-gray: #dadfe9;     --k-gray: #3a4056;
+  --c-default: #d3daec;  --k-default: #24305f;
+  color-scheme: light;
+}
+/* Behind everything: fine dots, far below the letters. */
+:root:not([data-theme]) body {
+  background-image: radial-gradient(circle, var(--dots) 0.9px, transparent 1.3px);
+  background-size: 18px 18px;
+  background-attachment: fixed;
+}
+
 *, *::before, *::after { box-sizing: border-box; }
 
 html {
@@ -73,10 +151,10 @@ ul { margin: 0; padding: 0; list-style: none; }
    default blue. A text field gets none either way: the browser counts every focus on it as keyboard focus, so a ring
    there would show on every touch, and it already shows the caret. */
 :focus:not(:focus-visible) { outline: none; }
-:focus-visible { outline: 3px solid var(--accent, #f4c62a); outline-offset: 2px; border-radius: 6px; }
+:focus-visible { outline: 3px solid var(--third, var(--accent, #f4c62a)); outline-offset: 2px; border-radius: 6px; }
 input[type='search']:focus-visible, input[type='text']:focus-visible, input[type='url']:focus-visible, input[type='password']:focus-visible, input[type='date']:focus-visible, input:not([type]):focus-visible, textarea:focus-visible { outline: none; }
 
-::selection { background: var(--accent, #f4c62a); color: var(--on-accent, #2a2100); }
+::selection { background: var(--third, var(--accent, #f4c62a)); color: var(--on-accent, #2a2100); }
 
 .visually-hidden {
   position: absolute;
@@ -131,6 +209,7 @@ input[type='search']:focus-visible, input[type='text']:focus-visible, input[type
 
 /* FLIP 7: the teal of its box, the cream of its cards, yellow and red, and a dark blue for letters. */
 :root[data-theme='flip7'] {
+  --font: 'Bricolage Grotesque Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --bg: #0f9c99;
   --bg-deep: #0b807e;
   --surface: #f6ead6;
@@ -187,6 +266,7 @@ input[type='search']:focus-visible, input[type='text']:focus-visible, input[type
 /* MUNCHKIN's counter: the parchment and black ink of a dungeon map. The colours of the tokens it replaces (red or
    blue for the level, gold for the gear) are the page's own, in its stylesheet. */
 :root[data-theme='munchkin'] {
+  --font: 'Bricolage Grotesque Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --bg: #efe2c4;
   --bg-deep: #e3d1a8;
   --surface: #fbf5e6;
@@ -206,6 +286,7 @@ input[type='search']:focus-visible, input[type='text']:focus-visible, input[type
 
 /* TORITO: the near-black of its box with cream lines, and cream cards with red, orange and blue. */
 :root[data-theme='torito'] {
+  --font: 'Bricolage Grotesque Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --bg: #211d1c;
   --bg-deep: #161312;
   --surface: #f6eedc;

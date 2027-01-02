@@ -1,60 +1,60 @@
-/* The shelf: the library seen from the front, flat. Boards and boxes are placed by their millimetres (Collection.tsx). */
-.case { padding: 4px 12px 0; }
-.shelves { position: relative; margin: 0 auto; }
-.board { position: absolute; background: linear-gradient(180deg, var(--wood), var(--wood-dark)); border-radius: 2px; }
-.board[data-upright='true'] { background: linear-gradient(90deg, var(--wood), var(--wood-dark)); }
-
-/* A box, lying: its own colour, a stripe of its second colour, its emoji and its name as it is written. */
-.box {
-  position: absolute;
+/* The shelf: every box standing on its spine, side by side, as books in a library. A row is as tall as the tallest
+   spine; the board under each row is drawn by the shelf itself. */
+.case {
+  --row: 138px;
+  --gap: 18px;
   display: flex;
-  align-items: center;
-  gap: 0.3em;
-  padding: 0 0.3em 0 calc(0.3em + 4px);
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--gap) 3px;
+  margin: 6px 16px 0;
+  padding-bottom: 2px;
+  background: repeating-linear-gradient(to bottom, transparent 0 var(--row), var(--wood) var(--row) calc(var(--row) + 2px), transparent calc(var(--row) + 2px) calc(var(--row) + var(--gap)));
+}
+/* A spine: its box's colour, and its name read from the foot up, as on a book. Each one stands in a slot as tall as the row. */
+.spine {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  flex: none;
+  margin-top: calc(var(--row) - var(--h, 0px));
   overflow: hidden;
-  border-radius: 3px;
-  background: linear-gradient(90deg, var(--stripe) 0 4px, transparent 4px), var(--box);
+  border-radius: 1px 1px 0 0;
+  background: var(--box);
   color: var(--box-ink);
-  font-weight: 750;
-  font-stretch: 75%;
+  font-weight: 600;
   line-height: 1;
   text-decoration: none;
-  white-space: nowrap;
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16), inset 0 -1px 0 rgb(0 0 0 / 0.28);
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.12);
   transition: transform 120ms ease-out, filter 120ms ease-out;
 }
-.boxEmoji { flex: none; font-size: 0.95em; }
-.box[data-bare='true'] { justify-content: center; padding: 0 0 0 4px; }
-/* A long name is squeezed before it is cut; whole, it is in the box's label and its tooltip. */
-.boxName { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-.box:active { filter: brightness(1.18); }
-@media (hover: hover) { .box:hover { transform: translateX(3px); filter: brightness(1.12); } }
-/* Someone else has it: the box is in its place, faint. */
-.box[data-away='true'] { opacity: 0.6; filter: grayscale(0.75); }
-.rowAway { font-size: 12.500px; font-weight: 600; color: var(--muted); }
+.spine span { padding: 7px 0; writing-mode: vertical-rl; transform: rotate(180deg); max-height: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.spine:active { filter: brightness(1.12); }
+@media (hover: hover) { .spine:hover { transform: translateY(-3px); filter: brightness(1.08); } }
+/* Someone else has it: the spine is in its place, faint. */
+.spine[data-away='true'] { opacity: 0.55; filter: grayscale(0.75); }
+.rowAway { font-size: 13px; font-weight: 400; font-style: italic; color: var(--muted); }
 
-/* The list. */
-.list { padding: 0 8px; }
-/* On a phone the name gets the whole line and its facts go under it; on a wide screen everything is one line. */
+/* The list: a dot as big as the game is heavy, its name, and its facts. */
+.list { padding: 0 16px; }
 .row {
   display: grid;
-  grid-template-columns: 28px 28px minmax(0, 1fr);
-  grid-template-areas: 'number emoji name' 'number emoji facts';
+  grid-template-columns: 26px minmax(0, 1fr) auto;
   align-items: center;
-  gap: 1px 8px;
-  min-height: 50px;
-  padding: 7px 8px;
+  gap: 0 8px;
+  min-height: 46px;
+  padding: 6px 0;
   border-bottom: 1px solid var(--line);
   color: var(--ink);
   text-decoration: none;
 }
-.row:active { background: var(--surface); }
-.rowNumber { grid-area: number; font-size: 12px; font-weight: 700; color: var(--muted); text-align: right; }
-.rowEmoji { grid-area: emoji; font-size: 21px; line-height: 1; text-align: center; }
-.rowName { grid-area: name; font-size: 16px; font-weight: 650; font-stretch: 88%; line-height: 1.15; overflow-wrap: break-word; }
-.rowFacts { grid-area: facts; display: flex; align-items: center; gap: 12px; font-size: 12.500px; font-weight: 600; color: var(--muted); }
-.rowFacts > span:not([role]) { display: inline-flex; align-items: center; gap: 3px; min-width: 52px; }
-@media (min-width: 640px) {
-  .row { grid-template-columns: 34px 30px minmax(0, 1fr) auto; grid-template-areas: 'number emoji name facts'; min-height: 44px; }
-  .rowFacts > span:not([role]) { min-width: 64px; }
+.row:active { background: var(--chosen); }
+.rowWeight { display: grid; place-items: center; }
+.rowWeight i { width: var(--d); height: var(--d); border-radius: 50%; background: var(--ink); }
+.rowName { font-size: 17px; font-weight: 600; line-height: 1.2; overflow-wrap: break-word; }
+.rowFacts { display: flex; align-items: center; gap: 12px; font-size: 14px; color: var(--muted); }
+.rowFacts > span:not([class]) { display: inline-flex; align-items: center; gap: 3px; min-width: 50px; }
+@media (max-width: 420px) {
+  .rowFacts { gap: 6px; }
+  .rowFacts > span:not([class]) { min-width: 44px; }
 }

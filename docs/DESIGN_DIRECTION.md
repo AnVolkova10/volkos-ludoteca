@@ -1,6 +1,26 @@
 # Volkoteca — El estante
 
-Dirección vigente desde el 18/12/2026. Ángela probó dos direcciones (el estante sobre azul noche y un mazo de cartas sobre papel) y eligió el estante, con los colores claros: el azul no le gustó.
+**Dirección vigente desde el 2/1/2027: «Tinta sobre un cielo», de día y de noche.** Ángela la eligió entre capturas, en cuatro rondas (cinco direcciones, cinco mezclas, siete fondos con cinco opciones, y la elegida); sus palabras están en [TORNEO_APP.md](TORNEO_APP.md) y el recorrido, en el [TODO](../TODO.md), «Tercera tanda». Lo que sigue abajo con fecha anterior es cómo se llegó hasta acá; donde se contradicen, vale esta sección.
+
+## Lo que eligió el 2/1/2027
+
+Ángela, 1/1: «no me gustó cómo quedó. Haría una mezcla de cómo quedó ahora. Modo azul, espacio, con la prolijidad que usamos en el blef. Siento que lo quiero más sobrio, más moderno. Ahora quedó muy hecho con IA el diseño.» El 2/1, al ver la elegida: «hermoso el diseño, sí, ya hacelo».
+
+- **De día y de noche.** De día, un celeste claro con tinta azul; de noche, azul con tinta crema. Sigue lo que dice el teléfono y hay un botón para cambiarlo («las dos»): elegir lo mismo que dice el teléfono vuelve a seguirlo. Lo recuerda cada dispositivo.
+- **Sin tarjetas de vidrio.** Las partes de una página se separan con una línea fina. Esquinas apenas redondeadas (10 px). Nada de brillos ni desenfoques.
+- **La letra: Jost,** con sus pesos firmes para títulos y nombres («me gusta más esa fuente y el uso de los pesos y los colores»). Va con la app, no se baja de afuera. Los títulos se escriben como se dicen: sin mayúsculas sostenidas ni letras separadas.
+- **Lo que se hace en una pantalla va relleno de tinta.** El tercer color, un azul vivo, solo marca: la pestaña elegida, quién ganó, la estrella más brillante, el anillo de quien navega con teclado. Sin dorado («no me gusta el color terciario, ese dorado»).
+- **El fondo: puntos finos,** muy por debajo de las letras («me gustan los puntos, con un poquito más de transparencia»). Reemplazan a la Vía Láctea del 19/12.
+- **Las tres vistas como pestañas de texto** (Estante, Lista, 3D), no píldoras ni íconos. Al lado, el idioma y el botón de día y noche.
+- **La constelación del día** junto al nombre de la app: la del zodíaco según la fecha en que se abre (el 2/1, Capricornio). Las doce figuras y el brillo de sus estrellas salen de un catálogo publicado; su aviso de licencia va con la app (`public/licencias.txt`).
+- **El estante: los lomos parados,** lado a lado, como libros en una biblioteca. Cada lomo tiene el color de su caja, el alto de su lado largo y el ancho de su lomo, con el nombre leído de abajo hacia arriba. Las 115 entran en unas dos pantallas y media de teléfono, y en una sola en la compu. Hasta el 2/1 el estante eran las cajas acostadas en pilas; esa forma quedó solo en la 3D.
+- **La lista:** un punto tan grande como pesado es el juego, su ícono y su nombre, y sus datos.
+- **La biblioteca 3D de día es celeste** («biblioteca celeste!»); de noche, azul oscuro como antes.
+- **Cada caja, de un solo color:** su franja es un tono más oscuro.
+- **En el torneo, la tabla primero,** con los íconos de los juegos.
+- **Las mini apps no cambian:** BLEFF, FLIP 7, TORITO, MUNCHKIN y el Peón siguen con los colores y la letra de su juego, de día y de noche. Se comprobó que sus primeras pantallas son la misma imagen que antes.
+
+Cómo está hecho: los colores de la app están en `src/styles/global.css`, bajo «The app itself» (la noche, y el día con `data-light='day'`); lo de arriba de eso es de donde parten las mini apps, sin tocar. La luz se decide en `src/app/light.ts` y se pone antes del primer dibujo desde `index.html`. La letra, en `src/styles/fonts.css`. Las constelaciones, en `src/domain/zodiac.ts`.
 
 ## Idea
 

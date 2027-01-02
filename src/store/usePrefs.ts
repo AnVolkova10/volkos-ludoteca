@@ -14,7 +14,10 @@ const VIEWS: View[] = ['space', 'visual', 'text'];
  * `viewChosen`: someone picked the view on this device. Until then each device opens the one that suits it.
  * `langChosen`: someone touched EN or ES on this device. Until then the app speaks the browser's language.
  */
-type Saved = { lang: Lang; langChosen: boolean; view: View; viewChosen: boolean; sort: SortKey };
+/** Day or night as chosen on this device; `auto` follows what the device says. */
+export type LightChoice = 'auto' | 'day' | 'night';
+
+type Saved = { lang: Lang; langChosen: boolean; view: View; viewChosen: boolean; sort: SortKey; light: LightChoice };
 
 /** A computer (a mouse, something to pass over a box with) opens in 3D; a phone, on the shelf. */
 export function suitedView(): View {
@@ -46,7 +49,7 @@ function readPrefs(): Saved {
 }
 
 function readSaved(): Saved {
-  const fallback: Saved = { lang: deviceLang(), langChosen: false, view: suitedView(), viewChosen: false, sort: 'number' };
+  const fallback: Saved = { lang: deviceLang(), langChosen: false, view: suitedView(), viewChosen: false, sort: 'number', light: 'auto' };
   try {
     const parsed = JSON.parse(localStorage.getItem(PREFS_KEY) ?? 'null') as Partial<Saved> | null;
     if (!parsed || typeof parsed !== 'object') return fallback;
@@ -58,6 +61,8 @@ function readSaved(): Saved {
       view: parsed.viewChosen === true && VIEWS.includes(parsed.view as View) ? (parsed.view as View) : fallback.view,
       viewChosen: parsed.viewChosen === true,
       sort: SORTS.includes(parsed.sort as SortKey) ? (parsed.sort as SortKey) : 'number',
+      // Saved before the app had a day: it follows the device.
+      light: parsed.light === 'day' || parsed.light === 'night' ? parsed.light : 'auto',
     };
   } catch {
     return fallback;
@@ -72,6 +77,7 @@ interface PrefsStore extends Saved {
   setLang: (lang: Lang) => void;
   setView: (view: View) => void;
   setSort: (sort: SortKey) => void;
+  setLight: (light: LightChoice) => void;
   setFilters: (patch: Partial<Filters>) => void;
   clearFilters: () => void;
 }
@@ -84,11 +90,12 @@ export const usePrefs = create<PrefsStore>(set => ({
   setLang: lang => set({ lang, langChosen: true }),
   setView: view => set({ view, viewChosen: true }),
   setSort: sort => set({ sort }),
+  setLight: light => set({ light }),
   setFilters: patch => set(state => ({ filters: { ...state.filters, ...patch } })),
   // The search stays: it is typed in another place and cleared there.
   clearFilters: () => set(state => ({ filters: { ...NO_FILTERS, query: state.filters.query } })),
 }));
 
-usePrefs.subscribe(({ lang, langChosen, view, viewChosen, sort }) => {
-  try { localStorage.setItem(PREFS_KEY, JSON.stringify({ lang, langChosen, view, viewChosen, sort } satisfies Saved)); } catch { /* storage unavailable */ }
+usePrefs.subscribe(({ lang, langChosen, view, viewChosen, sort, light }) => {
+  try { localStorage.setItem(PREFS_KEY, JSON.stringify({ lang, langChosen, view, viewChosen, sort, light } satisfies Saved)); } catch { /* storage unavailable */ }
 });

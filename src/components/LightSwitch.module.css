@@ -1,0 +1,3 @@
+/* Day or night: a quiet button among the page's tools. */
+.light { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 50%; color: var(--muted); }
+@media (hover: hover) { .light:hover { color: var(--ink); } }

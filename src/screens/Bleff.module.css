@@ -3,7 +3,7 @@
 
 .nav { display: flex; align-items: center; justify-content: space-between; gap: 12px; max-width: 560px; margin: 0 auto; padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 4px; }
 .back { display: inline-flex; align-items: center; gap: 4px; min-height: 40px; padding-right: 8px; font-size: 14px; font-weight: 700; color: var(--muted); text-decoration: none; }
-.switch { display: inline-flex; padding: 3px; border-radius: 12px; background: color-mix(in srgb, var(--surface) 70%, transparent); box-shadow: inset 0 0 0 1px var(--line); backdrop-filter: blur(10px); }
+.switch { display: inline-flex; padding: 3px; border-radius: 12px; background: var(--card-bg, color-mix(in srgb, var(--surface) 70%, transparent)); box-shadow: var(--card-edge, inset 0 0 0 1px var(--line)); backdrop-filter: var(--card-blur, blur(10px)); }
 .switch button { display: grid; place-items: center; min-width: 38px; min-height: 34px; padding: 0 8px; border-radius: 9px; font-size: 13px; font-weight: 800; color: var(--muted); }
 .switch button[aria-pressed='true'] { background: var(--chosen); color: var(--ink); }
 
@@ -20,23 +20,26 @@
 .bar p { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px 10px; font-size: 13.500px; font-weight: 650; color: var(--muted); }
 .roomCode { letter-spacing: 0.12em; color: var(--ink); }
 
+/* A part of a page. In the colours of a game it is a card; in the app's own (the tournament) it is flat, told from
+   the next by a fine line: the stylesheet's tokens say which. */
 .card {
   display: grid;
   gap: 12px;
-  padding: 18px 16px;
+  padding: var(--card-pad, 18px 16px);
+  border-top: var(--card-rule, 0);
   border-radius: var(--card-radius, 20px);
-  background: color-mix(in srgb, var(--surface) 76%, transparent);
-  box-shadow: inset 0 0 0 1px var(--line);
-  backdrop-filter: blur(16px);
+  background: var(--card-bg, color-mix(in srgb, var(--surface) 76%, transparent));
+  box-shadow: var(--card-edge, inset 0 0 0 1px var(--line));
+  backdrop-filter: var(--card-blur, blur(16px));
 }
 .card[data-center='true'] { justify-items: center; text-align: center; }
 .stack { display: grid; gap: 12px; }
 
-.label { font-size: 12.500px; font-weight: 650; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.label { font-size: var(--label-size, 12.500px); font-weight: var(--label-weight, 650); letter-spacing: var(--label-track, 0.06em); text-transform: var(--label-case, uppercase); color: var(--label-ink, var(--muted)); }
 .small { display: flex; align-items: center; gap: 6px; font-size: 14px; color: var(--muted); }
 .small[data-center='true'] { justify-content: center; text-align: center; }
 .small[data-done='true'] { color: var(--ink); }
-.small[data-done='true'] svg, .people li[data-done='true'] svg { flex: none; color: var(--accent); }
+.small[data-done='true'] svg, .people li[data-done='true'] svg { flex: none; color: var(--third, var(--accent)); }
 
 /* A room's code: four letters to say aloud across the table. */
 .code { font-size: 64px; font-weight: 800; font-stretch: 80%; line-height: 1; letter-spacing: 0.14em; padding-left: 0.14em; }
@@ -79,7 +82,7 @@
 
 /* Nothing to do but wait for someone else. */
 .waiting { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 26px 12px; font-size: 17px; font-weight: 650; text-align: center; color: var(--muted); }
-.pulse { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); animation: pulse 1.4s ease-in-out infinite; }
+.pulse { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--third, var(--accent)); animation: pulse 1.4s ease-in-out infinite; }
 @keyframes pulse { 0%, 100% { opacity: 0.25; transform: scale(0.8); } 50% { opacity: 1; transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) { .pulse { animation: none; } }
 
@@ -88,29 +91,29 @@
 /* The word everyone is defining. */
 .word { font-size: clamp(30px, 10vw, 46px); font-weight: 800; font-stretch: 80%; line-height: 1.05; letter-spacing: 0.01em; overflow-wrap: anywhere; }
 .word[data-small='true'] { font-size: 26px; }
-.clock { font-size: 30px; font-weight: 750; color: var(--accent); }
+.clock { font-size: 30px; font-weight: 750; color: var(--third, var(--accent)); }
 .clock[data-up='true'] { font-size: 18px; color: var(--k-red); }
 
 /* What only the coordinator sees: the card's definition and their own invention. */
 .own { display: grid; gap: 2px; margin: 0; padding: 10px 12px; border-radius: 12px; background: color-mix(in srgb, var(--bg) 60%, transparent); }
-.own dt { font-size: 12px; font-weight: 650; letter-spacing: 0.05em; text-transform: uppercase; color: var(--accent); }
+.own dt { font-size: 12px; font-weight: 650; letter-spacing: 0.05em; text-transform: uppercase; color: var(--third, var(--accent)); }
 .own dd { margin: 0 0 6px; font-size: 15px; overflow-wrap: anywhere; }
 .own dd:last-child { margin-bottom: 0; }
 
 .people { display: flex; flex-wrap: wrap; gap: 6px; }
 .people li { display: inline-flex; align-items: center; gap: 5px; min-height: 30px; padding: 3px 11px; border-radius: 999px; font-size: 14px; font-weight: 650; color: var(--muted); box-shadow: inset 0 0 0 1px var(--line); }
 .people li[data-done='true'] { background: var(--chosen); color: var(--ink); box-shadow: none; }
-.people b { color: var(--accent); }
+.people b { color: var(--third, var(--accent)); }
 
 /* The definitions, numbered. */
 .entries { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; counter-reset: entry; }
 .entries > li { counter-increment: entry; }
 .entry { position: relative; display: grid; gap: 8px; width: 100%; padding: 12px 14px 12px 46px; border-radius: 14px; background: color-mix(in srgb, var(--bg) 62%, transparent); box-shadow: inset 0 0 0 1px var(--line); text-align: left; }
-.entry::before { content: counter(entry); position: absolute; left: 14px; top: 10px; font-size: 22px; font-weight: 800; color: var(--accent); }
+.entry::before { content: counter(entry); position: absolute; left: 14px; top: 10px; font-size: 22px; font-weight: 800; color: var(--third, var(--accent)); }
 .entry p { font-size: 16.500px; line-height: 1.35; overflow-wrap: anywhere; }
 /* To read aloud at arm's length. */
 .entry[data-big='true'] p { font-size: 19px; }
-.entry[data-chosen='true'] { box-shadow: inset 0 0 0 2px var(--accent); }
+.entry[data-chosen='true'] { box-shadow: inset 0 0 0 2px var(--third, var(--accent)); }
 .entry[data-vote='true'] { min-height: 56px; cursor: pointer; }
 .entry[data-vote='true'][aria-pressed='true'] { background: var(--accent); color: var(--on-accent); box-shadow: none; }
 .entry[data-vote='true'][aria-pressed='true']::before { color: var(--on-accent); }
@@ -122,8 +125,8 @@
 /* The reveal: whose each one was, and who fell for it. */
 .revealed { display: grid; gap: 10px; }
 .revealed li { display: grid; gap: 3px; padding: 12px 14px; border-radius: 14px; background: color-mix(in srgb, var(--bg) 62%, transparent); box-shadow: inset 0 0 0 1px var(--line); }
-.revealed li[data-truth='true'] { background: color-mix(in srgb, var(--accent) 16%, transparent); box-shadow: inset 0 0 0 1.500px var(--accent); }
-.author { font-size: 13px; font-weight: 750; letter-spacing: 0.03em; color: var(--accent); }
+.revealed li[data-truth='true'] { background: color-mix(in srgb, var(--third, var(--accent)) 16%, transparent); box-shadow: inset 0 0 0 1.500px var(--third, var(--accent)); }
+.author { font-size: 13px; font-weight: 750; letter-spacing: 0.03em; color: var(--third, var(--accent)); }
 .text { font-size: 16.500px; overflow-wrap: anywhere; }
 .votes { font-size: 14px; color: var(--muted); }
 
@@ -134,7 +137,7 @@
 .board li:last-child { border-bottom: 0; }
 .who { display: flex; flex: 1; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; min-width: 0; font-weight: 650; overflow-wrap: anywhere; }
 .who i { font-size: 12.500px; font-style: normal; font-weight: 600; color: var(--muted); }
-.who i[data-coord='true'] { color: var(--accent); }
+.who i[data-coord='true'] { color: var(--third, var(--accent)); }
 .board li > b { min-width: 28px; font-size: 19px; font-weight: 800; text-align: right; }
 .seat { min-width: 18px; font-size: 14px; font-weight: 750; color: var(--muted); }
 /* Up and down the table: the same arrow, turned. */
@@ -153,7 +156,7 @@
 .quiet[data-armed='true'] { color: var(--k-red); }
 
 /* ---- BLEFF's own look: a slip of paper to write on, and the red edge of a board around the page ---------------- */
-.page[data-framed='true']::before { content: ''; position: fixed; inset: 0; z-index: 5; border: 5px solid var(--accent); box-shadow: inset 0 0 0 1.500px var(--ink); pointer-events: none; }
+.page[data-framed='true']::before { content: ''; position: fixed; inset: 0; z-index: 5; border: 5px solid var(--third, var(--accent)); box-shadow: inset 0 0 0 1.500px var(--ink); pointer-events: none; }
 .page[data-framed='true'] .nav { padding-top: calc(16px + env(safe-area-inset-top, 0px)); }
 .page[data-framed='true'] .main { padding-left: 20px; padding-right: 20px; }
 .hero h1, .bar h1 { font-family: var(--font); }
@@ -187,8 +190,8 @@ textarea.hand { min-height: 3.400em; }
 
 /* Voting in turn: whose turn it is, large, and who voted what under each definition. */
 .turnOf { font-size: 20px; font-weight: 800; line-height: 1.15; }
-.turnOf[data-mine='true'] { color: var(--accent); }
-.voters { justify-self: start; font-size: 13.500px; font-weight: 700; color: var(--accent); }
+.turnOf[data-mine='true'] { color: var(--third, var(--accent)); }
+.voters { justify-self: start; font-size: 13.500px; font-weight: 700; color: var(--third, var(--accent)); }
 .entry[data-vote='true'][aria-pressed='true'] .voters { color: var(--on-accent); }
 
 /* Looking the definitions over before reading them: the question, and the one set aside, which is not read. */

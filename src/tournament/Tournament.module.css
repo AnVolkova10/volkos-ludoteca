@@ -37,13 +37,13 @@
 .head h1 { font-size: 30px; font-weight: 800; font-stretch: 80%; line-height: 1.05; overflow-wrap: anywhere; }
 .head p { font-size: 14.500px; color: var(--muted); }
 
-.status { font-weight: 700; color: var(--accent); }
+.status { font-weight: 700; color: var(--third, var(--accent)); }
 .status[data-closed='true'] { color: var(--muted); }
 
 .empty { font-size: 15px; color: var(--muted); }
 .hint { font-size: 13.500px; color: var(--muted); }
 .hint[data-center='true'] { padding: 6px 12px; text-align: center; }
-.notice { padding: 8px 12px; border-radius: 10px; background: var(--surface); font-size: 13.500px; color: var(--muted); }
+.notice { padding: 8px 12px; border-radius: var(--radius); background: var(--surface); font-size: 13.500px; color: var(--muted); }
 .state { display: grid; justify-items: center; gap: 14px; padding: 56px 16px; text-align: center; font-size: 17px; font-weight: 650; color: var(--muted); }
 
 /* The editions of one month, under its name. */
@@ -63,8 +63,8 @@
 .quiet { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 46px; padding: 6px 12px; font-size: 14.500px; font-weight: 700; color: var(--muted); text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--muted) 45%, transparent); text-underline-offset: 3px; }
 .quiet[data-armed='true'] { color: var(--k-red); }
 .quiet:disabled { opacity: 0.4; }
-.small { flex: none; min-height: 34px; padding: 4px 12px; border-radius: 999px; font-size: 13px; font-weight: 700; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--line); }
-.link { font-weight: 700; color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+.small { flex: none; min-height: 34px; padding: 4px 12px; border-radius: var(--radius); font-size: 13px; font-weight: 700; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--line); }
+.link { font-weight: 700; color: var(--third, var(--accent)); text-decoration: underline; text-underline-offset: 3px; }
 .icon { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; color: var(--muted); }
 .icon:disabled { opacity: 0.3; }
 .actions { display: grid; gap: 10px; }
@@ -74,7 +74,7 @@
 .tableWrap { margin: 0 -6px; overflow-x: auto; overscroll-behavior-x: contain; }
 .table { width: 100%; border-collapse: collapse; font-size: 15.500px; }
 .table th, .table td { padding: 9px 6px; text-align: center; white-space: nowrap; }
-.table thead th { padding-bottom: 6px; font-size: 12px; font-weight: 650; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); }
+.table thead th { padding-bottom: 6px; font-size: 13.500px; font-weight: 400; font-style: italic; color: var(--muted); }
 .table thead th span[aria-hidden] { font-size: 17px; letter-spacing: 0; }
 .table tbody tr { border-top: 1px solid color-mix(in srgb, var(--line) 60%, transparent); }
 .table .rank { width: 26px; padding-left: 6px; padding-right: 0; text-align: left; font-weight: 700; color: var(--muted); }
@@ -84,7 +84,7 @@
 .table td { color: var(--muted); }
 .table .totalHead, .table .totalCell { text-align: right; padding-right: 6px; }
 .table .totalCell { font-size: 18px; font-weight: 800; color: var(--ink); }
-.table tr[data-first='true'] .rank, .table tr[data-first='true'] .totalCell { color: var(--accent); }
+.table tr[data-first='true'] .rank, .table tr[data-first='true'] .totalCell { color: var(--third, var(--accent)); }
 .none { opacity: 0.45; }
 
 /* A game of an edition, and how it went. */
@@ -94,7 +94,7 @@
 .slotText { flex: 1; min-width: 0; }
 .slotHead h3 { font-size: 18px; font-weight: 750; font-stretch: 90%; line-height: 1.15; overflow-wrap: anywhere; }
 .slotHead p { margin-top: 2px; font-size: 13.500px; color: var(--muted); }
-.sign { flex: none; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 12px; background: color-mix(in srgb, var(--bg) 60%, transparent); box-shadow: inset 0 0 0 1px var(--line); font-size: 22px; }
+.sign { flex: none; display: grid; place-items: center; width: 42px; height: 42px; border-radius: var(--radius); background: color-mix(in srgb, var(--bg) 60%, transparent); box-shadow: inset 0 0 0 1px var(--line); font-size: 22px; }
 
 /* One play: who, from the first place to the last. */
 .play { display: grid; gap: 6px; }
@@ -110,7 +110,7 @@
 .who { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .score { flex: none; }
 .pts { flex: none; min-width: 62px; text-align: right; font-size: 13.500px; }
-.results li[data-first='true'] .pts { color: var(--accent); }
+.results li[data-first='true'] .pts { color: var(--third, var(--accent)); }
 .note { font-size: 13.500px; font-style: italic; color: var(--muted); overflow-wrap: anywhere; }
 
 /* People. */
@@ -128,7 +128,7 @@ li[data-retired='true'] .who { color: var(--muted); }
 .numbered input[aria-invalid='true'] { box-shadow: inset 0 0 0 2px var(--k-red); }
 
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
-.chip { min-height: 38px; padding: 5px 14px; border-radius: 999px; font-size: 14.500px; font-weight: 700; color: var(--muted); box-shadow: inset 0 0 0 1.5px var(--line); }
+.chip { min-height: 38px; padding: 5px 14px; border-radius: var(--radius); font-size: 14.500px; font-weight: 700; color: var(--muted); box-shadow: inset 0 0 0 1.5px var(--line); }
 .chip[aria-pressed='true'] { background: var(--chosen); color: var(--ink); box-shadow: none; }
 .inline { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 10px; }
 .inline button { width: auto; min-height: 50px; }
@@ -162,7 +162,7 @@ li[data-retired='true'] .who { color: var(--muted); }
 .entry { display: grid; gap: 8px; }
 .entryHead, .entryRow { display: grid; grid-template-columns: minmax(0, 1fr) 76px 52px 36px; align-items: center; gap: 6px; }
 .entry[data-points='true'] .entryHead, .entry[data-points='true'] .entryRow { grid-template-columns: minmax(0, 1fr) 68px 46px 58px 36px; }
-.entryHead { font-size: 11px; font-weight: 650; letter-spacing: 0.02em; text-transform: uppercase; text-align: center; color: var(--muted); }
+.entryHead { font-size: 12.500px; font-style: italic; text-align: center; color: var(--muted); }
 .entryName { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 16.500px; font-weight: 700; }
 .entryName span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .entryRow input, .lineHead input, .cell input {
@@ -170,7 +170,7 @@ li[data-retired='true'] .who { color: var(--muted); }
   min-height: 46px;
   padding: 6px 4px;
   border: 0;
-  border-radius: 10px;
+  border-radius: var(--radius);
   background: var(--bg);
   color: var(--ink);
   font-size: 17px;
@@ -183,7 +183,7 @@ li[data-retired='true'] .who { color: var(--muted); }
 .entryRow .icon { width: 36px; height: 40px; }
 .bench { display: grid; gap: 8px; }
 .check { display: flex; align-items: center; gap: 10px; min-height: 40px; font-size: 15px; }
-.check input { width: 20px; height: 20px; accent-color: var(--accent); }
+.check input { width: 20px; height: 20px; accent-color: var(--third, var(--accent)); }
 
 /* The detail of a play being loaded: a line per round, or per thing the game counts, and under its name a box per
    player. The boxes wrap, so it is the same with four players or with ten. */
@@ -214,3 +214,6 @@ li[data-retired='true'] .who { color: var(--muted); }
 /* In a game's ficha. */
 .history { display: grid; gap: 12px; }
 .historyActions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* The page's own tools, beside the way back: its language, and day or night. */
+.tools { display: flex; align-items: center; gap: 2px; }

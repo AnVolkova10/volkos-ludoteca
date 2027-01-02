@@ -1,8 +1,10 @@
 import { StrictMode, Suspense, lazy, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import '@fontsource-variable/bricolage-grotesque/wdth.css';
+import './styles/fonts.css';
 import { App } from './app/App';
 import { watchKeyboard } from './app/keyboard';
+import { useLightOnPage } from './app/light';
 import { useRoute } from './app/router';
 import { SCORED_GAMES } from './domain/score';
 import './styles/global.css';
@@ -42,6 +44,7 @@ const MINI_APPS: { at: RegExp; page: (found: RegExpExecArray) => ReactNode }[] =
 
 function Root() {
   const route = useRoute();
+  useLightOnPage();
   for (const { at, page } of MINI_APPS) {
     const found = at.exec(route.path);
     const shown = found ? page(found) : null;
