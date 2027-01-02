@@ -4,7 +4,7 @@ import { useLight, type Light } from '@/app/light';
 import { navigate } from '@/app/router';
 import { BOX_HUES, boxHue } from '@/domain/boxes';
 import { textOf } from '@/domain/filters';
-import { arrange, colourOf, extent, inkOn, isLayout, lift, pinch, place, restore, sameLayout, sizeOf, slide, snapshot, standsAlone, withinRoom, type BoxSize, type Held, type Look, type Placed, type Pose, type Room, type Spot } from '@/domain/space';
+import { arrange, colourOf, extent, inkOn, isLayout, lift, pileBlock, pileOf, pinch, place, placePile, restore, sameLayout, settle, sizeOf, slide, snapshot, standsAlone, withinRoom, type BoxSize, type Held, type Look, type Placed, type Pose, type Room, type Spot } from '@/domain/space';
 import { useT } from '@/i18n';
 import { useEditing } from '@/store/useAccess';
 import { usePrefs } from '@/store/usePrefs';
@@ -301,10 +301,10 @@ function build(host: HTMLDivElement, label: HTMLDivElement, games: Game[], palet
     boxes.set(game.id, box);
   }
   /** Every box goes to where the world says it is. `jump`: at once, without sliding there. */
-  const follow = (placed: Placed[], jump = false, except: number | null = null) => {
+  const follow = (placed: Placed[], jump = false, except: Set<number> | null = null) => {
     for (const spot of placed) {
       const box = boxes.get(spot.id);
-      if (!box || spot.id === except) continue;
+      if (!box || except?.has(spot.id)) continue;
       if (box.pose !== spot.pose || !box.face.map) dress(box, spot.pose);
       box.want.copy(centreOf(spot, spot.id === over ? PULL : 0));
       if (jump) box.mesh.position.copy(box.want);
@@ -405,7 +405,8 @@ function build(host: HTMLDivElement, label: HTMLDivElement, games: Game[], palet
   };
   const lookAt = (next: Look) => { view = next; host.dataset.zoom = next.zoom.toFixed(2); onAngle(away()); look(); };
   /** The box in the hand: what the world was before it was picked up, the world without it, and where it would land. */
-  let hand: { id: number; before: Placed[]; rest: Placed[]; held: Held; grab: { x: number; y: number }; home: { x: number; y: number }; landing: ReturnType<typeof place> | null } | null = null;
+  /** `pile`: the box and what was resting on it, as they were: picked up from below, a pile comes along as one piece. `held` is the room the whole of it takes. */
+  let hand: { id: number; before: Placed[]; rest: Placed[]; pile: Placed[]; held: Held; grab: { x: number; y: number }; home: { x: number; y: number }; landing: ReturnType<typeof place> | null } | null = null;
 
   const pick = (event: PointerEvent | MouseEvent): number | null => {
     aim(event);
@@ -447,19 +448,25 @@ function build(host: HTMLDivElement, label: HTMLDivElement, games: Game[], palet
   const carry = (event: PointerEvent | MouseEvent) => {
     if (!hand) return;
     const point = onFront(event);
-    const box = boxes.get(hand.id);
-    if (!point || !box) return;
+    if (!point) return;
     const x = point.x - hand.grab.x;
     const y = point.y - hand.grab.y;
-    hand.landing = place(hand.rest, world.room, hand.held, x, y);
+    hand.landing = placePile(hand.rest, world.room, hand.pile, x, y);
     // Just picked up, still over where it was: letting go there puts everything back, so nothing is shown as wrong
     // and what was piled on it does not drop yet.
     const atHome = !hand.landing.ok && Math.hypot(x - hand.home.x, y - hand.home.y) < 25;
-    // The box itself goes with the pointer; the others show where they would end up.
-    box.want.set(x + hand.held.w / 2, y + hand.held.h / 2, -hand.held.d / 2 + IN_HAND);
-    box.ease = FOLLOW;
-    tint(box, hand.landing.ok || atHome ? 0x000000 : 0x7a1410);
-    follow(hand.landing.ok ? hand.landing.placed : atHome ? hand.before : hand.rest, false, hand.id);
+    // What is in the hand goes with the pointer, every box of the pile in its place on the others; the rest show
+    // where they would end up.
+    const block = pileBlock(hand.pile);
+    const inHand = new Set(hand.pile.map(member => member.id));
+    for (const member of hand.pile) {
+      const box = boxes.get(member.id);
+      if (!box) continue;
+      box.want.set(x + (member.x - block.x) + member.w / 2, y + (member.y - block.y) + member.h / 2, -member.d / 2 + IN_HAND);
+      box.ease = FOLLOW;
+      tint(box, hand.landing.ok || atHome ? 0x000000 : 0x7a1410);
+    }
+    follow(hand.landing.ok ? hand.landing.placed.filter(spot => !inHand.has(spot.id)) : atHome ? hand.before : hand.rest, false, inHand);
     ghost.visible = hand.landing.ok;
     if (hand.landing.ok) { const { spot } = hand.landing; ghost.scale.set(spot.w, spot.h, spot.d); ghost.position.copy(centreOf(spot)); }
     canvas.style.cursor = hand.landing.ok || atHome ? 'grabbing' : 'not-allowed';
@@ -471,17 +478,28 @@ function build(host: HTMLDivElement, label: HTMLDivElement, games: Game[], palet
     const box = boxes.get(id);
     if (!spot || !point || !box) return;
     hover(null);
-    hand = { id, before: world.placed, rest: lift(world.placed, world.room.fixed, id), held: { id, pose: spot.pose, w: spot.w, h: spot.h, d: spot.d }, grab: { x: Math.min(Math.max(point.x - spot.x, 0), spot.w), y: Math.min(Math.max(point.y - spot.y, 0), spot.h) }, home: { x: spot.x, y: spot.y }, landing: null };
+    // Picked up from below, what rests on it comes along, as when a pile is lifted by its lowest box.
+    const pile = pileOf(world.placed, id);
+    const block = pileBlock(pile);
+    hand = {
+      id,
+      before: world.placed,
+      rest: settle(world.placed.filter(item => !pile.includes(item)), world.room.fixed),
+      pile,
+      held: { id, pose: spot.pose, w: block.w, h: block.h, d: spot.d },
+      grab: { x: Math.min(Math.max(point.x - block.x, 0), block.w), y: Math.min(Math.max(point.y - block.y, 0), block.h) },
+      home: { x: block.x, y: block.y },
+      landing: null,
+    };
     label.hidden = true;
     try { canvas.setPointerCapture(event.pointerId); } catch { /* the pointer is already gone */ }
     carry(event);
   };
   const letGo = () => {
     if (!hand) return;
-    const box = boxes.get(hand.id);
     // Where it fits, it stays. Where it does not, everything goes back to how it was.
     world = { room: world.room, placed: hand.landing?.ok ? hand.landing.placed : hand.before };
-    if (box) { tint(box, 0x000000); box.ease = SLIDE; }
+    for (const member of hand.pile) { const carried = boxes.get(member.id); if (carried) { tint(carried, 0x000000); carried.ease = SLIDE; } }
     hand = null;
     ghost.visible = false;
     canvas.style.cursor = '';
@@ -494,8 +512,11 @@ function build(host: HTMLDivElement, label: HTMLDivElement, games: Game[], palet
     // What stands on its own (a game with no box) is not laid down.
     if (!box || standsAlone(box.game)) return;
     if (hand && hand.id === id) {
+      // A pile in the hand is not turned: only a box on its own.
+      if (hand.pile.length > 1) return;
       const pose: Pose = hand.held.pose === 'lying' ? 'upright' : 'lying';
       hand.held = { id, pose, ...extent(box.size, pose) };
+      hand.pile = [{ ...hand.pile[0], ...hand.held }];
       hand.grab = { x: hand.held.w / 2, y: hand.held.h / 2 };
       dress(box, pose);
       return;

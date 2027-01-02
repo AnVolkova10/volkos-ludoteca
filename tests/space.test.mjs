@@ -86,7 +86,7 @@ test('the table stands beside the bookcase, on its two legs, with nothing above'
 
 // --- Moving boxes ---
 
-const { lift, place, restore, settle, snapshot, sound, isLayout } = await import('../src/domain/space.ts');
+const { lift, place, restore, settle, snapshot, sound, isLayout, pileOf, pileBlock, placePile } = await import('../src/domain/space.ts');
 const ROOM = buildRoom(1000, 2); // boards at y 0–18, 358–376, 716–734; inside x 18–1018; table from 1176
 const box = (id, x, y, w, h, pose = 'lying') => ({ id, pose, x, y, w, h, d: 100 });
 const held = (id, w, h, pose = 'lying') => ({ id, pose, w, h, d: 100 });
@@ -273,4 +273,55 @@ test('a game that is only loose objects, with no box measured, is a little box t
   const kept = snapshot(start.room, start.placed);
   const lying = restore({ ...kept, spots: { ...kept.spots, 115: [kept.inner + 200, 400, 0] } }, [{ id: 1, size: { long: 295, deep: 295, thick: 75 } }, ...sized]);
   assert.equal(lying.placed.find(item => item.id === 115).pose, 'upright');
+});
+
+test('a box let go by a hand rests with its middle over something: hanging by a corner, it is slid onto what holds it', () => {
+  const room = buildRoom(900, 1);
+  const floor = 18;
+  const big = { id: 1, pose: 'lying', x: 100, y: floor, w: 300, h: 70, d: 300 };
+  const held = { id: 2, pose: 'lying', w: 200, h: 40, d: 140 };
+  // Let go with only its left corner over the big box (its middle is 60 mm past the edge).
+  const loose = place([big], room, held, 360, 200);
+  assert.deepEqual([loose.ok, loose.spot.x, loose.spot.y], [true, 360, floor + 70], 'as the library is put back, it stays where it was left');
+  const firm = place([big], room, held, 360, 200, true);
+  assert.deepEqual([firm.ok, firm.spot.y], [true, floor + 70]);
+  assert.equal(firm.spot.x + held.w / 2 <= big.x + big.w, true, `its middle is over the big box (${firm.spot.x})`);
+  assert.equal(firm.spot.x, 300, 'and it moved as little as it took');
+  // With its middle already over the box, it stays where it was let go; and on the shelf itself anything holds.
+  assert.equal(place([big], room, held, 250, 200, true).spot.x, 250);
+  assert.deepEqual([place([big], room, held, 500, 30, true).spot.x, place([big], room, held, 500, 30, true).spot.y], [500, floor]);
+  // The same to the left.
+  assert.equal(place([big], room, held, -40 + 100 - 130, 200, true).spot.x >= 0, true);
+  const left = place([{ ...big, x: 300 }], room, held, 150, 200, true);
+  assert.equal(left.spot.x + held.w / 2 >= 300, true, `over its left edge (${left.spot.x})`);
+});
+
+test('a box picked up from below brings the pile on it along, and the pile is let go as one piece', () => {
+  const room = buildRoom(1200, 1);
+  const floor = 18;
+  const world = [
+    { id: 1, pose: 'lying', x: 100, y: floor, w: 300, h: 70, d: 300 },
+    { id: 2, pose: 'lying', x: 120, y: floor + 70, w: 200, h: 40, d: 140 },
+    { id: 3, pose: 'lying', x: 150, y: floor + 110, w: 100, h: 30, d: 100 },
+    { id: 4, pose: 'lying', x: 600, y: floor, w: 200, h: 50, d: 200 },
+  ];
+  assert.deepEqual(pileOf(world, 1).map(box => box.id), [1, 2, 3], 'from the bottom: the three');
+  assert.deepEqual(pileOf(world, 2).map(box => box.id), [2, 3], 'from the middle: it and what is on it');
+  assert.deepEqual(pileOf(world, 3).map(box => box.id), [3]);
+  assert.deepEqual(pileOf(world, 4).map(box => box.id), [4]);
+  assert.deepEqual(pileOf(world, 9), []);
+  assert.deepEqual(pileBlock(pileOf(world, 1)), { x: 100, y: floor, w: 300, h: 140 });
+  // The pile of two, taken off the big box and let go on the other side of the shelf.
+  const pile = pileOf(world, 2);
+  const rest = settle(world.filter(box => !pile.includes(box)), room.fixed);
+  const moved = placePile(rest, room, pile, 850, 200);
+  assert.equal(moved.ok, true);
+  const at = id => moved.placed.find(box => box.id === id);
+  assert.deepEqual([at(2).x, at(2).y], [850, floor]);
+  assert.deepEqual([at(3).x - at(2).x, at(3).y - at(2).y], [30, 40], 'the small one is still where it was on the other');
+  assert.deepEqual([at(1).x, at(1).y, at(4).x], [100, floor, 600], 'and nothing else moved');
+  assert.equal(sound(moved.placed, room), true);
+  // Let go on top of the box at the right: the whole pile sits on it.
+  const onTop = placePile(rest, room, pile, 600, 200);
+  assert.deepEqual([onTop.ok, onTop.placed.find(box => box.id === 2).y, onTop.placed.find(box => box.id === 3).y], [true, floor + 50, floor + 90]);
 });

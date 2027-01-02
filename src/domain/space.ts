@@ -224,8 +224,12 @@ export interface Held { id: number; pose: Pose; w: number; h: number; d: number 
  * The world with the held box let go at (x, y), its left-bottom corner. `placed` is everything else.
  * ok: it fits, and `placed` is how everything ends up, the box included. Not ok: `placed` comes back as it was,
  * without the box, and `spot` is where it was tried.
+ *
+ * `firm`: the box has to rest with its middle over something, as a real one does: hanging by a corner it would tip
+ * over. It is slid onto what holds it, by as little as it takes. Asked for when a hand lets a box go; not when the
+ * library is put back as it was left, which keeps every box where it was.
  */
-export function place(placed: Placed[], room: Room, held: Held, wantX: number, wantY: number): { ok: boolean; placed: Placed[]; spot: Placed } {
+export function place(placed: Placed[], room: Room, held: Held, wantX: number, wantY: number, firm = false): { ok: boolean; placed: Placed[]; spot: Placed } {
   const { w, h } = held;
   const no = (x: number, y: number) => ({ ok: false, placed, spot: { ...held, x, y } });
   let x = Math.min(Math.max(0, Math.round(wantX)), room.width - w);
@@ -252,6 +256,21 @@ export function place(placed: Placed[], room: Room, held: Held, wantX: number, w
     x = slid;
     y = landing(x);
     if (room.fixed.some(board => overlaps({ x, y, w, h, d: held.d }, board))) return no(x, y);
+  }
+  if (firm) {
+    // What is right under the box, as stretches of its width. On the floor of the room everything holds.
+    const holding = (at: number, height: number) => [...room.fixed, ...placed].filter(under => top(under) === height && under.x < at + w && at < under.x + under.w).map(under => [under.x, under.x + under.w] as const);
+    for (let tries = 0; tries < 3 && y > 0; tries += 1) {
+      const middle = x + w / 2;
+      const under = holding(x, y);
+      if (under.some(([from, to]) => from <= middle && middle <= to)) break;
+      if (under.length === 0 || tries === 2) return no(x, y);
+      // Onto the nearest edge of what holds it: its middle ends up just over it.
+      const edge = under.map(([from, to]) => (middle < from ? from : to)).sort((a, b) => Math.abs(a - middle) - Math.abs(b - middle))[0];
+      x = Math.min(Math.max(left, Math.round(edge - w / 2)), right - w);
+      y = landing(x);
+      if (room.fixed.some(board => overlaps({ x, y, w, h, d: held.d }, board))) return no(x, y);
+    }
   }
   const spot: Placed = { ...held, x, y };
 
@@ -294,6 +313,44 @@ export function place(placed: Placed[], room: Room, held: Held, wantX: number, w
   const after = settle([...boxes, spot], room.fixed);
   if (!sound(after, room)) return no(x, y);
   return { ok: true, placed: after, spot: after.find(box => box.id === held.id) ?? spot };
+}
+
+/** A box and everything that rests on it, and on those: the pile that comes along when it is picked up from below. */
+export function pileOf(placed: Placed[], id: number): Placed[] {
+  const base = placed.find(box => box.id === id);
+  if (!base) return [];
+  const pile = [base];
+  for (let grew = true; grew;) {
+    grew = false;
+    for (const box of placed) {
+      if (pile.includes(box)) continue;
+      if (pile.some(member => box.y === top(member) && sameColumn(box, member))) { pile.push(box); grew = true; }
+    }
+  }
+  return pile;
+}
+
+/** The room a pile takes, as one block: from its lowest left corner to its highest right one. */
+export function pileBlock(pile: Placed[]): { x: number; y: number; w: number; h: number } {
+  const x = Math.min(...pile.map(box => box.x));
+  const y = Math.min(...pile.map(box => box.y));
+  return { x, y, w: Math.max(...pile.map(box => box.x + box.w)) - x, h: Math.max(...pile.map(top)) - y };
+}
+
+/**
+ * A pile let go as one piece, with the lower-left corner of its block at (x, y): every box of it keeps its place
+ * in the pile. `placed` is everything else. As `place`, and always firm: it is a hand that lets it go.
+ */
+export function placePile(placed: Placed[], room: Room, pile: Placed[], wantX: number, wantY: number): { ok: boolean; placed: Placed[]; spot: Placed } {
+  const base = pile[0];
+  if (pile.length === 1) return place(placed, room, { id: base.id, pose: base.pose, w: base.w, h: base.h, d: base.d }, wantX, wantY, true);
+  const block = pileBlock(pile);
+  const whole = place(placed, room, { id: base.id, pose: base.pose, w: block.w, h: block.h, d: base.d }, wantX, wantY, true);
+  if (!whole.ok) return whole;
+  const members = pile.map(box => ({ ...box, x: whole.spot.x + (box.x - block.x), y: whole.spot.y + (box.y - block.y) }));
+  const after = settle([...whole.placed.filter(box => box.id !== base.id), ...members], room.fixed);
+  if (!sound(after, room)) return { ok: false, placed, spot: whole.spot };
+  return { ok: true, placed: after, spot: whole.spot };
 }
 
 // --- Remembering where everything is ---
