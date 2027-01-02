@@ -68,7 +68,7 @@ Campos de la caja, para la biblioteca 3D (18/12), en el grupo `box`:
 | Campo | Tipo | Qué guarda |
 |---|---|---|
 | `boxLong`, `boxDeep`, `boxThick` | número | El lado largo, el fondo y el alto de la caja acostada, en milímetros enteros. Aproximados: salieron de fotos del mueble de Ángela. Una carta suelta mide 1 de alto. |
-| `boxColor`, `boxAccent` | texto | El color principal de la caja y el de sus letras o su detalle, como `#rrggbb`. |
+| `boxColor`, `boxAccent` | texto | El color principal de la caja y el de sus letras o su detalle, como `#rrggbb`. Desde el 2/1/2027 el segundo no se dibuja: la franja de la caja es un tono más oscuro del primero. |
 
 Un juego sin estos datos se dibuja con la caja común de su formato.
 

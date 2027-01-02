@@ -284,7 +284,7 @@ Probado: `npm run lint`, `npm test` (257 de 257) y `npm run build`; en un navega
 | 5 TORRES como Wingspan, con su reglamento | **Hecho y publicado primero.** Del reglamento oficial del link de la colección (Deep Print Games, v1.0), las cuatro cuentas del final: 1 punto por carta de una torre sin remate; 2 por carta de una torre con remate (la carta 0); 1 más por cada carta de la torre principal; y la pila de derribo, que resta 1 por la primera carta, 2 por la segunda, 3 por la tercera. En cada línea se escriben los puntos |
 | (no lo pidió; hacía falta para lo anterior) | **Una línea puede restar:** marcada «Resta», descuenta lo que se escribe, sin signo menos. La de derribo ya viene marcada. Se guarda como valor negativo y la línea lleva anotado que resta, así que sigue restando aunque no le haya sacado nada a nadie. La planilla y el backend no cambiaron |
 | Acercar y alejar con dos dedos, como en un mapa | **Hecho en la biblioteca 3D.** **Cómo lo entendió Claude:** lo dijo hablando de las vistas, y la 3D es la que en un teléfono se ve chica. El estante y la lista ya se agrandan con el gesto del navegador |
-| El gráfico, la tabla y los íconos | **Cómo lo entendió Claude (falta que lo confirme):** el torneo queda como está hoy, con la tabla primero y los íconos de los juegos; el gráfico de cómo se fue dando es un agregado que va después, plegado como el detalle. Está así en las capturas; en la app todavía no está |
+| El gráfico, la tabla y los íconos | **Confirmado el 2/1 («primero tabla en torneo»):** el torneo queda como está hoy, con la tabla primero y los íconos de los juegos; el gráfico de cómo se fue dando es un agregado que va después, plegado como el detalle. Está así en las capturas; en la app todavía no está |
 | La constelación del día, las pestañas, la letra de la 3, el celeste de la 5, sin dorado, la biblioteca clara, los fondos | Es la base de la tercera ronda de capturas: siete fondos y cinco opciones. Ver el [TODO](../TODO.md), «Tercera tanda» |
 
 Probado: `npm run lint`, `npm test` (259 de 259) y `npm run build`; en un navegador sobre una copia local, el torneo 105 de 105 (5 TORRES abre con sus cuatro líneas y solo la de derribo resta; 4, 24, 15 y 3 dan 40; con «Resta» apagado suma; la partida siguiente recuerda la línea que resta; una pila de derribo en 0, guardada antes de que la línea lo anotara, sigue restando), «Sumar al torneo» 35 de 35, los anotadores 36 de 36, la biblioteca 3D con dos dedos 21 de 21 (con la clave: un segundo dedo junto a una caja agarrada la devuelve a su lugar, y el acomodo guardado queda igual) y con el mouse 5 de 5. En el sitio publicado, solo mirando: el torneo 10 de 10, los anotadores 36 de 36 y la biblioteca 3D con dos dedos 16 de 16. **No probado en un teléfono de verdad.** Para volver atrás: `git revert 9b2b88c 94f5666` (los dos dedos), `git revert 9b2b88c 3dd0698` (la línea que resta) o `git revert ba37dab` (las líneas de 5 TORRES), y subir; el backend no cambió.
@@ -293,8 +293,32 @@ La partida de 5 TORRES del Torneo I la cargó Ángela con la primera versión de
 
 Desde el 2/1 el Torneo I está cargado en la planilla (4 personas, 1 edición, 4 partidas): la vuelta atrás de los ajustes del 1/1 a la noche ya no corre, como dice más arriba.
 
+Ángela, 2/1/2027, a la noche, con dos capturas (el torneo con sus dos ediciones, y unas cajas de la mesa de la 3D):
+
+> nuevos cambios:
+> en 3d del celu tambien me gustaria q si matenes un dedo sin tocar una caja que cambie el punto de vista se entiende ue pueda girar rotar y eso se entiende? es algo normal que se suele hacer apretando un dedo por fuera de un juego
+> ok lo del figurine pero entonces hagamos una cajita chiquita y q la difernecia sea que es chiquita pero vertical
+>
+> ronda visual nueva:
+>
+> me gustan los puntos (la tecera) con un poqui mas de transparencia si ahi estan al 100 que esten en un 70
+>
+> biblioteca celeste!
+> me gusta el azul vivo pero con fondo puntitos
+> ahora capriocrnio pero ya agregaste el de todos los meses? me gusto como esta podes mostrarme los otros 11?
+> en el detalle ademas del grafi o q mas podemos poner?
+> primero tabla en torneo
+>
+> y estas cosas:
+>
+> tambien necesito que se pueda filtrar muuuuchas mas cosas creo q filtramos por muy pocas, osea en mo notion basicamente podia filtrar por todas las caracteristicas bueno quiero lo mismo incluso me gustaria poder filtrar desde quien tiene mis juegos ponele ahora aldi tiene como 8 me gustaria poder filtrar cuales tiene
+> quiero que mejoremos las cajas 3d! que se vean mejores y charlemos tmb como mejorar el apilado mas real y todo mas real tipo a vecesp uedo apilar algo casi en el aire o que si saco algo de abajo se rompe toda la pila, busquemos formas mas reales de la parte 3d propone 5 mejoras como minimo
+> tambien no entiendo el color segundario de la caja prefiero x el  momento q tengan un color y de ultima q el secudnario sea una especie de sompbra del primario
+
+Hecho y publicado ese día: girar la 3D con un dedo, la cajita parada para un juego sin caja, cada caja de un solo color y «Más filtros». Mostrado en capturas: cómo queda el diseño con lo que eligió y las doce constelaciones. Charlado, sin construir: qué más va en el detalle del torneo y cómo hacer más reales las cajas y el apilado. El detalle de cada cosa, en el [TODO](../TODO.md). Probado: `npm run lint`, `npm test` (262 de 262) y `npm run build`; la 3D con dedos 26 de 26 y con mouse 5 de 5, los filtros 15 de 15, los anotadores 36 de 36, en la copia local; en el sitio publicado, solo mirando: la 3D 21 de 21, los filtros 15 de 15, el torneo 10 de 10. **No probado en un teléfono de verdad.** Para volver atrás: `git revert 34cc49a` (los filtros) o `git revert b771b55` (los tres cambios de la 3D), y subir.
+
 ### Lo que sigue
 
-1. **«Búsqueda de patitos»** ya es el juego 115 (2/1): se puede cargar su partida en el torneo. «Que aparezca onda objeto» era una figura en la biblioteca 3D en vez de una caja: se charla antes de hacerla.
-2. **Tercera tanda:** lo visual de toda la app. La tercera ronda de capturas está entregada; falta que elija. No se toca ningún estilo antes.
+1. **«Búsqueda de patitos»** ya es el juego 115 (2/1): se puede cargar su partida en el torneo. Se dibuja como una cajita parada.
+2. **Tercera tanda:** lo visual de toda la app. Ya eligió casi todo; falta que confirme que así va para empezar a construir. No se toca ningún estilo antes.
 3. Lo que quedó afuera de esta versión, más arriba.
