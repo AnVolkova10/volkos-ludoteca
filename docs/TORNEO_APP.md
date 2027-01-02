@@ -187,7 +187,7 @@ MUNCHKIN no tiene el botón: su anotador dice quién ganó pero no ordena al res
 | Anotar cómo se desarrolló una partida | **El detalle:** en el formulario de una partida, «Anotar el detalle» abre líneas, cada una con un valor por persona. Una línea es una ronda o una cosa que cuenta el juego. El resultado de cada persona se completa con la suma de sus líneas, y se puede corregir. Queda plegado debajo de la partida, en la edición y en la ficha del juego |
 | Cómo se anota cada juego del Torneo I | **Wingspan:** las seis líneas de su hoja de puntaje: aves, cartas de bonificación, objetivos de final de ronda, huevos, comida en cartas y cartas solapadas (los nombres en castellano son una propuesta: no se pudo ver la hoja de la edición en castellano). **TORITO y FLIP 7:** por rondas; desde su anotador las rondas llegan solas (TORITO, con el animal de cada una). **5 TORRES:** sin hoja propia; su puntaje, según una transcripción del reglamento y no el oficial, suma las cartas de cada torre (doble si tiene remate), una torre principal, y resta por la pila de derribo: se puede anotar con líneas a mano, y la partida siguiente arranca con las líneas de la última cargada a mano. **BLEFF:** la sala guarda solo los puntos, no hay detalle |
 | El Torneo I ya jugado | Ángela tiene los totales de TORITO y de 5 TORRES y los puestos de Wingspan y BLEFF: el detalle se puede sumar después, corrigiendo la partida, cuando tenga las fotos de las hojas |
-| «Búsqueda del patito» | **Espera su visto bueno.** Está armada la vista previa para sumarlo como juego 115 de la colección, sin escribir nada. Una partida necesita un juego de la colección; sumarlo ahí es lo que ella propuso, y queda para siempre con su número y en la biblioteca |
+| «Búsqueda del patito» (desde el 2/1, «Búsqueda de patitos») | **Espera su visto bueno.** Está armada la vista previa para sumarlo como juego 115 de la colección, sin escribir nada. Una partida necesita un juego de la colección; sumarlo ahí es lo que ella propuso, y queda para siempre con su número y en la biblioteca |
 
 ### Cómo está hecho
 
@@ -206,8 +206,41 @@ MUNCHKIN no tiene el botón: su anotador dice quién ganó pero no ordena al res
 - **No probado:** en un teléfono de verdad. En un iPhone el teclado de números no tiene signo menos: una línea que resta quizá no se pueda escribir ahí. Tampoco se guardó nada por la pantalla del sitio publicado, a propósito.
 - **Para volver atrás solo esto,** la app y el backend van juntos: `git revert -m 1 048bcde` y subir, y `npm run backend:release -- promote 14`. **Solo sirve mientras no haya ninguna edición cargada:** el backend anterior no sabe leer una edición `T1` (la daría por fila rota y rechazaría sus partidas), y la app anterior no la sabe abrir ni conoce el negro y el blanco. Con una edición ya cargada no se vuelve atrás: se arregla hacia adelante.
 
+## Los ajustes del 2/1
+
+Ángela, 2/1/2027, después de leer cómo quedaron los del 1/1:
+
+> t1 con minnucula supongo el id no? id con mayuscula??? jaja
+> es importante que el torneo aparezca el mes que se hizo, es un dato importante, por ejemplo en enero van a haber 2, entonces era torneo 2 y 3 pero saber q esos se hicieron en enero.
+>
+> bueno voy a anotar el torneo 1 pero quiero checkear que esto esta asi y sino lo modifcamos:
+> wingspan veo que lo hiciste bien. (ahora q lo pienso lo voy a anotar mañana porque el wingspan me quedo alla y ahi estan l,os puntos pero quiero deja todo loisto para naotar alla)
+> torito bien con sus rondas el problema es que no usamos el anotador esa vez, lo podria simular ahora y anotarlo. tmb me gustaria esto de que por modificar (solo yo obvio) las cosas, onda, ahora voy a naotar los que tnego aca y mañana anoto el winfspan onda q se pueda de ultima anotar los puestos y losp untos ganados sin poner el detalle y q tmb pueda vovler a naotar eso, ademas ona especie de actualizacion del juego peude ser, o tal ez una vez q gano algtuien no sep uede modificar? como lo tenemos ahora?
+> flip 7 lo mismo podria modificarlo igual justo el flip7 no lo jugamos al ifnal, fue un torneo de 4.
+> y el bleff tengo uan foto de como quedo todo, jugamos hasta la o hasta el finla, supongo q ahi si solo el resultado xq es ir ganando puntos y no hsta tan marcado los turnos
+>
+> de esas 5 opciones quiero ejemplos visuales eso te pedi porfa, maso menos pasame unos ejemplos visuales de lo q te parezca del a pagina o como te parezca. no hace falta full implementar pero quiero ver el look and feel.
+>
+> sobre nbsuqueda del patito: que se llame Búsqueda de patitos. asi como los escribi no full mayus
+> podriamos inventar una etiqueta nueva que sea MIA Volkova game o algo asi dame 10 opciones tmb relacionado con ravenna de ultima
+> max 6 personas q aparezca onda objeto xq solo son 5 patitos
+
+| Qué dijo | Qué se hizo |
+|---|---|
+| El mes en que se hizo cada torneo | **Las ediciones se listan bajo su mes** («Enero 2027», «Diciembre 2026»), el mes más nuevo primero. El día se lee con el mes en letras («20 dic 2026») en la lista, en las partidas y en la ficha; la cabecera de una edición lo escribe entero («T1 · 20 de diciembre de 2026»). Sale de la fecha de la edición: ni la planilla ni el backend cambiaron |
+| Cargar ahora y completar después | **Ya se podía, y se probó:** una partida se guarda solo con puestos (los puntos de torneo salen solos) y «Corregir» la abre otra vez para sumarle los puntajes o el detalle. Al sumar el detalle los puntajes se completan con la suma y los puestos quedan como estaban; si no coinciden, «Volver a calcular» |
+| «¿Una vez que ganó alguien no se puede modificar?» | **Se puede siempre,** con la clave, también con la edición cerrada. Cerrar solo la marca como terminada («ganó» en vez de «va ganando») y hace que los anotadores dejen de ofrecerla; se abre de nuevo con un toque |
+| TORITO, que se anotó sin el anotador | **Dos caminos, y se elige uno:** simularlo en el anotador y «Sumar al torneo» (llega con sus rondas), o cargarlo a mano y escribir las rondas como líneas del detalle. Los dos juntos serían dos partidas. Para el primero se arregló un detalle: una partida que se pasa a otra edición en el formulario toma el día de esa edición, mientras nadie haya cambiado el día a mano |
+| FLIP 7 y BLEFF | FLIP 7 no se jugó en el Torneo I. BLEFF va a mano, con los puntos finales de su foto |
+| «t1 con minúscula… id con mayúscula???» | **No se tocó: se le preguntó qué quiso decir.** El id es `T1`, como `P1` y `M1` |
+| Ejemplos visuales de las cinco opciones | **Entregados como capturas,** sin tocar ningún estilo de la app. Ver el [TODO](../TODO.md), «Tercera tanda» |
+| «Búsqueda de patitos» | El nombre, así; hasta 6 personas. Sigue en vista previa: faltan el nombre de la etiqueta propia, qué quiso decir con «que aparezca onda objeto» y su sí |
+| Una etiqueta para sus propios juegos | Diez nombres propuestos, como una editorial de la lista `publisher`. Falta que elija |
+
+Probado: `npm run lint`, `npm test` (257 de 257) y `npm run build`; en un navegador sobre una copia local con el torneo vacío, 93 de 93 (los meses en el inicio; una partida de BLEFF cargada solo con puestos que recibe su detalle después, con la edición cerrada, y la tabla sigue igual) y «Sumar al torneo» 35 de 35. Para volver atrás solo esto: `git revert af67097` y subir; el backend no cambió.
+
 ### Lo que sigue
 
-1. **«Búsqueda del patito»:** falta el visto bueno de Ángela para sumarlo a la colección.
-2. **Tercera tanda:** lo visual de toda la app. Ángela pidió cinco opciones para elegir; se charla antes de tocar nada.
+1. **«Búsqueda de patitos»** y la etiqueta propia: esperan a Ángela.
+2. **Tercera tanda:** lo visual de toda la app. Los cinco ejemplos están entregados; falta que elija. No se toca ningún estilo antes.
 3. Lo que quedó afuera de esta versión, más arriba.
